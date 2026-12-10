@@ -21,7 +21,8 @@ Application     → CQRS via MediatR. Features/<Aggregate>/Commands|Queries/<Nam
                   Cross-cutting behavior lives in Application/Pipelines (IPipelineBehavior<,>):
                   validation, transaction-per-command, caching (ICachableQuery), perf logging.
                   Read-only access goes through Application/Abstractions/QueryRepositories
-                  (I<X>QueryRepository → DTOs via AutoMapper ProjectTo), separate from the
+                  (I<X>QueryRepository → DTOs via hand-written mappings in
+                  Features/<Aggregate>/Mappings — no AutoMapper), separate from the
                   write-side Domain.Repositories interfaces. Domain event handlers live under
                   Features/<Aggregate>/EventHandlers. External service contracts
                   (ICurrentUserService, INotificationService, IPhotoUploader) are declared in
