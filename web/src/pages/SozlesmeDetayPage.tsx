@@ -1,0 +1,367 @@
+import {
+  ActionIcon,
+  Alert,
+  Anchor,
+  Breadcrumbs,
+  Button,
+  Group,
+  Modal,
+  NumberInput,
+  Paper,
+  SimpleGrid,
+  Stack,
+  Table,
+  Text,
+  TextInput,
+  Title,
+  Tooltip,
+} from '@mantine/core'
+import { DateInput } from '@mantine/dates'
+import { useForm } from '@mantine/form'
+import { useDisclosure } from '@mantine/hooks'
+import { modals } from '@mantine/modals'
+import { IconCheck, IconInfoCircle, IconPlus, IconTrash } from '@tabler/icons-react'
+import dayjs from 'dayjs'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  useHakedisler,
+  useHakedisOlustur,
+  useProjeler,
+  useSozlesme,
+  useSozlesmeAktiflestir,
+  useSozlesmeKalemiEkle,
+  useSozlesmeKalemiSil,
+} from '../api/hooks'
+import type { HakedisListe, Sozlesme } from '../api/types'
+import { BosDurum, HakedisDurumRozeti, SayfaBasligi, SorguDurumu, SozlesmeDurumRozeti } from '../components/Ortak'
+import { basariBildir } from '../lib/bildirim'
+import { formatMiktar, formatOran, formatPara, formatTarih } from '../lib/format'
+
+export function SozlesmeDetayPage() {
+  const { id = '' } = useParams()
+  const sorgu = useSozlesme(id)
+
+  return (
+    <SorguDurumu yukleniyor={sorgu.isLoading} hata={sorgu.error}>
+      {sorgu.data && <SozlesmeDetay sozlesme={sorgu.data} />}
+    </SorguDurumu>
+  )
+}
+
+function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
+  const projeler = useProjeler(1, undefined, 100)
+  const aktiflestir = useSozlesmeAktiflestir(s.id)
+  const proje = projeler.data?.items.find((p) => p.id === s.projeId)
+  const taslak = s.durum === 'Taslak'
+
+  const aktiflestirOnayi = () =>
+    modals.openConfirmModal({
+      title: 'Sözleşme aktifleştirilsin mi?',
+      children: (
+        <Text size="sm">
+          Aktifleştirildikten sonra iş kalemleri değiştirilemez ve hakediş yapılmaya başlanabilir.
+        </Text>
+      ),
+      labels: { confirm: 'Aktifleştir', cancel: 'Vazgeç' },
+      onConfirm: () => aktiflestir.mutate(undefined, { onSuccess: () => basariBildir('Sözleşme aktifleştirildi.') }),
+    })
+
+  return (
+    <>
+      <Breadcrumbs mb="xs">
+        <Anchor component={Link} to="/sozlesmeler" size="sm">
+          Sözleşmeler
+        </Anchor>
+        <Text size="sm">{s.sozlesmeNo}</Text>
+      </Breadcrumbs>
+
+      <SayfaBasligi
+        baslik={
+          <Group gap="sm">
+            {s.sozlesmeNo} — {s.konu} <SozlesmeDurumRozeti durum={s.durum} />
+          </Group>
+        }
+        aciklama={`${proje?.ad ?? ''} • ${s.taseronUnvani}`}
+        sag={
+          taslak && (
+            <Button
+              leftSection={<IconCheck size={16} />}
+              color="teal"
+              onClick={aktiflestirOnayi}
+              disabled={s.kalemler.length === 0}
+              loading={aktiflestir.isPending}
+            >
+              Sözleşmeyi aktifleştir
+            </Button>
+          )
+        }
+      />
+
+      <SimpleGrid cols={{ base: 2, md: 6 }} mb="lg">
+        <Bilgi etiket="Sözleşme bedeli" deger={formatPara(s.sozlesmeBedeli)} vurgulu />
+        <Bilgi etiket="Sözleşme tarihi" deger={formatTarih(s.sozlesmeTarihi)} />
+        <Bilgi etiket="Taşeron" deger={s.taseronUnvani} />
+        <Bilgi etiket="KDV" deger={formatOran(s.kdvOrani)} />
+        <Bilgi etiket="KDV tevkifatı" deger={s.kdvTevkifatOrani ? `${Math.round(s.kdvTevkifatOrani * 10)}/10` : 'Yok'} />
+        <Bilgi etiket="Teminat" deger={formatOran(s.teminatOrani)} />
+      </SimpleGrid>
+
+      <Stack gap="lg">
+        <KalemlerBolumu sozlesme={s} />
+        {taslak ? (
+          <Alert icon={<IconInfoCircle />} color="blue">
+            İş kalemlerini (poz, birim fiyat, miktar) ekledikten sonra sözleşmeyi aktifleştirin. Hakediş sadece aktif
+            sözleşmelere yapılabilir.
+          </Alert>
+        ) : (
+          <HakedislerBolumu sozlesme={s} />
+        )}
+      </Stack>
+    </>
+  )
+}
+
+function Bilgi({ etiket, deger, vurgulu }: { etiket: string; deger: string; vurgulu?: boolean }) {
+  return (
+    <Paper withBorder p="sm">
+      <Text size="xs" c="dimmed">
+        {etiket}
+      </Text>
+      <Text fw={vurgulu ? 700 : 500} size={vurgulu ? 'lg' : 'sm'} truncate>
+        {deger}
+      </Text>
+    </Paper>
+  )
+}
+
+// ---------------------------------------------------------------- Kalemler
+
+interface KalemFormu {
+  pozNo: string
+  tanim: string
+  birim: string
+  miktar: number | string
+  birimFiyat: number | string
+}
+
+function KalemlerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
+  const ekle = useSozlesmeKalemiEkle(s.id)
+  const sil = useSozlesmeKalemiSil(s.id)
+  const taslak = s.durum === 'Taslak'
+
+  const form = useForm<KalemFormu>({
+    initialValues: { pozNo: '', tanim: '', birim: '', miktar: '', birimFiyat: '' },
+    validate: {
+      pozNo: (v) => (v.trim() ? null : 'Zorunlu'),
+      tanim: (v) => (v.trim() ? null : 'Zorunlu'),
+      birim: (v) => (v.trim() ? null : 'Zorunlu'),
+      miktar: (v) => (Number(v) > 0 ? null : '> 0 olmalı'),
+      birimFiyat: (v) => (Number(v) > 0 ? null : '> 0 olmalı'),
+    },
+  })
+
+  return (
+    <Paper withBorder p="md">
+      <Title order={4} mb="sm">
+        İş kalemleri (birim fiyat cetveli)
+      </Title>
+      {s.kalemler.length ? (
+        <Table striped>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Poz no</Table.Th>
+              <Table.Th>Tanım</Table.Th>
+              <Table.Th>Birim</Table.Th>
+              <Table.Th ta="right">Miktar</Table.Th>
+              <Table.Th ta="right">Birim fiyat</Table.Th>
+              <Table.Th ta="right">Tutar</Table.Th>
+              {taslak && <Table.Th />}
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {s.kalemler.map((k) => (
+              <Table.Tr key={k.id}>
+                <Table.Td fw={600}>{k.pozNo}</Table.Td>
+                <Table.Td>{k.tanim}</Table.Td>
+                <Table.Td>{k.birim}</Table.Td>
+                <Table.Td ta="right">{formatMiktar(k.miktar)}</Table.Td>
+                <Table.Td ta="right">{formatPara(k.birimFiyat)}</Table.Td>
+                <Table.Td ta="right">{formatPara(k.tutar)}</Table.Td>
+                {taslak && (
+                  <Table.Td w={40}>
+                    <Tooltip label="Kalemi sil">
+                      <ActionIcon color="red" variant="subtle" onClick={() => sil.mutate(k.id)} loading={sil.isPending && sil.variables === k.id}>
+                        <IconTrash size={16} />
+                      </ActionIcon>
+                    </Tooltip>
+                  </Table.Td>
+                )}
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+          <Table.Tfoot>
+            <Table.Tr>
+              <Table.Th colSpan={5} ta="right">
+                Sözleşme bedeli (KDV hariç)
+              </Table.Th>
+              <Table.Th ta="right">{formatPara(s.sozlesmeBedeli)}</Table.Th>
+              {taslak && <Table.Th />}
+            </Table.Tr>
+          </Table.Tfoot>
+        </Table>
+      ) : (
+        <BosDurum>Henüz iş kalemi yok.</BosDurum>
+      )}
+
+      {taslak && (
+        <form
+          onSubmit={form.onSubmit((d) =>
+            ekle.mutate(
+              { pozNo: d.pozNo.trim(), tanim: d.tanim.trim(), birim: d.birim.trim(), miktar: Number(d.miktar), birimFiyat: Number(d.birimFiyat) },
+              { onSuccess: () => form.reset() },
+            ),
+          )}
+        >
+          <Group align="flex-start" mt="md" gap="xs" wrap="wrap">
+            <TextInput placeholder="Poz no (15.150.1005)" w={170} {...form.getInputProps('pozNo')} />
+            <TextInput placeholder="Tanım (C30 hazır beton)" style={{ flex: 1, minWidth: 200 }} {...form.getInputProps('tanim')} />
+            <TextInput placeholder="Birim (m³)" w={90} {...form.getInputProps('birim')} />
+            <NumberInput placeholder="Miktar" w={120} thousandSeparator="." decimalSeparator="," min={0} hideControls {...form.getInputProps('miktar')} />
+            <NumberInput placeholder="Birim fiyat ₺" w={140} thousandSeparator="." decimalSeparator="," min={0} decimalScale={2} hideControls {...form.getInputProps('birimFiyat')} />
+            <Button type="submit" leftSection={<IconPlus size={16} />} loading={ekle.isPending}>
+              Kalem ekle
+            </Button>
+          </Group>
+        </form>
+      )}
+    </Paper>
+  )
+}
+
+// ---------------------------------------------------------------- Hakedişler
+
+function HakedislerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
+  const navigate = useNavigate()
+  const sorgu = useHakedisler(s.id)
+  const [modalAcik, modal] = useDisclosure()
+  const hakedisler = sorgu.data?.items ?? []
+  const acikHakedis = hakedisler.find((h) => h.durum !== 'Onaylandi')
+
+  return (
+    <Paper withBorder p="md">
+      <Group justify="space-between" mb="sm">
+        <Title order={4}>Hakedişler</Title>
+        <Tooltip label="Önceki hakediş onaylanmadan yenisi açılamaz" disabled={!acikHakedis}>
+          <Button leftSection={<IconPlus size={16} />} onClick={modal.open} disabled={!!acikHakedis}>
+            Yeni hakediş
+          </Button>
+        </Tooltip>
+      </Group>
+
+      <SorguDurumu yukleniyor={sorgu.isLoading} hata={sorgu.error}>
+        {hakedisler.length ? (
+          <Table striped highlightOnHover>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>No</Table.Th>
+                <Table.Th>Dönem</Table.Th>
+                <Table.Th>Durum</Table.Th>
+                <Table.Th ta="right">Bu dönem iş tutarı</Table.Th>
+                <Table.Th ta="right">Net ödenecek</Table.Th>
+                <Table.Th>Onay tarihi</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {hakedisler.map((h) => (
+                <Table.Tr key={h.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/hakedisler/${h.id}`)}>
+                  <Table.Td fw={600}>{h.donemNo}. Hakediş</Table.Td>
+                  <Table.Td>
+                    {formatTarih(h.donemBaslangic)} – {formatTarih(h.donemBitis)}
+                  </Table.Td>
+                  <Table.Td>
+                    <HakedisDurumRozeti durum={h.durum} />
+                  </Table.Td>
+                  <Table.Td ta="right">{formatPara(h.buDonemIsTutari)}</Table.Td>
+                  <Table.Td ta="right" fw={600}>
+                    {formatPara(h.netOdenecekTutar)}
+                  </Table.Td>
+                  <Table.Td>{formatTarih(h.onaylanmaTarihi)}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        ) : (
+          <BosDurum>Henüz hakediş yok. İlk dönemin hakedişini açarak başlayın.</BosDurum>
+        )}
+      </SorguDurumu>
+
+      <Modal opened={modalAcik} onClose={modal.close} title="Yeni hakediş">
+        <HakedisFormu
+          sozlesme={s}
+          sonHakedis={hakedisler[0]}
+          onKaydedildi={(id) => {
+            modal.close()
+            navigate(`/hakedisler/${id}`)
+          }}
+        />
+      </Modal>
+    </Paper>
+  )
+}
+
+function HakedisFormu({
+  sozlesme,
+  sonHakedis,
+  onKaydedildi,
+}: {
+  sozlesme: Sozlesme
+  sonHakedis?: HakedisListe
+  onKaydedildi: (id: string) => void
+}) {
+  const olustur = useHakedisOlustur(sozlesme.id)
+  // Varsayılan dönem: önceki dönemin ertesi gününden o ayın sonuna kadar.
+  const baslangic = sonHakedis ? dayjs(sonHakedis.donemBitis).add(1, 'day') : dayjs(sozlesme.sozlesmeTarihi)
+  const form = useForm({
+    initialValues: {
+      donemBaslangic: baslangic.format('YYYY-MM-DD') as string | null,
+      donemBitis: baslangic.endOf('month').format('YYYY-MM-DD') as string | null,
+    },
+    validate: {
+      donemBaslangic: (v) => (v ? null : 'Zorunlu'),
+      donemBitis: (v, d) => (!v ? 'Zorunlu' : d.donemBaslangic && v < d.donemBaslangic ? 'Bitiş başlangıçtan önce olamaz' : null),
+    },
+  })
+
+  return (
+    <form
+      onSubmit={form.onSubmit((d) =>
+        olustur.mutate(
+          { donemBaslangic: d.donemBaslangic!, donemBitis: d.donemBitis! },
+          {
+            onSuccess: (id) => {
+              basariBildir('Hakediş açıldı. Kümülatif miktarları girin.')
+              onKaydedildi(id)
+            },
+          },
+        ),
+      )}
+    >
+      <Stack>
+        <Text size="sm" c="dimmed">
+          {sonHakedis
+            ? `Önceki miktarlar ${sonHakedis.donemNo}. hakedişten (onaylı) otomatik alınır.`
+            : 'Bu sözleşmenin ilk hakedişi olacak.'}
+        </Text>
+        <Group grow>
+          <DateInput label="Dönem başlangıcı" valueFormat="DD.MM.YYYY" {...form.getInputProps('donemBaslangic')} />
+          <DateInput label="Dönem bitişi" valueFormat="DD.MM.YYYY" {...form.getInputProps('donemBitis')} />
+        </Group>
+        <Group justify="flex-end">
+          <Button type="submit" loading={olustur.isPending}>
+            Hakedişi aç
+          </Button>
+        </Group>
+      </Stack>
+    </form>
+  )
+}

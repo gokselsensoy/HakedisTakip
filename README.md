@@ -1,12 +1,12 @@
 # HakedisTakip
 
-İnşaat projelerinde **ana yüklenici ile taşeronlar arasındaki hakedişleri** (aylık ilerleme ödemelerini) takip eden bir backend API'si. Sözleşme kalemlerini, her dönem yapılan imalatı, kesintileri ve onay sürecini yönetir; hakediş raporunu Excel ve PDF olarak üretir.
+İnşaat projelerinde **ana yüklenici ile taşeronlar arasındaki hakedişleri** (aylık ilerleme ödemelerini) takip eden bir web uygulaması: .NET 10 API + React arayüzü. Sözleşme kalemlerini, her dönem yapılan imalatı, kesintileri ve onay sürecini yönetir; hakediş raporunu Excel ve PDF olarak üretir.
 
-> **EN:** A .NET 10 REST API for tracking subcontractor progress payments (*hakediş*) on construction projects: unit-price contracts with bill-of-quantities items, cumulative quantity entry per period, VAT / withholding / retention deductions, a draft → review → approved workflow, and Excel/PDF payment reports. Built with DDD, CQRS (MediatR), EF Core and PostgreSQL.
+> **EN:** A .NET 10 + React web app for tracking subcontractor progress payments (*hakediş*) on construction projects: unit-price contracts with bill-of-quantities items, cumulative quantity entry per period, VAT / withholding / retention deductions, a draft → review → approved workflow, and Excel/PDF payment reports. Backend built with DDD, CQRS (MediatR), EF Core and PostgreSQL; frontend with React, TypeScript, Mantine and TanStack Query.
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791) ![Architecture](https://img.shields.io/badge/architecture-DDD%20%2B%20CQRS-informational)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791) ![Architecture](https://img.shields.io/badge/architecture-DDD%20%2B%20CQRS-informational)
 
-![Hakediş raporu: icmal sayfası](docs/images/rapor-icmal.png)
+![Hakediş ekranı: kümülatif miktar girişi, kesintiler ve icmal](docs/images/ui-hakedis-detay.png)
 
 ## Hakediş nedir?
 
@@ -26,6 +26,7 @@ Bu proje, çoğu şirkette hâlâ Excel dosyalarıyla yürüyen bu süreci kural
 - **Hakedişler:** dönem bazında kümülatif miktar girişi, önceki/bu dönem/toplam miktar ve tutarların otomatik hesabı, ek kesintiler (ceza, malzeme mahsubu, avans mahsubu, gider mahsubu, diğer).
 - **Onay akışı:** `Taslak → Onayda → Onaylandı`; reddedilen hakediş gerekçesiyle taslağa döner. Onaylanınca SignalR ile anlık bildirim gönderilir.
 - **Hakediş raporu (Excel / PDF):** icmal (özet + imza alanları) ve yapılan işler listesi. Onaylanmamış hakedişlerde "TASLAK" uyarısı basılır.
+- **Web arayüzü:** sözleşme ve kalem yönetimi, hakediş açma, kümülatif miktar girişi (bu dönem miktarı ve tutarı yazarken anlık hesaplanır, sözleşme miktarı aşılınca uyarır), kesintiler, onaya gönderme / onaylama / gerekçeyle reddetme ve rapor indirme.
 - **Türkçe / İngilizce hata mesajları:** her iş kuralı ihlali sabit bir hata koduyla ve `Accept-Language` başlığına göre yerelleştirilmiş mesajla döner.
 
 ## İş kuralları
@@ -51,7 +52,13 @@ Kurallar domain katmanında, entity'lerin içinde uygulanır; API'den hangi yoll
 
 ## Ekran görüntüleri
 
-Yapılan işler listesi. Bu dönem sütunları, kontrol eden kişinin ilk baktığı yer olduğu için vurgulanır:
+**Sözleşme:** birim fiyat cetveli ve dönem dönem hakedişler
+
+![Sözleşme detayı](docs/images/ui-sozlesme-detay.png)
+
+**Hakediş raporu (PDF):** icmal ve yapılan işler listesi. Bu dönem sütunları, kontrol eden kişinin ilk baktığı yer olduğu için vurgulanır.
+
+![Hakediş raporu: icmal sayfası](docs/images/rapor-icmal.png)
 
 ![Hakediş raporu: yapılan işler listesi](docs/images/rapor-yapilan-isler.png)
 
@@ -71,6 +78,7 @@ Integration     SignalR bildirimleri gibi dış servis implementasyonları.
 WebApi          Controller'lar, kimlik doğrulama, yerelleştirme, hata yönetimi,
                 Swagger, Hangfire, Serilog.
 tests/          Domain birim testleri (xUnit).
+web/            React + TypeScript arayüzü (Vite, Mantine, TanStack Query, React Router).
 ```
 
 Birkaç tasarım kararı:
@@ -78,15 +86,18 @@ Birkaç tasarım kararı:
 - **Tutarlar veritabanında saklanmaz, domain'de hesaplanır.** Hakedişte sadece miktarlar ve oranlar tutulur; API yanıtındaki, Excel'deki ve PDF'teki her rakam aynı hesaplama kuralından gelir.
 - **Kümülatif giriş.** Sahada ölçülen şey "bu ay ne kadar döküldü" değil "bugüne kadar toplam ne kadar döküldü"dür. Bu dönem miktarı ondan türetilir; böylece önceki dönemdeki hatalı ölçümler sonraki hakedişte doğal olarak düzeltilir.
 - **AutoMapper yok.** Entity → DTO dönüşümleri elle yazıldı. Alan adı değişikliği çalışma anında değil, derleme anında yakalanır.
+- **Arayüz hesap yapmaz, sadece önizler.** Miktar girerken tutarlar anlık gösterilir ama kaydedilen her rakam sunucuda domain kuralıyla hesaplanır; iş kuralı ihlalleri sunucunun Türkçe hata mesajıyla gösterilir.
 - **Rapor formatları ayrı sınıflar.** Her format bir `IHakedisRaporuOlusturucu` implementasyonu. Yeni format eklemek için tek bir sınıf yazıp DI'a kaydetmek yeterli.
 
 ## Teknolojiler
 
-.NET 10 · ASP.NET Core · EF Core 10 · PostgreSQL (Npgsql) · MediatR · FluentValidation · ClosedXML · QuestPDF · SignalR · Hangfire · Serilog · Swagger · xUnit
+**Backend:** .NET 10 · ASP.NET Core · EF Core 10 · PostgreSQL (Npgsql) · MediatR · FluentValidation · ClosedXML · QuestPDF · SignalR · Hangfire · Serilog · Swagger · xUnit
+
+**Frontend:** React 19 · TypeScript · Vite · Mantine · TanStack Query · React Router
 
 ## Kurulum
 
-Gereksinimler: [.NET 10 SDK](https://dotnet.microsoft.com/download), PostgreSQL 14+ ve EF Core araçları (`dotnet tool install --global dotnet-ef`).
+Gereksinimler: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 22+](https://nodejs.org/), PostgreSQL 14+ ve EF Core araçları (`dotnet tool install --global dotnet-ef`).
 
 1. **Veritabanı bağlantısı.** Şifre repoda tutulmaz; .NET User Secrets kullanılır:
 
@@ -104,13 +115,23 @@ Gereksinimler: [.NET 10 SDK](https://dotnet.microsoft.com/download), PostgreSQL 
    dotnet ef database update --project Infrastructure --startup-project WebApi
    ```
 
-3. **Çalıştır:**
+3. **API'yi çalıştır:**
 
    ```bash
    dotnet run --project WebApi --launch-profile http
    ```
 
    Swagger: http://localhost:5219/swagger
+
+4. **Arayüzü çalıştır** (ayrı bir terminalde):
+
+   ```bash
+   cd web
+   npm install
+   npm run dev
+   ```
+
+   Uygulama: http://localhost:5173. Geliştirme sunucusu `/api` isteklerini 5219 portundaki API'ye yönlendirir, CORS ayarı gerekmez.
 
 Geliştirme ortamında (`appsettings.Development.json` → `Auth:UseDevelopmentAuth: true`) her istek sabit bir test kullanıcısıyla kimliği doğrulanmış sayılır; kimlik sağlayıcısı (IdP) kurmadan denenebilir. Bu kısayol `Development` dışındaki ortamlarda devre dışıdır.
 
@@ -152,7 +173,7 @@ Domain testleri; miktar ve tutar hesaplarını, yuvarlamayı, önceki hakedişte
 - Kamu ihalelerindeki fiyat farkı hesabı ve resmi hakediş formatları
 - İş artışı / sözleşme dışı yeni pozlar
 - Metraj cetvelleri ve ataşmanlar (ölçüm detayı, fotoğraf)
-- Kullanıcı arayüzü (şu an Swagger üzerinden kullanılıyor)
+- Kullanıcı ve yetki yönetimi (şu an geliştirme ortamında sabit bir test kullanıcısı kullanılıyor)
 
 ## Lisans notu
 
