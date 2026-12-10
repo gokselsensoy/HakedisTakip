@@ -1,0 +1,51 @@
+using Domain.Entities.Projeler;
+using Domain.Entities.Sozlesmeler;
+using Domain.Entities.Taseronlar;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Infrastructure.Persistence.Configurations
+{
+    public class SozlesmeConfiguration : IEntityTypeConfiguration<Sozlesme>
+    {
+        public void Configure(EntityTypeBuilder<Sozlesme> builder)
+        {
+            builder.ToTable("Sozlesmeler");
+            builder.HasKey(s => s.Id);
+            builder.Property(s => s.SozlesmeNo).IsRequired().HasMaxLength(50);
+            builder.Property(s => s.Konu).IsRequired().HasMaxLength(500);
+            builder.Property(s => s.Durum).HasConversion<string>().HasMaxLength(20);
+            builder.Ignore(s => s.SozlesmeBedeli);
+
+            builder.OwnsOne(s => s.KesintiOranlari, KesintiOranlariMapping.Map);
+
+            builder.HasOne<Proje>().WithMany().HasForeignKey(s => s.ProjeId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<Taseron>().WithMany().HasForeignKey(s => s.TaseronId).OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(s => s.Kalemler)
+                .WithOne()
+                .HasForeignKey(k => k.SozlesmeId)
+                .OnDelete(DeleteBehavior.Cascade);
+            builder.Navigation(s => s.Kalemler).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+            builder.HasIndex(s => new { s.ProjeId, s.SozlesmeNo }).IsUnique().HasFilter("\"IsDeleted\" = false");
+        }
+    }
+
+    public class SozlesmeKalemiConfiguration : IEntityTypeConfiguration<SozlesmeKalemi>
+    {
+        public void Configure(EntityTypeBuilder<SozlesmeKalemi> builder)
+        {
+            builder.ToTable("SozlesmeKalemleri");
+            builder.HasKey(k => k.Id);
+            builder.Property(k => k.PozNo).IsRequired().HasMaxLength(50);
+            builder.Property(k => k.Tanim).IsRequired().HasMaxLength(500);
+            builder.Property(k => k.Birim).IsRequired().HasMaxLength(20);
+            builder.Property(k => k.Miktar).HasPrecision(18, 3);
+            builder.Property(k => k.BirimFiyat).HasPrecision(18, 2);
+            builder.Ignore(k => k.Tutar);
+
+            builder.HasIndex(k => new { k.SozlesmeId, k.PozNo }).IsUnique();
+        }
+    }
+}

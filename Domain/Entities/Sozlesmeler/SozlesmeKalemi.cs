@@ -1,0 +1,47 @@
+using Domain.Common;
+using Domain.Exceptions;
+using Domain.SeedWork;
+
+namespace Domain.Entities.Sozlesmeler
+{
+    /// <summary>
+    /// Birim fiyat cetvelindeki bir satır (poz). Örn: "15.150.1005 - C30 hazır beton - m³ - 400 - 3.200 ₺"
+    /// </summary>
+    public class SozlesmeKalemi : Entity
+    {
+        public Guid SozlesmeId { get; private set; }
+        public string PozNo { get; private set; } = null!;
+        public string Tanim { get; private set; } = null!;
+        public string Birim { get; private set; } = null!;
+        /// <summary>Sözleşmede öngörülen toplam miktar.</summary>
+        public decimal Miktar { get; private set; }
+        public decimal BirimFiyat { get; private set; }
+
+        public decimal Tutar => ParaHesabi.Yuvarla(Miktar * BirimFiyat);
+
+        private SozlesmeKalemi() { }
+
+        internal SozlesmeKalemi(Guid sozlesmeId, string pozNo, string tanim, string birim, decimal miktar, decimal birimFiyat)
+        {
+            Id = Guid.NewGuid();
+            SozlesmeId = sozlesmeId;
+            Guncelle(pozNo, tanim, birim, miktar, birimFiyat);
+        }
+
+        internal void Guncelle(string pozNo, string tanim, string birim, decimal miktar, decimal birimFiyat)
+        {
+            if (string.IsNullOrWhiteSpace(pozNo) || string.IsNullOrWhiteSpace(tanim) || string.IsNullOrWhiteSpace(birim))
+                throw new DomainException("Poz no, tanım ve birim boş olamaz.", DomainErrorCodes.GecersizDeger);
+            if (miktar <= 0)
+                throw new DomainException("Sözleşme miktarı sıfırdan büyük olmalıdır.", DomainErrorCodes.GecersizDeger);
+            if (birimFiyat <= 0)
+                throw new DomainException("Birim fiyat sıfırdan büyük olmalıdır.", DomainErrorCodes.GecersizDeger);
+
+            PozNo = pozNo.Trim();
+            Tanim = tanim.Trim();
+            Birim = birim.Trim();
+            Miktar = miktar;
+            BirimFiyat = birimFiyat;
+        }
+    }
+}

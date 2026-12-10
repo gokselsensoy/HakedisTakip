@@ -1,0 +1,13 @@
+using FluentValidation;
+
+namespace Application.Features.Hakedisler.Commands.ReddetHakedis
+{
+    public class ReddetHakedisCommandValidator : AbstractValidator<ReddetHakedisCommand>
+    {
+        public ReddetHakedisCommandValidator()
+        {
+            RuleFor(x => x.HakedisId).NotEmpty();
+            RuleFor(x => x.RedNotu).NotEmpty().MaximumLength(1000);
+        }
+    }
+}
