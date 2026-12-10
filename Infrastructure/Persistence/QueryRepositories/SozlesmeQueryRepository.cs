@@ -1,4 +1,4 @@
-using Application.Abstractions.QueryRepositories;
+﻿using Application.Abstractions.QueryRepositories;
 using Application.Features.Sozlesmeler.DTOs;
 using Application.Features.Sozlesmeler.Mappings;
 using Application.Features.Sozlesmeler.Queries.GetSozlesmeler;
@@ -47,8 +47,10 @@ namespace Infrastructure.Persistence.QueryRepositories
                     t.Unvan,
                     s.SozlesmeTarihi,
                     s.Durum,
-                    // SQL tarafında hesaplanır; satır yuvarlaması domain'dekiyle aynı (2 hane, yarım yukarı).
-                    s.Kalemler.Sum(k => Math.Round(k.Miktar * k.BirimFiyat, 2, MidpointRounding.AwayFromZero))))
+                    // SQL tarafında hesaplanır: Math.Round(x, 2) -> PostgreSQL round(numeric, 2). PostgreSQL numeric
+                    // tipinde yarımları sıfırdan uzağa yuvarlar, yani domain'deki ParaHesabi.Yuvarla ile aynı sonucu verir.
+                    // (MidpointRounding parametreli overload Npgsql tarafından SQL'e çevrilemez.)
+                    s.Kalemler.Sum(k => Math.Round(k.Miktar * k.BirimFiyat, 2))))
                 .ToPaginatedAsync(request, cancellationToken);
         }
     }

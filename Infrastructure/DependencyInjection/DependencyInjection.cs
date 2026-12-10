@@ -1,10 +1,12 @@
-using Application.Abstractions.QueryRepositories;
+﻿using Application.Abstractions.QueryRepositories;
+using Application.Abstractions.Services;
 using Domain.Repositories;
 using Domain.SeedWork;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
 using Infrastructure.Persistence.QueryRepositories;
 using Infrastructure.Persistence.Repositories;
+using Infrastructure.Reports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,6 +45,10 @@ namespace Infrastructure.DependencyInjection
             services.AddScoped<ITaseronQueryRepository, TaseronQueryRepository>();
             services.AddScoped<ISozlesmeQueryRepository, SozlesmeQueryRepository>();
             services.AddScoped<IHakedisQueryRepository, HakedisQueryRepository>();
+
+            // Hakediş raporları (her format ayrı bir IHakedisRaporuOlusturucu; handler formata göre seçer)
+            services.AddSingleton<IHakedisRaporuOlusturucu, HakedisExcelRaporuOlusturucu>();
+            services.AddSingleton<IHakedisRaporuOlusturucu, HakedisPdfRaporuOlusturucu>();
 
             return services;
         }

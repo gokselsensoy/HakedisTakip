@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
     <!-- Npgsql tek başına daha eski bir Relational sürümü ister; açıkça sabitlemezsek Infrastructure, Tools/Design
          (PrivateAssets) yüzünden 10.0.16 ile derlenir ama onu referans alan projelerde eski sürüm yüklenir. -->
@@ -17,6 +18,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
   </ItemGroup>
 
   <ItemGroup>

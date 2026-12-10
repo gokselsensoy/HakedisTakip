@@ -8,5 +8,8 @@ namespace Application.Abstractions.QueryRepositories
     {
         Task<HakedisDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
         Task<PaginatedResponse<HakedisListeDto>> GetListAsync(GetHakedislerQuery query, CancellationToken cancellationToken = default);
+
+        /// <summary>Rapor (Excel/PDF) için hakediş + proje, taşeron ve sözleşme başlık bilgileri.</summary>
+        Task<HakedisRaporVerisiDto?> GetRaporVerisiAsync(Guid id, CancellationToken cancellationToken = default);
     }
 }

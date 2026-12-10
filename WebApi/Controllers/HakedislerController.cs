@@ -1,4 +1,4 @@
-using Application.Features.Hakedisler.Commands.AddHakedisKesintisi;
+﻿using Application.Features.Hakedisler.Commands.AddHakedisKesintisi;
 using Application.Features.Hakedisler.Commands.CreateHakedis;
 using Application.Features.Hakedisler.Commands.GirKumulatifMiktarlar;
 using Application.Features.Hakedisler.Commands.OnayaGonderHakedis;
@@ -8,6 +8,7 @@ using Application.Features.Hakedisler.Commands.RemoveHakedisKesintisi;
 using Application.Features.Hakedisler.DTOs;
 using Application.Features.Hakedisler.Queries.GetHakedisById;
 using Application.Features.Hakedisler.Queries.GetHakedisler;
+using Application.Features.Hakedisler.Queries.GetHakedisRaporu;
 using Application.Shared.Pagination;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -39,6 +40,20 @@ namespace WebApi.Controllers
         [ProducesResponseType(typeof(HakedisDto), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetById(Guid id, CancellationToken ct) =>
             Ok(await _sender.Send(new GetHakedisByIdQuery(id), ct));
+
+        /// <summary>
+        /// Hakediş raporunu indirir: icmal + yapılan işler listesi. format=Excel (varsayılan) veya Pdf.
+        /// Onaylanmamış hakedişlerde raporun üstünde "TASLAK" uyarısı yer alır.
+        /// </summary>
+        [HttpGet("{id:guid}/rapor")]
+        [Produces("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/pdf", "application/json")]
+        [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetRapor(Guid id, [FromQuery] RaporFormati format = RaporFormati.Excel, CancellationToken ct = default)
+        {
+            var dosya = await _sender.Send(new GetHakedisRaporuQuery(id, format), ct);
+            return File(dosya.Icerik, dosya.IcerikTuru, dosya.DosyaAdi);
+        }
 
         /// <summary>Bir sözleşmenin hakedişlerini listeler (en yeni dönem önce).</summary>
         [HttpGet]

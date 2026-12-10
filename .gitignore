@@ -416,3 +416,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Elle üretilen örnek hakediş raporları
+ornek-raporlar/
