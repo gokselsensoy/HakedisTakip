@@ -27,7 +27,7 @@ export function SozlesmelerPage() {
         baslik="Sözleşmeler"
         aciklama="Taşeron sözleşmeleri ve hakedişleri. Hakedişleri görmek için bir sözleşme seçin."
         sag={
-          <Button leftSection={<IconPlus size={16} />} onClick={modal.open}>
+          <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open}>
             Yeni sözleşme
           </Button>
         }
@@ -49,7 +49,7 @@ export function SozlesmelerPage() {
         />
         <SorguDurumu yukleniyor={sorgu.isLoading} hata={sorgu.error}>
           {sorgu.data?.items.length ? (
-            <Table striped highlightOnHover>
+            <Table highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>Sözleşme no</Table.Th>
@@ -205,7 +205,7 @@ function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void })
           />
         </SimpleGrid>
         <Group justify="flex-end">
-          <Button type="submit" loading={olustur.isPending}>
+          <Button type="submit" variant="gold" loading={olustur.isPending}>
             Sözleşmeyi oluştur
           </Button>
         </Group>

@@ -2,8 +2,11 @@ import '@mantine/core/styles.css'
 import '@mantine/dates/styles.css'
 import '@mantine/notifications/styles.css'
 import 'dayjs/locale/tr'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/manrope'
+import './styles/tema.css'
 
-import { createTheme, MantineProvider } from '@mantine/core'
+import { MantineProvider } from '@mantine/core'
 import { DatesProvider } from '@mantine/dates'
 import { ModalsProvider } from '@mantine/modals'
 import { Notifications } from '@mantine/notifications'
@@ -15,16 +18,11 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { hataBildir } from './lib/bildirim'
+import { tema } from './tema'
 
 // Tarih alanlarına elle "15.02.2026" gibi yazılabilmesi için gerekli.
 dayjs.extend(customParseFormat)
 dayjs.locale('tr')
-
-const theme = createTheme({
-  primaryColor: 'indigo',
-  defaultRadius: 'md',
-  fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-})
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -34,11 +32,11 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MantineProvider theme={theme}>
+    <MantineProvider theme={tema}>
       <DatesProvider settings={{ locale: 'tr', firstDayOfWeek: 1 }}>
         <QueryClientProvider client={queryClient}>
           <ModalsProvider labels={{ confirm: 'Onayla', cancel: 'Vazgeç' }}>
-            <Notifications position="top-right" />
+            <Notifications position="bottom-right" />
             <BrowserRouter>
               <App />
             </BrowserRouter>

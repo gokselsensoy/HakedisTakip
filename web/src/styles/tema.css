@@ -1,0 +1,582 @@
+/*
+ * Tasarım dili: krem zemin, koyu zeytin yeşili yüzeyler, altın vurgu.
+ * Başlıklar Manrope, metin Inter. Düğmeler hap şeklinde; ana işlem altın, onay zeytin yeşili.
+ */
+:root {
+  --hk-cream: #f5f3ee;
+  --hk-cream-deep: #ebe7dd;
+  --hk-ink: #1a1a18;
+  --hk-ink-soft: #24241f;
+  --hk-olive-950: #161e0e;
+  --hk-olive-900: #1e2814;
+  --hk-olive-800: #2c3a1e;
+  --hk-olive-700: #3d4f2a;
+  --hk-gold-200: #e6d08e;
+  --hk-gold-400: #c9a84c;
+  --hk-gold-600: #a88932;
+  --hk-gold-gradient: linear-gradient(135deg, var(--hk-gold-200), var(--hk-gold-400) 45%, var(--hk-gold-600));
+  --hk-gold-tint: rgba(201, 168, 76, 0.1);
+  --hk-muted: #6b6b65;
+  --hk-muted-soft: #a8a38f;
+  --hk-line: #e5e0d6;
+  --hk-line-strong: #d6d0c4;
+  --hk-success: #3b6d11;
+  --hk-success-bg: #eaf3de;
+  --hk-danger: #a32d2d;
+  --hk-danger-bg: #fcebeb;
+  --hk-shadow-card: 0 1px 2px rgba(26, 26, 24, 0.04), 0 8px 24px rgba(26, 26, 24, 0.06);
+  --hk-sidebar: 248px;
+  --hk-sidebar-collapsed: 76px;
+}
+
+body {
+  background: var(--hk-cream);
+  color: var(--hk-ink);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--hk-gold-400);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ Kabuk */
+
+.hk-shell {
+  display: grid;
+  grid-template-columns: var(--hk-sidebar) minmax(0, 1fr);
+  min-height: 100vh;
+  transition: grid-template-columns 0.2s ease;
+}
+.hk-shell.daraltilmis {
+  grid-template-columns: var(--hk-sidebar-collapsed) minmax(0, 1fr);
+}
+
+.hk-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 20px 14px;
+  color: var(--hk-cream);
+  background:
+    radial-gradient(80% 30% at 0% 0%, rgba(201, 168, 76, 0.12), transparent 70%),
+    linear-gradient(180deg, var(--hk-olive-900), var(--hk-olive-950));
+  overflow: hidden;
+  z-index: 20;
+}
+.hk-sidebar-head {
+  padding: 2px 6px 22px;
+}
+.hk-brand {
+  text-decoration: none;
+}
+
+.hk-nav {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  overflow-y: auto;
+}
+.hk-nav-section {
+  display: grid;
+  gap: 2px;
+}
+.hk-nav-title {
+  padding: 0 12px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 243, 238, 0.4);
+  white-space: nowrap;
+}
+.hk-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(245, 243, 238, 0.75);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.hk-nav-link:hover {
+  background: rgba(245, 243, 238, 0.06);
+  color: var(--hk-cream);
+}
+.hk-nav-link.aktif {
+  background: rgba(201, 168, 76, 0.14);
+  color: var(--hk-gold-200);
+}
+.hk-nav-link.aktif::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--hk-gold-gradient);
+}
+
+.hk-sidebar-foot {
+  display: grid;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(245, 243, 238, 0.08);
+}
+.hk-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 8px;
+  min-width: 0;
+}
+.hk-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--hk-gold-gradient);
+  color: var(--hk-ink);
+  font-weight: 700;
+  font-size: 13px;
+}
+.hk-user-info {
+  display: grid;
+  min-width: 0;
+}
+.hk-user-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+}
+.hk-user-info small {
+  color: rgba(245, 243, 238, 0.5);
+  font-size: 12px;
+}
+.hk-collapse {
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(245, 243, 238, 0.12);
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(245, 243, 238, 0.6);
+  cursor: pointer;
+}
+.hk-collapse:hover {
+  color: var(--hk-gold-200);
+  border-color: rgba(201, 168, 76, 0.5);
+}
+
+.daraltilmis .hk-nav-label,
+.daraltilmis .hk-nav-title,
+.daraltilmis .hk-user-info,
+.daraltilmis .hk-logo-name {
+  display: none;
+}
+.daraltilmis .hk-nav-link {
+  justify-content: center;
+  padding: 0;
+}
+.daraltilmis .hk-user {
+  justify-content: center;
+  padding: 6px 0 8px;
+}
+.daraltilmis .hk-sidebar-head {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 22px;
+}
+.daraltilmis .hk-collapse {
+  justify-self: center;
+}
+
+.hk-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hk-page {
+  flex: 1;
+  padding: 28px 36px 40px;
+}
+.hk-menu-button {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hk-line-strong);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--hk-ink);
+  cursor: pointer;
+}
+.hk-backdrop {
+  display: none;
+}
+
+/* Sayfa başlığı */
+.hk-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.hk-greeting {
+  font-size: 13px;
+  color: var(--hk-muted);
+}
+.hk-page-head h1 {
+  margin: 0;
+  font-family: var(--mantine-font-family-headings);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.hk-page-desc {
+  margin-top: 2px;
+  color: var(--hk-muted);
+  font-size: 14px;
+}
+
+.hk-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hk-gold-600);
+}
+
+/* Mobil: menü soldan açılan çekmece */
+@media (max-width: 900px) {
+  .hk-shell,
+  .hk-shell.daraltilmis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hk-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 272px;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+  }
+  .mobil-acik .hk-sidebar {
+    transform: none;
+  }
+  .mobil-acik .hk-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(22, 30, 14, 0.45);
+    z-index: 10;
+  }
+  .daraltilmis .hk-nav-label,
+  .daraltilmis .hk-nav-title,
+  .daraltilmis .hk-user-info,
+  .daraltilmis .hk-logo-name {
+    display: initial;
+  }
+  .hk-collapse {
+    display: none;
+  }
+  .hk-menu-button {
+    display: grid;
+  }
+  .hk-page {
+    padding: 20px 20px 32px;
+  }
+}
+
+/* ------------------------------------------------------------------ Mantine uyarlamaları */
+
+/* Düğmeler: altın gradyan ana işlem */
+.mantine-Button-root[data-variant='gold'] {
+  background: var(--hk-gold-gradient);
+  color: var(--hk-ink);
+  border: 0;
+  transition: filter 0.15s ease, transform 0.08s ease;
+}
+.mantine-Button-root[data-variant='gold']:hover:not(:disabled, [data-disabled]) {
+  filter: brightness(1.05);
+}
+.mantine-Button-root[data-variant='gold']:is(:disabled, [data-disabled]) {
+  background: var(--hk-cream-deep);
+  color: var(--hk-muted-soft);
+}
+.mantine-Button-root[data-variant='default'] {
+  border-color: var(--hk-line-strong);
+}
+.mantine-Button-root[data-variant='default']:hover:not(:disabled, [data-disabled]) {
+  background: #fff;
+  border-color: var(--hk-muted-soft);
+}
+.mantine-Button-root:active:not(:disabled, [data-disabled]) {
+  transform: scale(0.98);
+}
+
+/* Kartlar */
+.mantine-Paper-root[data-with-border] {
+  border-color: var(--hk-line);
+}
+
+/* Form alanları: altın odak halkası */
+.mantine-Input-input {
+  border-color: var(--hk-line-strong);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.mantine-Input-input:focus,
+.mantine-Input-input:focus-within {
+  border-color: var(--hk-gold-400);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.18);
+}
+.mantine-InputWrapper-label {
+  font-weight: 600;
+  color: var(--hk-ink-soft);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+/* Tablolar */
+.mantine-Table-table {
+  --table-border-color: var(--hk-line);
+  --table-hover-color: var(--hk-cream);
+  --table-striped-color: transparent;
+}
+.mantine-Table-th {
+  color: var(--hk-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mantine-Table-td {
+  font-variant-numeric: tabular-nums;
+}
+.mantine-Table-tfoot .mantine-Table-th {
+  color: var(--hk-ink);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Bildirimler: koyu zeytin yeşili kart */
+.mantine-Notification-root {
+  background: var(--hk-olive-900);
+  border: 0;
+  box-shadow: 0 12px 32px rgba(22, 30, 14, 0.3);
+}
+.mantine-Notification-root::before {
+  background: var(--hk-gold-400);
+}
+.mantine-Notification-root[data-error]::before,
+.mantine-Notification-root.hk-hata::before {
+  background: #f7c1c1;
+}
+.mantine-Notification-title {
+  color: var(--hk-cream);
+}
+.mantine-Notification-description {
+  color: rgba(245, 243, 238, 0.8);
+}
+.mantine-Notification-closeButton {
+  color: rgba(245, 243, 238, 0.6);
+}
+.mantine-Notification-closeButton:hover {
+  background: rgba(245, 243, 238, 0.08);
+}
+
+/* Modallar */
+.mantine-Modal-title {
+  font-family: var(--mantine-font-family-headings);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+/* ------------------------------------------------------------------ Uygulamaya özel parçalar */
+
+/* Durum etiketi */
+.hk-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.hk-tag.taslak {
+  background: var(--hk-cream-deep);
+  color: var(--hk-muted);
+}
+.hk-tag.bekliyor {
+  background: rgba(201, 168, 76, 0.18);
+  color: var(--hk-gold-600);
+}
+.hk-tag.onayli {
+  background: var(--hk-success-bg);
+  color: var(--hk-success);
+}
+
+/* Özet kartları */
+.hk-stat {
+  display: grid;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid var(--hk-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--hk-shadow-card);
+}
+.hk-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hk-gold-600);
+}
+.hk-stat-value {
+  font-family: var(--mantine-font-family-headings);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.hk-stat-sub {
+  font-size: 12.5px;
+  color: var(--hk-muted);
+}
+.hk-stat.kesinti .hk-stat-label {
+  color: var(--hk-danger);
+}
+
+/* Koyu "cüzdan" kartı: en önemli rakam (net ödenecek / sözleşme bedeli) */
+.hk-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 4px;
+  padding: 18px 22px;
+  border-radius: 22px;
+  color: var(--hk-cream);
+  background: linear-gradient(145deg, #2b2b27 0%, var(--hk-ink) 55%, #3a352b 100%);
+  border: 1px solid rgba(201, 168, 76, 0.5);
+  box-shadow: 0 14px 34px rgba(26, 26, 24, 0.18);
+}
+.hk-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.045) 46%, transparent 62%);
+  pointer-events: none;
+}
+.hk-hero .hk-stat-label {
+  color: var(--hk-gold-400);
+}
+.hk-hero .hk-stat-value {
+  font-size: 30px;
+  background: var(--hk-gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hk-hero .hk-stat-sub {
+  color: rgba(245, 243, 238, 0.6);
+}
+
+/* Bölüm başlığı (kart içi) */
+.hk-section-title {
+  font-family: var(--mantine-font-family-headings);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* "Bu dönem" sütunları */
+.hk-donem {
+  background: var(--hk-gold-tint);
+}
+
+/* İcmal vurgulu satır */
+.hk-vurgu {
+  background: var(--hk-gold-tint);
+}
+.hk-vurgu td {
+  font-weight: 700;
+}
+
+/* Tıklanabilir satır */
+.hk-tiklanir {
+  cursor: pointer;
+}
+
+/* Üst satırdaki gezinti izi */
+.hk-greeting .mantine-Breadcrumbs-breadcrumb {
+  font-size: 13px;
+}
+.hk-greeting a.mantine-Breadcrumbs-breadcrumb {
+  color: var(--hk-gold-600);
+  font-weight: 600;
+  text-decoration: none;
+}
+.hk-greeting a.mantine-Breadcrumbs-breadcrumb:hover {
+  text-decoration: underline;
+}
+.hk-greeting .mantine-Breadcrumbs-separator {
+  color: var(--hk-muted-soft);
+}
+
+.hk-hero .hk-stat-value {
+  font-size: clamp(22px, 1.9vw, 30px);
+  white-space: nowrap;
+}
+.hk-page-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Mobilde menü düğmesi başlığın üstünde değil, sayfa başında sağa yaslı küçük bir satırda */
+@media (max-width: 900px) {
+  .hk-menu-button {
+    margin-bottom: 12px;
+  }
+}
+
+/* Tablo başlıkları biraz daha sıkı: büyük harf geniş sütun yapmasın */
+.mantine-Table-th {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.hk-hero {
+  height: 100%;
+}

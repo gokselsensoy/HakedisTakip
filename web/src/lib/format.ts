@@ -27,12 +27,6 @@ export const hakedisDurumEtiketi: Record<HakedisDurumu, string> = {
   Onaylandi: 'Onaylandı',
 }
 
-export const hakedisDurumRengi: Record<HakedisDurumu, string> = {
-  Taslak: 'gray',
-  Onayda: 'orange',
-  Onaylandi: 'teal',
-}
-
 export const sozlesmeDurumEtiketi: Record<SozlesmeDurumu, string> = {
   Taslak: 'Taslak',
   Aktif: 'Aktif',

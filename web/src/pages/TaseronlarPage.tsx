@@ -20,7 +20,7 @@ export function TaseronlarPage() {
         baslik="Taşeronlar"
         aciklama="İşi alt yüklenici olarak yapan firmalar"
         sag={
-          <Button leftSection={<IconPlus size={16} />} onClick={modal.open}>
+          <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open}>
             Yeni taşeron
           </Button>
         }
@@ -40,7 +40,7 @@ export function TaseronlarPage() {
         />
         <SorguDurumu yukleniyor={sorgu.isLoading} hata={sorgu.error}>
           {sorgu.data?.items.length ? (
-            <Table striped highlightOnHover>
+            <Table highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>Unvan</Table.Th>
@@ -122,7 +122,7 @@ function TaseronFormu({ onKaydedildi }: { onKaydedildi: () => void }) {
           <TextInput label="E-posta" {...form.getInputProps('eposta')} />
         </Group>
         <Group justify="flex-end">
-          <Button type="submit" loading={olustur.isPending}>
+          <Button type="submit" variant="gold" loading={olustur.isPending}>
             Kaydet
           </Button>
         </Group>

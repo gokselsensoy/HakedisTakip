@@ -22,7 +22,7 @@ export function ProjelerPage() {
         baslik="Projeler"
         aciklama="Şantiyeler / inşaat projeleri"
         sag={
-          <Button leftSection={<IconPlus size={16} />} onClick={modal.open}>
+          <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open}>
             Yeni proje
           </Button>
         }
@@ -42,7 +42,7 @@ export function ProjelerPage() {
         />
         <SorguDurumu yukleniyor={sorgu.isLoading} hata={sorgu.error}>
           {sorgu.data?.items.length ? (
-            <Table striped highlightOnHover>
+            <Table highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>Kod</Table.Th>
@@ -110,7 +110,7 @@ function ProjeFormu({ onKaydedildi }: { onKaydedildi: () => void }) {
         <TextInput label="Konum" placeholder="İstanbul / Kadıköy" {...form.getInputProps('konum')} value={form.values.konum ?? ''} />
         <DateInput label="Başlangıç tarihi" valueFormat="DD.MM.YYYY" clearable {...form.getInputProps('baslangicTarihi')} />
         <Group justify="flex-end">
-          <Button type="submit" loading={olustur.isPending}>
+          <Button type="submit" variant="gold" loading={olustur.isPending}>
             Kaydet
           </Button>
         </Group>

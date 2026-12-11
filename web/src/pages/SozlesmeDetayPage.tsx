@@ -33,7 +33,7 @@ import {
   useSozlesmeKalemiSil,
 } from '../api/hooks'
 import type { HakedisListe, Sozlesme } from '../api/types'
-import { BosDurum, HakedisDurumRozeti, SayfaBasligi, SorguDurumu, SozlesmeDurumRozeti } from '../components/Ortak'
+import { BosDurum, HakedisDurumRozeti, OzetKarti, SayfaBasligi, SorguDurumu, SozlesmeDurumRozeti } from '../components/Ortak'
 import { basariBildir } from '../lib/bildirim'
 import { formatMiktar, formatOran, formatPara, formatTarih } from '../lib/format'
 
@@ -68,14 +68,16 @@ function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
 
   return (
     <>
-      <Breadcrumbs mb="xs">
-        <Anchor component={Link} to="/sozlesmeler" size="sm">
-          Sözleşmeler
-        </Anchor>
-        <Text size="sm">{s.sozlesmeNo}</Text>
-      </Breadcrumbs>
 
       <SayfaBasligi
+        ust={
+          <Breadcrumbs separator="/" separatorMargin={6}>
+            <Anchor component={Link} to="/sozlesmeler" size="sm">
+              Sözleşmeler
+            </Anchor>
+            <Text size="sm">{s.sozlesmeNo}</Text>
+          </Breadcrumbs>
+        }
         baslik={
           <Group gap="sm">
             {s.sozlesmeNo} — {s.konu} <SozlesmeDurumRozeti durum={s.durum} />
@@ -86,7 +88,6 @@ function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
           taslak && (
             <Button
               leftSection={<IconCheck size={16} />}
-              color="teal"
               onClick={aktiflestirOnayi}
               disabled={s.kalemler.length === 0}
               loading={aktiflestir.isPending}
@@ -97,10 +98,9 @@ function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
         }
       />
 
-      <SimpleGrid cols={{ base: 2, md: 6 }} mb="lg">
+      <SimpleGrid cols={{ base: 2, md: 3, xl: 6 }} mb="lg">
         <Bilgi etiket="Sözleşme bedeli" deger={formatPara(s.sozlesmeBedeli)} vurgulu />
         <Bilgi etiket="Sözleşme tarihi" deger={formatTarih(s.sozlesmeTarihi)} />
-        <Bilgi etiket="Taşeron" deger={s.taseronUnvani} />
         <Bilgi etiket="KDV" deger={formatOran(s.kdvOrani)} />
         <Bilgi etiket="KDV tevkifatı" deger={s.kdvTevkifatOrani ? `${Math.round(s.kdvTevkifatOrani * 10)}/10` : 'Yok'} />
         <Bilgi etiket="Teminat" deger={formatOran(s.teminatOrani)} />
@@ -109,7 +109,7 @@ function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
       <Stack gap="lg">
         <KalemlerBolumu sozlesme={s} />
         {taslak ? (
-          <Alert icon={<IconInfoCircle />} color="blue">
+          <Alert icon={<IconInfoCircle />} color="gold.7" radius="md">
             İş kalemlerini (poz, birim fiyat, miktar) ekledikten sonra sözleşmeyi aktifleştirin. Hakediş sadece aktif
             sözleşmelere yapılabilir.
           </Alert>
@@ -122,15 +122,19 @@ function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
 }
 
 function Bilgi({ etiket, deger, vurgulu }: { etiket: string; deger: string; vurgulu?: boolean }) {
+  if (vurgulu)
+    return (
+      <div style={{ gridColumn: 'span 2' }}>
+        <OzetKarti etiket={etiket} deger={deger} tur="hero" />
+      </div>
+    )
   return (
-    <Paper withBorder p="sm">
-      <Text size="xs" c="dimmed">
-        {etiket}
-      </Text>
-      <Text fw={vurgulu ? 700 : 500} size={vurgulu ? 'lg' : 'sm'} truncate>
+    <div className="hk-stat">
+      <span className="hk-stat-label">{etiket}</span>
+      <Text fw={600} size="sm" truncate title={deger}>
         {deger}
       </Text>
-    </Paper>
+    </div>
   )
 }
 
@@ -162,11 +166,11 @@ function KalemlerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
 
   return (
     <Paper withBorder p="md">
-      <Title order={4} mb="sm">
+      <Title order={4} className="hk-section-title" mb="sm">
         İş kalemleri (birim fiyat cetveli)
       </Title>
       {s.kalemler.length ? (
-        <Table striped>
+        <Table>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Poz no</Table.Th>
@@ -250,9 +254,9 @@ function HakedislerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
   return (
     <Paper withBorder p="md">
       <Group justify="space-between" mb="sm">
-        <Title order={4}>Hakedişler</Title>
+        <Title order={4} className="hk-section-title">Hakedişler</Title>
         <Tooltip label="Önceki hakediş onaylanmadan yenisi açılamaz" disabled={!acikHakedis}>
-          <Button leftSection={<IconPlus size={16} />} onClick={modal.open} disabled={!!acikHakedis}>
+          <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open} disabled={!!acikHakedis}>
             Yeni hakediş
           </Button>
         </Tooltip>
@@ -260,7 +264,7 @@ function HakedislerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
 
       <SorguDurumu yukleniyor={sorgu.isLoading} hata={sorgu.error}>
         {hakedisler.length ? (
-          <Table striped highlightOnHover>
+          <Table highlightOnHover>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>No</Table.Th>
@@ -357,7 +361,7 @@ function HakedisFormu({
           <DateInput label="Dönem bitişi" valueFormat="DD.MM.YYYY" {...form.getInputProps('donemBitis')} />
         </Group>
         <Group justify="flex-end">
-          <Button type="submit" loading={olustur.isPending}>
+          <Button type="submit" variant="gold" loading={olustur.isPending}>
             Hakedişi aç
           </Button>
         </Group>

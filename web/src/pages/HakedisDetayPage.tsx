@@ -48,7 +48,7 @@ import {
   useSozlesme,
 } from '../api/hooks'
 import type { Hakedis, HakedisKesintiTuru, RaporFormati, Sozlesme } from '../api/types'
-import { BosDurum, HakedisDurumRozeti, SayfaBasligi, SorguDurumu } from '../components/Ortak'
+import { BosDurum, HakedisDurumRozeti, OzetKarti, SayfaBasligi, SorguDurumu } from '../components/Ortak'
 import { basariBildir, hataBildir } from '../lib/bildirim'
 import { formatMiktar, formatOran, formatPara, formatTarih, formatYuzde, kesintiTuruEtiketi, yuvarla } from '../lib/format'
 
@@ -85,17 +85,19 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
 
   return (
     <>
-      <Breadcrumbs mb="xs">
-        <Anchor component={Link} to="/sozlesmeler" size="sm">
-          Sözleşmeler
-        </Anchor>
-        <Anchor component={Link} to={`/sozlesmeler/${s.id}`} size="sm">
-          {s.sozlesmeNo}
-        </Anchor>
-        <Text size="sm">{h.donemNo}. Hakediş</Text>
-      </Breadcrumbs>
 
       <SayfaBasligi
+        ust={
+          <Breadcrumbs separator="/" separatorMargin={6}>
+            <Anchor component={Link} to="/sozlesmeler" size="sm">
+              Sözleşmeler
+            </Anchor>
+            <Anchor component={Link} to={`/sozlesmeler/${s.id}`} size="sm">
+              {s.sozlesmeNo}
+            </Anchor>
+            <Text size="sm">{h.donemNo}. Hakediş</Text>
+          </Breadcrumbs>
+        }
         baslik={
           <Group gap="sm">
             {h.donemNo}. Hakediş <HakedisDurumRozeti durum={h.durum} />
@@ -107,17 +109,17 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
 
       <Stack gap="lg">
         {h.durum === 'Taslak' && h.redNotu && (
-          <Alert color="orange" icon={<IconX />} title="Bu hakediş reddedildi, düzeltip tekrar onaya gönderin">
+          <Alert color="red" radius="md" icon={<IconX />} title="Bu hakediş reddedildi, düzeltip tekrar onaya gönderin">
             {h.redNotu}
           </Alert>
         )}
         {h.durum === 'Onayda' && (
-          <Alert color="orange" icon={<IconSend />}>
+          <Alert color="gold.7" radius="md" icon={<IconSend />}>
             Hakediş onay bekliyor. Onaylanırsa kilitlenir; reddedilirse gerekçesiyle taslağa döner.
           </Alert>
         )}
         {h.durum === 'Onaylandi' && (
-          <Alert color="teal" icon={<IconLock />}>
+          <Alert color="olive.6" radius="md" icon={<IconLock />}>
             {formatTarih(h.onaylanmaTarihi)} tarihinde onaylandı. Onaylı hakediş değiştirilemez; bir sonraki hakediş
             miktarlarını bundan devralır.
           </Alert>
@@ -196,6 +198,7 @@ function Aksiyonlar({ hakedis: h, kaydedilmemis }: { hakedis: Hakedis; kaydedilm
       {h.durum === 'Taslak' && (
         <Tooltip label="Önce miktar değişikliklerini kaydedin" disabled={!kaydedilmemis}>
           <Button
+            variant="gold"
             leftSection={<IconSend size={16} />}
             onClick={() => onayaGonder.mutate(undefined, { onSuccess: () => basariBildir('Hakediş onaya gönderildi.') })}
             loading={onayaGonder.isPending}
@@ -210,7 +213,7 @@ function Aksiyonlar({ hakedis: h, kaydedilmemis }: { hakedis: Hakedis; kaydedilm
           <Button color="red" variant="light" leftSection={<IconX size={16} />} onClick={reddetModali} loading={reddet.isPending}>
             Reddet
           </Button>
-          <Button color="teal" leftSection={<IconCheck size={16} />} onClick={onaylaOnayi} loading={onayla.isPending}>
+          <Button leftSection={<IconCheck size={16} />} onClick={onaylaOnayi} loading={onayla.isPending}>
             Onayla
           </Button>
         </>
@@ -222,10 +225,10 @@ function Aksiyonlar({ hakedis: h, kaydedilmemis }: { hakedis: Hakedis; kaydedilm
           </Button>
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Item leftSection={<IconFileSpreadsheet size={16} color="green" />} onClick={() => raporIndir('Excel')}>
+          <Menu.Item leftSection={<IconFileSpreadsheet size={16} color="var(--hk-success)" />} onClick={() => raporIndir('Excel')}>
             Excel olarak indir
           </Menu.Item>
-          <Menu.Item leftSection={<IconFileTypePdf size={16} color="red" />} onClick={() => raporIndir('Pdf')}>
+          <Menu.Item leftSection={<IconFileTypePdf size={16} color="var(--hk-danger)" />} onClick={() => raporIndir('Pdf')}>
             PDF olarak indir
           </Menu.Item>
         </Menu.Dropdown>
@@ -266,29 +269,12 @@ function Ozet({ hakedis: h }: { hakedis: Hakedis }) {
     <SimpleGrid cols={{ base: 2, md: 4 }}>
       <OzetKarti etiket="Bu dönem iş tutarı" deger={formatPara(o.buDonemIsTutari)} alt={`Kümülatif: ${formatPara(o.kumulatifIsTutari)}`} />
       <OzetKarti etiket={`KDV (${formatOran(o.kdvOrani)})`} deger={formatPara(o.kdvTutari)} />
-      <OzetKarti etiket="Toplam kesinti" deger={formatPara(kesintiler)} alt="Tevkifat + teminat + diğer" renk="red" />
-      <OzetKarti etiket="Net ödenecek" deger={formatPara(o.netOdenecekTutar)} renk="indigo" vurgulu />
+      <OzetKarti etiket="Toplam kesinti" deger={formatPara(kesintiler)} alt="Tevkifat + teminat + diğer" tur="kesinti" />
+      <OzetKarti etiket="Net ödenecek" deger={formatPara(o.netOdenecekTutar)} alt="KDV dahil, kesintiler düşülmüş" tur="hero" />
     </SimpleGrid>
   )
 }
 
-function OzetKarti({ etiket, deger, alt, renk, vurgulu }: { etiket: string; deger: string; alt?: string; renk?: string; vurgulu?: boolean }) {
-  return (
-    <Paper withBorder p="md" bg={vurgulu ? 'indigo.0' : undefined}>
-      <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
-        {etiket}
-      </Text>
-      <Text size="xl" fw={700} c={renk}>
-        {deger}
-      </Text>
-      {alt && (
-        <Text size="xs" c="dimmed">
-          {alt}
-        </Text>
-      )}
-    </Paper>
-  )
-}
 
 // ---------------------------------------------------------------- Kalemler (miktar girişi)
 
@@ -333,7 +319,7 @@ function KalemlerTablosu({
     <Paper withBorder p="md">
       <Group justify="space-between" mb="sm">
         <div>
-          <Title order={4}>Yapılan işler</Title>
+          <Title order={4} className="hk-section-title">Yapılan işler</Title>
           {duzenlenebilir && (
             <Text size="sm" c="dimmed">
               Her kalem için işin başından bu dönem sonuna kadar yapılan <b>toplam (kümülatif)</b> miktarı girin. Bu
@@ -349,6 +335,7 @@ function KalemlerTablosu({
               </Button>
             )}
             <Button
+              variant="gold"
               leftSection={<IconDeviceFloppy size={16} />}
               disabled={degisenler.length === 0 || hataVar}
               loading={kaydet.isPending}
@@ -361,13 +348,13 @@ function KalemlerTablosu({
       </Group>
 
       {degisenler.length > 0 && (
-        <Alert color="yellow" icon={<IconAlertTriangle />} mb="sm" py="xs">
+        <Alert color="red" radius="md" icon={<IconAlertTriangle />} mb="sm" py="xs">
           Kaydedilmemiş değişiklikler var. Tablodaki tutarlar önizlemedir; özet ve icmal kaydettikten sonra güncellenir.
         </Alert>
       )}
 
       <Table.ScrollContainer minWidth={1000}>
-        <Table striped verticalSpacing="xs">
+        <Table verticalSpacing="xs">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Poz no</Table.Th>
@@ -378,21 +365,21 @@ function KalemlerTablosu({
               <Table.Th ta="right" w={160}>
                 Kümülatif
               </Table.Th>
-              <Table.Th ta="right" bg="yellow.0">
+              <Table.Th ta="right" className="hk-donem">
                 Bu dönem
               </Table.Th>
-              <Table.Th ta="right" bg="yellow.0">
+              <Table.Th ta="right" className="hk-donem">
                 Bu dönem tutarı
               </Table.Th>
               <Table.Th ta="right">Kümülatif tutar</Table.Th>
-              <Table.Th w={130}>Gerçekleşme</Table.Th>
+              <Table.Th w={110}>Gerçekleşme</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {satirlar.map((k) => (
               <Table.Tr key={k.id}>
                 <Table.Td fw={600}>{k.pozNo}</Table.Td>
-                <Table.Td>{k.tanim}</Table.Td>
+                <Table.Td miw={150}>{k.tanim}</Table.Td>
                 <Table.Td ta="right">{formatPara(k.birimFiyat)}</Table.Td>
                 <Table.Td ta="right">
                   {formatMiktar(k.sozlesmeMiktari)} {k.birim}
@@ -402,6 +389,7 @@ function KalemlerTablosu({
                   {duzenlenebilir ? (
                     <NumberInput
                       size="xs"
+                      miw={110}
                       value={girisler[k.id] ?? ''}
                       onChange={(v) => setGirisler((o) => ({ ...o, [k.id]: v }))}
                       min={0}
@@ -421,16 +409,16 @@ function KalemlerTablosu({
                     </Text>
                   )}
                 </Table.Td>
-                <Table.Td ta="right" bg="yellow.0" c={k.buDonem < 0 ? 'red' : undefined}>
+                <Table.Td ta="right" className="hk-donem" c={k.buDonem < 0 ? 'red' : undefined}>
                   {formatMiktar(k.buDonem)}
                 </Table.Td>
-                <Table.Td ta="right" bg="yellow.0" fw={600} c={k.buDonemTutar < 0 ? 'red' : undefined}>
+                <Table.Td ta="right" className="hk-donem" fw={600} c={k.buDonemTutar < 0 ? 'red' : undefined}>
                   {formatPara(k.buDonemTutar)}
                 </Table.Td>
                 <Table.Td ta="right">{formatPara(k.kumulatifTutar)}</Table.Td>
                 <Table.Td>
                   <Tooltip label={formatYuzde(Math.round(k.yuzde * 100) / 100)}>
-                    <Progress value={Math.min(k.yuzde, 100)} color={k.asiyor ? 'red' : k.yuzde >= 100 ? 'teal' : 'indigo'} />
+                    <Progress value={Math.min(k.yuzde, 100)} color={k.asiyor ? 'red' : k.yuzde >= 100 ? 'olive.6' : 'gold.5'} />
                   </Tooltip>
                 </Table.Td>
               </Table.Tr>
@@ -441,7 +429,7 @@ function KalemlerTablosu({
               <Table.Th colSpan={7} ta="right">
                 Toplam
               </Table.Th>
-              <Table.Th ta="right" bg="yellow.0">
+              <Table.Th ta="right" className="hk-donem">
                 {formatPara(toplamBuDonem)}
               </Table.Th>
               <Table.Th ta="right">{formatPara(toplamKumulatif)}</Table.Th>
@@ -474,7 +462,7 @@ function Kesintiler({ hakedis: h, duzenlenebilir }: { hakedis: Hakedis; duzenlen
 
   return (
     <Paper withBorder p="md">
-      <Title order={4}>Diğer kesintiler</Title>
+      <Title order={4} className="hk-section-title">Diğer kesintiler</Title>
       <Text size="sm" c="dimmed" mb="sm">
         Ceza, taşerona verilen malzemenin bedeli (malzeme mahsubu), avans geri alımı gibi.
       </Text>
@@ -544,13 +532,13 @@ function Icmal({ hakedis: h }: { hakedis: Hakedis }) {
   ]
   return (
     <Paper withBorder p="md">
-      <Title order={4} mb="sm">
+      <Title order={4} className="hk-section-title" mb="sm">
         Hakediş icmali
       </Title>
       <Table>
         <Table.Tbody>
           {satirlar.map(([kod, aciklama, tutar, vurgulu]) => (
-            <Table.Tr key={kod} bg={vurgulu ? 'indigo.0' : undefined}>
+            <Table.Tr key={kod} className={vurgulu ? 'hk-vurgu' : undefined}>
               <Table.Td w={30} c="dimmed">
                 {kod}
               </Table.Td>
