@@ -38,6 +38,7 @@ import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { dosyaIndir } from '../api/client'
 import {
+  useGecikmeGunuKaydet,
   useHakedis,
   useKesintiEkle,
   useKesintiSil,
@@ -50,7 +51,7 @@ import {
 import type { Hakedis, HakedisKesintiTuru, RaporFormati, Sozlesme } from '../api/types'
 import { BosDurum, HakedisDurumRozeti, OzetKarti, SayfaBasligi, SorguDurumu } from '../components/Ortak'
 import { basariBildir, hataBildir } from '../lib/bildirim'
-import { formatMiktar, formatOran, formatPara, formatTarih, formatYuzde, kesintiTuruEtiketi, yuvarla } from '../lib/format'
+import { formatMiktar, formatPara, formatTarih, formatYuzde, kesintiTuruEtiketi, yuvarla } from '../lib/format'
 
 export function HakedisDetayPage() {
   const { id = '' } = useParams()
@@ -126,6 +127,17 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
         )}
 
         <Ozet hakedis={h} />
+        {h.icmal.uyarilar.length > 0 && (
+          <Alert color="gold.7" radius="md" icon={<IconAlertTriangle />} title="Hesap notları">
+            <Stack gap={4}>
+              {h.icmal.uyarilar.map((u) => (
+                <Text key={u} size="sm">
+                  {u}
+                </Text>
+              ))}
+            </Stack>
+          </Alert>
+        )}
 
         <KalemlerTablosu
           hakedis={h}
@@ -168,7 +180,7 @@ function Aksiyonlar({ hakedis: h, kaydedilmemis }: { hakedis: Hakedis; kaydedilm
       title: `${h.donemNo}. hakediş onaylansın mı?`,
       children: (
         <Text size="sm">
-          Onaylanan hakediş kilitlenir ve ödemeye esas olur. Net ödenecek tutar: <b>{formatPara(h.ozet.netOdenecekTutar)}</b>
+          Onaylanan hakediş kilitlenir ve ödemeye esas olur. Net ödenecek tutar: <b>{formatPara(h.icmal.netOdenecekTutar)}</b>
         </Text>
       ),
       labels: { confirm: 'Onayla', cancel: 'Vazgeç' },
@@ -263,18 +275,21 @@ function ReddetFormu({ onGonder }: { onGonder: (not: string) => void }) {
 // ---------------------------------------------------------------- Özet kartları
 
 function Ozet({ hakedis: h }: { hakedis: Hakedis }) {
-  const o = h.ozet
-  const kesintiler = o.kdvTevkifatTutari + o.teminatKesintisi + o.digerKesintilerToplami
+  const o = h.icmal
   return (
     <SimpleGrid cols={{ base: 2, md: 4 }}>
       <OzetKarti etiket="Bu dönem iş tutarı" deger={formatPara(o.buDonemIsTutari)} alt={`Kümülatif: ${formatPara(o.kumulatifIsTutari)}`} />
-      <OzetKarti etiket={`KDV (${formatOran(o.kdvOrani)})`} deger={formatPara(o.kdvTutari)} />
-      <OzetKarti etiket="Toplam kesinti" deger={formatPara(kesintiler)} alt="Tevkifat + teminat + diğer" tur="kesinti" />
-      <OzetKarti etiket="Net ödenecek" deger={formatPara(o.netOdenecekTutar)} alt="KDV dahil, kesintiler düşülmüş" tur="hero" />
+      <OzetKarti etiket="Tahakkuk (iş + KDV)" deger={formatPara(o.tahakkukTutari)} alt={`KDV: ${formatPara(o.kdvTutari)}`} />
+      <OzetKarti
+        etiket="Toplam kesinti"
+        deger={formatPara(o.toplamKesinti)}
+        alt={h.profil.mod === 'Kamu' ? 'Stopaj, damga, tevkifat, teminat…' : 'Tevkifat, teminat ve diğer'}
+        tur="kesinti"
+      />
+      <OzetKarti etiket="Ödenecek" deger={formatPara(o.netOdenecekTutar)} alt="Tahakkuk − kesintiler" tur="hero" />
     </SimpleGrid>
   )
 }
-
 
 // ---------------------------------------------------------------- Kalemler (miktar girişi)
 
@@ -449,9 +464,42 @@ const kesintiTurleri = (Object.keys(kesintiTuruEtiketi) as HakedisKesintiTuru[])
   label: kesintiTuruEtiketi[t],
 }))
 
+function GecikmeGunu({ hakedis: h, duzenlenebilir }: { hakedis: Hakedis; duzenlenebilir: boolean }) {
+  const kaydet = useGecikmeGunuKaydet(h.id)
+  const [gun, setGun] = useState<number | string>(h.gecikmeGunu)
+  if (!h.profil.gunlukGecikmeCezasiOrani) return null
+  const binde = (h.profil.gunlukGecikmeCezasiOrani * 1000).toLocaleString('tr-TR')
+  return (
+    <Group gap="xs" align="flex-end" mb="md">
+      <NumberInput
+        label="Bu dönem gecikme günü"
+        description={`Günlük binde ${binde} × ilk sözleşme bedeli. Önceki dönemlerde: ${h.oncekiGecikmeGunu} gün`}
+        min={0}
+        max={3650}
+        allowDecimal={false}
+        disabled={!duzenlenebilir}
+        value={gun}
+        onChange={setGun}
+        style={{ flex: 1 }}
+      />
+      {duzenlenebilir && (
+        <Button
+          variant="light"
+          disabled={Number(gun) === h.gecikmeGunu}
+          loading={kaydet.isPending}
+          onClick={() => kaydet.mutate(Number(gun) || 0, { onSuccess: () => basariBildir('Gecikme günü kaydedildi.') })}
+        >
+          Kaydet
+        </Button>
+      )}
+    </Group>
+  )
+}
+
 function Kesintiler({ hakedis: h, duzenlenebilir }: { hakedis: Hakedis; duzenlenebilir: boolean }) {
   const ekle = useKesintiEkle(h.id)
   const sil = useKesintiSil(h.id)
+  const turler = h.profil.avansTutari ? kesintiTurleri.filter((t) => t.value !== 'AvansMahsubu') : kesintiTurleri
   const form = useForm({
     initialValues: { tur: 'MalzemeMahsubu' as HakedisKesintiTuru, aciklama: '', tutar: '' as number | string },
     validate: {
@@ -462,10 +510,12 @@ function Kesintiler({ hakedis: h, duzenlenebilir }: { hakedis: Hakedis; duzenlen
 
   return (
     <Paper withBorder p="md">
-      <Title order={4} className="hk-section-title">Diğer kesintiler</Title>
+      <Title order={4} className="hk-section-title">Elle girilen kesintiler</Title>
       <Text size="sm" c="dimmed" mb="sm">
-        Ceza, taşerona verilen malzemenin bedeli (malzeme mahsubu), avans geri alımı gibi.
+        Stopaj, damga, tevkifat, teminat{h.profil.avansTutari ? ', avans mahsubu' : ''} ve gecikme cezası sözleşmedeki kurallardan
+        otomatik hesaplanır. Buraya malzeme mahsubu, SGK/vergi borcu, İSG cezası gibi kalemleri girin.
       </Text>
+      <GecikmeGunu hakedis={h} duzenlenebilir={duzenlenebilir} />
 
       {h.kesintiler.length ? (
         <Table>
@@ -500,7 +550,7 @@ function Kesintiler({ hakedis: h, duzenlenebilir }: { hakedis: Hakedis; duzenlen
         <form onSubmit={form.onSubmit((d) => ekle.mutate({ tur: d.tur, aciklama: d.aciklama.trim(), tutar: Number(d.tutar) }, { onSuccess: () => form.reset() }))}>
           <Stack gap="xs" mt="md">
             <Group grow gap="xs" align="flex-start">
-              <Select data={kesintiTurleri} allowDeselect={false} {...form.getInputProps('tur')} />
+              <Select data={turler} allowDeselect={false} {...form.getInputProps('tur')} />
               <NumberInput placeholder="Tutar ₺" thousandSeparator="." decimalSeparator="," decimalScale={2} min={0} hideControls {...form.getInputProps('tutar')} />
             </Group>
             <Group gap="xs" align="flex-start">
@@ -519,17 +569,7 @@ function Kesintiler({ hakedis: h, duzenlenebilir }: { hakedis: Hakedis; duzenlen
 // ---------------------------------------------------------------- İcmal
 
 function Icmal({ hakedis: h }: { hakedis: Hakedis }) {
-  const o = h.ozet
-  const satirlar: [string, string, number, boolean?][] = [
-    ['A', 'Kümülatif iş tutarı', o.kumulatifIsTutari],
-    ['B', 'Önceki hakedişlerin iş tutarı', o.kumulatifIsTutari - o.buDonemIsTutari],
-    ['C', 'Bu hakediş iş tutarı (A − B)', o.buDonemIsTutari, true],
-    ['D', `KDV (${formatOran(o.kdvOrani)})`, o.kdvTutari],
-    ['E', `KDV tevkifatı (KDV × ${formatOran(o.kdvTevkifatOrani)})`, o.kdvTevkifatTutari],
-    ['F', `Teminat kesintisi (${formatOran(o.teminatOrani)})`, o.teminatKesintisi],
-    ['G', 'Diğer kesintiler', o.digerKesintilerToplami],
-    ['H', 'Net ödenecek (C + D − E − F − G)', o.netOdenecekTutar, true],
-  ]
+  // Satırlar backend'deki hesap motorundan gelir; raporlarla birebir aynıdır, burada hiçbir tutar hesaplanmaz.
   return (
     <Paper withBorder p="md">
       <Title order={4} className="hk-section-title" mb="sm">
@@ -537,17 +577,24 @@ function Icmal({ hakedis: h }: { hakedis: Hakedis }) {
       </Title>
       <Table>
         <Table.Tbody>
-          {satirlar.map(([kod, aciklama, tutar, vurgulu]) => (
-            <Table.Tr key={kod} className={vurgulu ? 'hk-vurgu' : undefined}>
-              <Table.Td w={30} c="dimmed">
-                {kod}
-              </Table.Td>
-              <Table.Td fw={vurgulu ? 700 : undefined}>{aciklama}</Table.Td>
-              <Table.Td ta="right" fw={vurgulu ? 700 : undefined}>
-                {formatPara(tutar)}
-              </Table.Td>
-            </Table.Tr>
-          ))}
+          {h.icmal.satirlar.map((s) => {
+            const vurgulu = s.tur === 'AraToplam' || s.tur === 'Sonuc'
+            const bilgi = s.tur === 'Bilgi'
+            return (
+              <Table.Tr key={s.kod} className={vurgulu ? 'hk-vurgu' : undefined}>
+                <Table.Td w={30} c="dimmed">
+                  {s.kod}
+                </Table.Td>
+                <Table.Td fw={vurgulu ? 700 : undefined} c={bilgi ? 'dimmed' : undefined} fs={bilgi ? 'italic' : undefined}>
+                  {s.aciklama}
+                </Table.Td>
+                <Table.Td ta="right" fw={vurgulu ? 700 : undefined} c={bilgi ? 'dimmed' : s.tur === 'Kesinti' ? 'red.8' : undefined}>
+                  {s.tur === 'Kesinti' && s.tutar > 0 ? '− ' : ''}
+                  {formatPara(s.tutar)}
+                </Table.Td>
+              </Table.Tr>
+            )
+          })}
         </Table.Tbody>
       </Table>
     </Paper>

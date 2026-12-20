@@ -154,8 +154,15 @@ namespace Infrastructure.Reports
                                 aciklama.Bold();
                                 tutar.Bold();
                             }
+                            if (satir.Bilgi)
+                            {
+                                aciklama.Italic().FontColor(Colors.Grey.Darken1);
+                                tutar.Italic().FontColor(Colors.Grey.Darken1);
+                            }
                         }
                     });
+                    foreach (var not in Notlar(veri))
+                        bolum.Item().PaddingTop(3).Text("• " + not).FontSize(7).FontColor(Colors.Grey.Darken2);
                 });
 
                 col.Item().PaddingTop(24).ShowEntire().Row(row =>

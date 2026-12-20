@@ -19,6 +19,8 @@ namespace Domain.Exceptions
         public const string HakedisDonemGecersiz = "HAKEDIS_DONEM_GECERSIZ";
         public const string SozlesmeMiktariAsildi = "SOZLESME_MIKTARI_ASILDI";
         public const string HakedisBos = "HAKEDIS_BOS";
+        public const string AvansMahsubuOtomatik = "AVANS_MAHSUBU_OTOMATIK";
+        public const string GecikmeCezasiTanimsiz = "GECIKME_CEZASI_TANIMSIZ";
 
         // Genel
         public const string GecersizDeger = "GECERSIZ_DEGER";

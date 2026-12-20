@@ -22,8 +22,11 @@ namespace Infrastructure.Persistence.Configurations
             builder.Ignore(h => h.TeminatKesintisi);
             builder.Ignore(h => h.DigerKesintilerToplami);
             builder.Ignore(h => h.NetOdenecekTutar);
+            builder.Ignore(h => h.HesapGirdisi);
+            builder.Ignore(h => h.Icmal);
 
-            builder.OwnsOne(h => h.KesintiOranlari, KesintiOranlariMapping.Map);
+            builder.Property(h => h.IlkSozlesmeBedeli).HasPrecision(18, 2);
+            builder.OwnsOne(h => h.HesapProfili, HesapProfiliMapping.Map);
 
             builder.HasOne<Sozlesme>().WithMany().HasForeignKey(h => h.SozlesmeId).OnDelete(DeleteBehavior.Restrict);
 

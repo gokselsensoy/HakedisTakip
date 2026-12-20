@@ -1,4 +1,6 @@
+using Application.Features.Sozlesmeler.DTOs;
 using Domain.Enums;
+using Domain.Hesaplama;
 
 namespace Application.Features.Hakedisler.DTOs
 {
@@ -20,18 +22,27 @@ namespace Application.Features.Hakedisler.DTOs
 
     public record HakedisKesintisiDto(Guid Id, HakedisKesintiTuru Tur, string Aciklama, decimal Tutar);
 
-    /// <summary>Hakediş icmali (özet sayfası).</summary>
-    public record HakedisOzetiDto(
+    public record IcmalSatiriDto(string Kod, string Aciklama, decimal Tutar, IcmalSatirTuru Tur);
+
+    /// <summary>Hakediş icmali. Satırlar ekranda ve raporlarda aynen, bu sırayla gösterilir.</summary>
+    public record HakedisIcmaliDto(
         decimal KumulatifIsTutari,
+        decimal OncekiIsTutari,
         decimal BuDonemIsTutari,
-        decimal KdvOrani,
         decimal KdvTutari,
-        decimal KdvTevkifatOrani,
-        decimal KdvTevkifatTutari,
-        decimal TeminatOrani,
+        decimal TahakkukTutari,
+        bool TevkifatUygulandi,
+        decimal TevkifEdilenKdv,
+        decimal StopajTutari,
+        decimal DamgaVergisi,
         decimal TeminatKesintisi,
-        decimal DigerKesintilerToplami,
-        decimal NetOdenecekTutar);
+        decimal AvansMahsubu,
+        decimal AvansKalanBakiye,
+        decimal GecikmeCezasi,
+        decimal ToplamKesinti,
+        decimal NetOdenecekTutar,
+        List<IcmalSatiriDto> Satirlar,
+        List<string> Uyarilar);
 
     public record HakedisDto(
         Guid Id,
@@ -42,7 +53,10 @@ namespace Application.Features.Hakedisler.DTOs
         HakedisDurumu Durum,
         DateTime? OnaylanmaTarihi,
         string? RedNotu,
-        HakedisOzetiDto Ozet,
+        int OncekiGecikmeGunu,
+        int GecikmeGunu,
+        HesapProfiliDto Profil,
+        HakedisIcmaliDto Icmal,
         List<HakedisKalemiDto> Kalemler,
         List<HakedisKesintisiDto> Kesintiler);
 

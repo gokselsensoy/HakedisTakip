@@ -100,9 +100,21 @@ namespace Infrastructure.Reports
 
                 if (satir.Vurgulu)
                     ws.Range(r, 1, r, 4).Style.Font.SetBold().Fill.SetBackgroundColor(AcikMavi);
+                if (satir.Bilgi)
+                    ws.Range(r, 1, r, 4).Style.Font.SetItalic().Font.SetFontColor(XLColor.Gray);
                 r++;
             }
             Kenarlik(ws.Range(icmalBaslangic, 1, r - 1, 4));
+
+            r++;
+            foreach (var not in Notlar(veri))
+            {
+                var hucre = ws.Range(r, 1, r, 4).Merge();
+                hucre.Value = "• " + not;
+                hucre.Style.Alignment.SetWrapText().Font.SetFontSize(8).Font.SetFontColor(XLColor.DimGray);
+                ws.Row(r).Height = 24;
+                r++;
+            }
 
             // İmza blokları: B, C, D sütunları
             r += 2;

@@ -17,9 +17,7 @@ namespace Application.Features.Sozlesmeler.Mappings
             s.Konu,
             s.SozlesmeTarihi,
             s.Durum,
-            s.KesintiOranlari.TeminatOrani,
-            s.KesintiOranlari.KdvOrani,
-            s.KesintiOranlari.KdvTevkifatOrani,
+            s.HesapProfili.ToDto(),
             s.SozlesmeBedeli,
             s.Kalemler.OrderBy(k => k.PozNo).Select(k => k.ToDto()).ToList());
     }

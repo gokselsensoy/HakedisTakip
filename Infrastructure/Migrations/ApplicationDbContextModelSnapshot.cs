@@ -47,6 +47,13 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<int>("GecikmeGunu")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("IlkSozlesmeBedeli")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<DateTime?>("LastModifiedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -55,6 +62,9 @@ namespace Infrastructure.Migrations
 
                     b.Property<DateTime?>("OnaylanmaTarihi")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("OncekiGecikmeGunu")
+                        .HasColumnType("integer");
 
                     b.Property<string>("RedNotu")
                         .HasMaxLength(1000)
@@ -376,10 +386,41 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.OwnsOne("Domain.ValueObjects.KesintiOranlari", "KesintiOranlari", b1 =>
+                    b.OwnsOne("Domain.ValueObjects.HesapProfili", "HesapProfili", b1 =>
                         {
                             b1.Property<Guid>("HakedisId")
                                 .HasColumnType("uuid");
+
+                            b1.Property<string>("AliciTuru")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("AliciTuru");
+
+                            b1.Property<decimal>("AvansMahsupKatsayisi")
+                                .HasPrecision(4, 2)
+                                .HasColumnType("numeric(4,2)")
+                                .HasColumnName("AvansMahsupKatsayisi");
+
+                            b1.Property<decimal>("AvansTutari")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("numeric(18,2)")
+                                .HasColumnName("AvansTutari");
+
+                            b1.Property<decimal>("DamgaVergisiOrani")
+                                .HasPrecision(7, 6)
+                                .HasColumnType("numeric(7,6)")
+                                .HasColumnName("DamgaVergisiOrani");
+
+                            b1.Property<decimal>("GecikmeCezasiTavanOrani")
+                                .HasPrecision(5, 4)
+                                .HasColumnType("numeric(5,4)")
+                                .HasColumnName("GecikmeCezasiTavanOrani");
+
+                            b1.Property<decimal>("GunlukGecikmeCezasiOrani")
+                                .HasPrecision(7, 6)
+                                .HasColumnType("numeric(7,6)")
+                                .HasColumnName("GunlukGecikmeCezasiOrani");
 
                             b1.Property<decimal>("KdvOrani")
                                 .HasPrecision(5, 4)
@@ -391,10 +432,32 @@ namespace Infrastructure.Migrations
                                 .HasColumnType("numeric(5,4)")
                                 .HasColumnName("KdvTevkifatOrani");
 
+                            b1.Property<string>("Mod")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("HesapModu");
+
+                            b1.Property<decimal>("StopajOrani")
+                                .HasPrecision(5, 4)
+                                .HasColumnType("numeric(5,4)")
+                                .HasColumnName("StopajOrani");
+
                             b1.Property<decimal>("TeminatOrani")
                                 .HasPrecision(5, 4)
                                 .HasColumnType("numeric(5,4)")
                                 .HasColumnName("TeminatOrani");
+
+                            b1.Property<decimal>("TevkifatEsigiKdvDahil")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("numeric(18,2)")
+                                .HasColumnName("TevkifatEsigiKdvDahil");
+
+                            b1.Property<string>("TevkifatKodu")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("TevkifatKodu");
 
                             b1.HasKey("HakedisId");
 
@@ -404,7 +467,7 @@ namespace Infrastructure.Migrations
                                 .HasForeignKey("HakedisId");
                         });
 
-                    b.Navigation("KesintiOranlari")
+                    b.Navigation("HesapProfili")
                         .IsRequired();
                 });
 
@@ -440,10 +503,41 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.OwnsOne("Domain.ValueObjects.KesintiOranlari", "KesintiOranlari", b1 =>
+                    b.OwnsOne("Domain.ValueObjects.HesapProfili", "HesapProfili", b1 =>
                         {
                             b1.Property<Guid>("SozlesmeId")
                                 .HasColumnType("uuid");
+
+                            b1.Property<string>("AliciTuru")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("AliciTuru");
+
+                            b1.Property<decimal>("AvansMahsupKatsayisi")
+                                .HasPrecision(4, 2)
+                                .HasColumnType("numeric(4,2)")
+                                .HasColumnName("AvansMahsupKatsayisi");
+
+                            b1.Property<decimal>("AvansTutari")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("numeric(18,2)")
+                                .HasColumnName("AvansTutari");
+
+                            b1.Property<decimal>("DamgaVergisiOrani")
+                                .HasPrecision(7, 6)
+                                .HasColumnType("numeric(7,6)")
+                                .HasColumnName("DamgaVergisiOrani");
+
+                            b1.Property<decimal>("GecikmeCezasiTavanOrani")
+                                .HasPrecision(5, 4)
+                                .HasColumnType("numeric(5,4)")
+                                .HasColumnName("GecikmeCezasiTavanOrani");
+
+                            b1.Property<decimal>("GunlukGecikmeCezasiOrani")
+                                .HasPrecision(7, 6)
+                                .HasColumnType("numeric(7,6)")
+                                .HasColumnName("GunlukGecikmeCezasiOrani");
 
                             b1.Property<decimal>("KdvOrani")
                                 .HasPrecision(5, 4)
@@ -455,10 +549,32 @@ namespace Infrastructure.Migrations
                                 .HasColumnType("numeric(5,4)")
                                 .HasColumnName("KdvTevkifatOrani");
 
+                            b1.Property<string>("Mod")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("HesapModu");
+
+                            b1.Property<decimal>("StopajOrani")
+                                .HasPrecision(5, 4)
+                                .HasColumnType("numeric(5,4)")
+                                .HasColumnName("StopajOrani");
+
                             b1.Property<decimal>("TeminatOrani")
                                 .HasPrecision(5, 4)
                                 .HasColumnType("numeric(5,4)")
                                 .HasColumnName("TeminatOrani");
+
+                            b1.Property<decimal>("TevkifatEsigiKdvDahil")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("numeric(18,2)")
+                                .HasColumnName("TevkifatEsigiKdvDahil");
+
+                            b1.Property<string>("TevkifatKodu")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("TevkifatKodu");
 
                             b1.HasKey("SozlesmeId");
 
@@ -468,7 +584,7 @@ namespace Infrastructure.Migrations
                                 .HasForeignKey("SozlesmeId");
                         });
 
-                    b.Navigation("KesintiOranlari")
+                    b.Navigation("HesapProfili")
                         .IsRequired();
                 });
 

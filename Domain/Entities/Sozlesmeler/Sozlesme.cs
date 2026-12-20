@@ -17,7 +17,8 @@ namespace Domain.Entities.Sozlesmeler
         public string Konu { get; private set; } = null!;
         public DateOnly SozlesmeTarihi { get; private set; }
         public SozlesmeDurumu Durum { get; private set; }
-        public KesintiOranlari KesintiOranlari { get; private set; } = null!;
+        /// <summary>Hakediş hesap kuralları (özel/kamu, tevkifat, stopaj, damga, teminat, avans, gecikme cezası).</summary>
+        public HesapProfili HesapProfili { get; private set; } = null!;
 
         private readonly List<SozlesmeKalemi> _kalemler = new();
         public IReadOnlyCollection<SozlesmeKalemi> Kalemler => _kalemler.AsReadOnly();
@@ -32,7 +33,17 @@ namespace Domain.Entities.Sozlesmeler
             string sozlesmeNo,
             string konu,
             DateOnly sozlesmeTarihi,
-            KesintiOranlari kesintiOranlari)
+            KesintiOranlari kesintiOranlari) =>
+            Olustur(projeId, taseronId, sozlesmeNo, konu, sozlesmeTarihi,
+                HesapProfili.EskiOranlardan(kesintiOranlari ?? throw new ArgumentNullException(nameof(kesintiOranlari))));
+
+        public static Sozlesme Olustur(
+            Guid projeId,
+            Guid taseronId,
+            string sozlesmeNo,
+            string konu,
+            DateOnly sozlesmeTarihi,
+            HesapProfili hesapProfili)
         {
             if (projeId == Guid.Empty || taseronId == Guid.Empty)
                 throw new DomainException("Proje ve taşeron seçilmelidir.", DomainErrorCodes.GecersizDeger);
@@ -48,7 +59,7 @@ namespace Domain.Entities.Sozlesmeler
                 Konu = konu.Trim(),
                 SozlesmeTarihi = sozlesmeTarihi,
                 Durum = SozlesmeDurumu.Taslak,
-                KesintiOranlari = kesintiOranlari ?? throw new ArgumentNullException(nameof(kesintiOranlari))
+                HesapProfili = hesapProfili ?? throw new ArgumentNullException(nameof(hesapProfili))
             };
         }
 

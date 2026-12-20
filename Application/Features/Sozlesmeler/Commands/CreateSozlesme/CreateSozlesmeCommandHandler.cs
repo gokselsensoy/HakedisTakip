@@ -6,7 +6,7 @@ using Domain.Entities.Taseronlar;
 using Domain.Exceptions;
 using Domain.Repositories;
 using Domain.SeedWork;
-using Domain.ValueObjects;
+using Application.Features.Sozlesmeler.DTOs;
 using MediatR;
 
 namespace Application.Features.Sozlesmeler.Commands.CreateSozlesme
@@ -46,7 +46,7 @@ namespace Application.Features.Sozlesmeler.Commands.CreateSozlesme
                 request.SozlesmeNo,
                 request.Konu,
                 request.SozlesmeTarihi,
-                new KesintiOranlari(request.TeminatOrani, request.KdvOrani, request.KdvTevkifatOrani));
+                request.Profil.ToDomain());
 
             _sozlesmeRepository.Add(sozlesme);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

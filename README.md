@@ -14,7 +14,7 @@
 
 1. Sözleşmede her iş kalemi bir **poz numarası, birim, birim fiyat ve miktarla** tanımlanır (ör. *C30 hazır beton, m³, 3.200 ₺, 400 m³*).
 2. Her dönem sonunda sahada ölçülen **kümülatif** (başlangıçtan bugüne toplam) miktar girilir. Bu dönemin miktarı = kümülatif − önceki hakedişteki kümülatif.
-3. İş tutarına KDV eklenir; KDV tevkifatı, teminat kesintisi ve malzeme/avans mahsubu gibi kesintiler düşülür → **net ödenecek tutar**.
+3. İş tutarına KDV eklenir (tahakkuk); stopaj, damga vergisi, KDV tevkifatı, avans mahsubu, gecikme cezası, teminat ve malzeme mahsubu gibi kesintiler düşülür → **ödenecek tutar**.
 4. Hakediş kontrol edilir, gerekirse düzeltme için reddedilir, onaylanınca kilitlenir ve ödeme ona göre yapılır.
 
 Bu proje, çoğu şirkette hâlâ Excel dosyalarıyla yürüyen bu süreci kurallarıyla birlikte bir uygulamaya taşır.
@@ -22,8 +22,8 @@ Bu proje, çoğu şirkette hâlâ Excel dosyalarıyla yürüyen bu süreci kural
 ## Özellikler
 
 - **Projeler ve taşeronlar:** proje kodu ve taşeron vergi numarası tekil; vergi no 10 (VKN) veya 11 (TCKN) haneli olmalı.
-- **Birim fiyatlı sözleşmeler:** poz bazında kalemler, KDV / KDV tevkifatı / teminat oranları. Sözleşme taslakken düzenlenir, aktifleştirilince kalemleri kilitlenir.
-- **Hakedişler:** dönem bazında kümülatif miktar girişi, önceki/bu dönem/toplam miktar ve tutarların otomatik hesabı, ek kesintiler (ceza, malzeme mahsubu, avans mahsubu, gider mahsubu, diğer).
+- **Birim fiyatlı sözleşmeler:** poz bazında kalemler ve sözleşmeye özgü **hesap profili**: özel taşeron veya kamu yapım işi; KDV tevkifatı (belirlenmiş alıcı / 5 M TL eşiği), stopaj, damga vergisi, teminat, avans ve gecikme cezası. Sözleşme taslakken düzenlenir, aktifleştirilince kalemleri kilitlenir.
+- **Hakedişler:** dönem bazında kümülatif miktar girişi, önceki/bu dönem/toplam miktar ve tutarların otomatik hesabı, kurallardan otomatik kesintiler (stopaj, damga, tevkifat, avans mahsubu, gecikme cezası, teminat) ve elle kesintiler (malzeme/gider mahsubu, SGK ve vergi borcu, ceza, diğer).
 - **Onay akışı:** `Taslak → Onayda → Onaylandı`; reddedilen hakediş gerekçesiyle taslağa döner. Onaylanınca SignalR ile anlık bildirim gönderilir.
 - **Hakediş raporu (Excel / PDF):** icmal (özet + imza alanları) ve yapılan işler listesi. Onaylanmamış hakedişlerde "TASLAK" uyarısı basılır.
 - **Web arayüzü:** sözleşme ve kalem yönetimi, hakediş açma, kümülatif miktar girişi (bu dönem miktarı ve tutarı yazarken anlık hesaplanır, sözleşme miktarı aşılınca uyarır), kesintiler, onaya gönderme / onaylama / gerekçeyle reddetme ve rapor indirme.
@@ -48,7 +48,21 @@ Kurallar domain katmanında, entity'lerin içinde uygulanır; API'den hangi yoll
 | Sözleşme oranları hakediş açılırken kopyalanır (snapshot); sonradan değişse bile eski hakediş etkilenmez | — |
 | Tutarlar kalem bazında 2 haneye yuvarlanır (yarımlar sıfırdan uzağa) | — |
 
-**Net ödenecek tutar** = bu dönem iş tutarı + KDV − KDV tevkifatı − teminat kesintisi − diğer kesintiler
+| Avans tanımlı sözleşmede avans mahsubu otomatiktir, elle eklenemez | `AVANS_MAHSUBU_OTOMATIK` |
+| Gecikme günü yalnız sözleşmede günlük ceza oranı tanımlıysa girilebilir | `GECIKME_CEZASI_TANIMSIZ` |
+
+### Hesap motoru
+
+Hakediş hesabı `Domain/Hesaplama/HakedisHesaplayici.cs` içinde yan etkisi olmayan bir fonksiyondur: girdi (hesap profili, önceki/kümülatif iş tutarı, ilk bedel, gecikme günü, elle kesintiler) → icmal. Ekran, Excel ve PDF aynı icmal satırlarını gösterir; hiçbir tutar iki yerde hesaplanmaz.
+
+```
+C = kümülatif iş − önceki iş        D = C × KDV        E = C + D (tahakkuk)
+Ödenecek = E − (stopaj + damga + tevkifat + SGK/vergi borcu + avans mahsubu + gecikme cezası + teminat + diğer)
+```
+
+Her kural, formülü ve kaynağı: [docs/hesap-kurallari.md](docs/hesap-kurallari.md). Yuvarlama: [ADR-007](docs/adr/007-para-yuvarlama.md).
+
+> **Uyarı:** Mevzuat kuralları ikincil kaynaklara dayanır ve mali müşavir kontrolünden geçmedi. Uygulama bir portföy çalışmasıdır; gerçek bir hakedişte kullanmadan önce kuralları SMMM/YMM'nize teyit ettirin.
 
 ## Ekran görüntüleri
 
@@ -151,6 +165,7 @@ Geliştirme ortamında (`appsettings.Development.json` → `Auth:UseDevelopmentA
 | `POST` | `/api/hakedisler` | Yeni dönem hakedişi aç |
 | `GET` | `/api/hakedisler?sozlesmeId=…`, `/api/hakedisler/{id}` | Hakedişleri listele / detay (icmal dahil) |
 | `PUT` | `/api/hakedisler/{id}/miktarlar` | Kümülatif miktarları gir |
+| `PUT` | `/api/hakedisler/{id}/gecikme-gunu` | Bu dönemin gecikme gününü gir |
 | `POST` | `/api/hakedisler/{id}/kesintiler` | Kesinti ekle |
 | `DELETE` | `/api/hakedisler/{id}/kesintiler/{kesintiId}` | Kesinti sil |
 | `POST` | `/api/hakedisler/{id}/onaya-gonder` | Onaya gönder |
@@ -166,11 +181,14 @@ Tipik akış: proje ve taşeron oluştur → sözleşme oluştur, kalemleri ekle
 dotnet test
 ```
 
-Domain testleri; miktar ve tutar hesaplarını, yuvarlamayı, önceki hakedişten devralmayı, durum geçişlerini ve iş kuralı ihlallerini kapsar.
+39 domain testi:
+- **Davranış testleri:** miktar/tutar hesabı, önceki hakedişten devralma, durum geçişleri, iş kuralı ihlalleri.
+- **17 altın senaryo** (`HakedisHesaplayiciAltinTestleri`, beklenen değerler elle hesaplanıp yorumda gösterildi): eşik altı ve üstü özel taşeron, eşik sınırı, belirlenmiş alıcı, iş artışıyla eşiğin aşılması, yıllara yaygın %5 ve raylı sistem %1 stopaj, kuruşlu kamu hakedişi, %20 avans → %30 mahsup ve bakiyenin sıfırlanması, küsuratlı mahsup oranı, gecikme cezası ve tavanı, damga, SGK/vergi borcu, taşeron zinciri, eksi düzeltme hakedişi.
+- **Değişmez testleri:** rastgele girdilerle "ödenecek = tahakkuk − Σ kesinti" ve "Σ dönem mahsubu = avans".
 
 ## Kapsam dışı (şimdilik)
 
-- Kamu ihalelerindeki fiyat farkı hesabı ve resmi hakediş formatları
+- Kamu ihalelerindeki fiyat farkı hesabı, kesin hakediş ve teminat iadesi
 - İş artışı / sözleşme dışı yeni pozlar
 - Metraj cetvelleri ve ataşmanlar (ölçüm detayı, fotoğraf)
 - Kullanıcı ve yetki yönetimi (şu an geliştirme ortamında sabit bir test kullanıcısı kullanılıyor)

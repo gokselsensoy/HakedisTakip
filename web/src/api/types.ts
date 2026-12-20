@@ -2,7 +2,34 @@
 
 export type SozlesmeDurumu = 'Taslak' | 'Aktif'
 export type HakedisDurumu = 'Taslak' | 'Onayda' | 'Onaylandi'
-export type HakedisKesintiTuru = 'Ceza' | 'MalzemeMahsubu' | 'AvansMahsubu' | 'GiderMahsubu' | 'Diger'
+export type HakedisKesintiTuru =
+  | 'Ceza'
+  | 'MalzemeMahsubu'
+  | 'AvansMahsubu'
+  | 'GiderMahsubu'
+  | 'SgkBorcuMahsubu'
+  | 'VergiBorcuMahsubu'
+  | 'Diger'
+export type HesapModu = 'Ozel' | 'Kamu'
+export type AliciTuru = 'BelirlenmisAlici' | 'DigerKdvMukellefi'
+export type IcmalSatirTuru = 'Tutar' | 'AraToplam' | 'Kesinti' | 'Bilgi' | 'Sonuc'
+
+/** Sözleşmenin hakediş hesap kuralları. Oranlar ondalık: %5 => 0.05 */
+export interface HesapProfili {
+  mod: HesapModu
+  kdvOrani: number
+  aliciTuru: AliciTuru
+  kdvTevkifatOrani: number
+  tevkifatKodu: string | null
+  tevkifatEsigiKdvDahil: number
+  stopajOrani: number
+  damgaVergisiOrani: number
+  teminatOrani: number
+  avansTutari: number
+  avansMahsupKatsayisi: number
+  gunlukGecikmeCezasiOrani: number
+  gecikmeCezasiTavanOrani: number
+}
 export type RaporFormati = 'Excel' | 'Pdf'
 
 /** "YYYY-MM-DD" (backend'deki DateOnly) */
@@ -65,9 +92,7 @@ export interface Sozlesme {
   konu: string
   sozlesmeTarihi: Tarih
   durum: SozlesmeDurumu
-  teminatOrani: number
-  kdvOrani: number
-  kdvTevkifatOrani: number
+  profil: HesapProfili
   sozlesmeBedeli: number
   kalemler: SozlesmeKalemi[]
 }
@@ -108,17 +133,32 @@ export interface HakedisKesintisi {
   tutar: number
 }
 
-export interface HakedisOzeti {
+export interface IcmalSatiri {
+  kod: string
+  aciklama: string
+  tutar: number
+  tur: IcmalSatirTuru
+}
+
+/** Hakediş icmali; satırlar backend'deki hesap motorundan gelir, ekranda yeniden hesaplanmaz. */
+export interface HakedisIcmali {
   kumulatifIsTutari: number
+  oncekiIsTutari: number
   buDonemIsTutari: number
-  kdvOrani: number
   kdvTutari: number
-  kdvTevkifatOrani: number
-  kdvTevkifatTutari: number
-  teminatOrani: number
+  tahakkukTutari: number
+  tevkifatUygulandi: boolean
+  tevkifEdilenKdv: number
+  stopajTutari: number
+  damgaVergisi: number
   teminatKesintisi: number
-  digerKesintilerToplami: number
+  avansMahsubu: number
+  avansKalanBakiye: number
+  gecikmeCezasi: number
+  toplamKesinti: number
   netOdenecekTutar: number
+  satirlar: IcmalSatiri[]
+  uyarilar: string[]
 }
 
 export interface Hakedis {
@@ -130,7 +170,10 @@ export interface Hakedis {
   durum: HakedisDurumu
   onaylanmaTarihi: string | null
   redNotu: string | null
-  ozet: HakedisOzeti
+  oncekiGecikmeGunu: number
+  gecikmeGunu: number
+  profil: HesapProfili
+  icmal: HakedisIcmali
   kalemler: HakedisKalemi[]
   kesintiler: HakedisKesintisi[]
 }

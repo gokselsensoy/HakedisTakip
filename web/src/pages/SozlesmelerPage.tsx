@@ -1,4 +1,20 @@
-import { Button, Group, Modal, NumberInput, Pagination, Paper, Select, SimpleGrid, Stack, Table, TextInput } from '@mantine/core'
+import {
+  Button,
+  Divider,
+  Group,
+  Modal,
+  NumberInput,
+  Pagination,
+  Paper,
+  SegmentedControl,
+  Select,
+  SimpleGrid,
+  Stack,
+  Switch,
+  Table,
+  Text,
+  TextInput,
+} from '@mantine/core'
 import { DateInput } from '@mantine/dates'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
@@ -9,6 +25,7 @@ import { useNavigate } from 'react-router-dom'
 import { useProjeler, useSozlesmeler, useSozlesmeOlustur, useTaseronlar } from '../api/hooks'
 import { BosDurum, SayfaBasligi, SorguDurumu, SozlesmeDurumRozeti } from '../components/Ortak'
 import { basariBildir } from '../lib/bildirim'
+import type { AliciTuru, HesapModu } from '../api/types'
 import { formatPara, formatTarih } from '../lib/format'
 
 export function SozlesmelerPage() {
@@ -100,15 +117,21 @@ export function SozlesmelerPage() {
   )
 }
 
-/** Yapım işlerinde yaygın KDV tevkifat oranları (KDV'nin ne kadarının alıcı tarafından kesildiği). */
+/** Yapım işlerinde KDV tevkifatı 4/10 (kod 601). Diğer oran/kodlar bu ürünün kapsamı dışında. */
 const tevkifatSecenekleri = [
   { value: '0', label: 'Tevkifat yok' },
-  { value: '0.2', label: '2/10' },
-  { value: '0.3', label: '3/10' },
-  { value: '0.4', label: '4/10 (yapım işleri)' },
-  { value: '0.5', label: '5/10' },
-  { value: '0.7', label: '7/10' },
-  { value: '0.9', label: '9/10' },
+  { value: '0.4', label: '4/10 — yapım işleri (kod 601)' },
+]
+
+const stopajSecenekleri = [
+  { value: '0', label: 'Yok (iş aynı takvim yılında bitiyor)' },
+  { value: '0.05', label: '%5 — yıllara yaygın inşaat' },
+  { value: '0.01', label: '%1 — raylı sistem, gemi, nükleer santral' },
+]
+
+const aliciSecenekleri: { value: AliciTuru; label: string }[] = [
+  { value: 'DigerKdvMukellefi', label: 'Diğer KDV mükellefi (5 M TL eşiği)' },
+  { value: 'BelirlenmisAlici', label: 'Belirlenmiş alıcı (eşiksiz)' },
 ]
 
 interface SozlesmeFormDegerleri {
@@ -117,10 +140,25 @@ interface SozlesmeFormDegerleri {
   sozlesmeNo: string
   konu: string
   sozlesmeTarihi: string | null
+  mod: HesapModu
+  aliciTuru: AliciTuru
   kdvYuzde: number | string
   tevkifat: string
   teminatYuzde: number | string
+  stopaj: string
+  damgaAcik: boolean
+  avansTutari: number | string
+  gunlukCezaBinde: number | string
+  cezaTavaniYuzde: number | string
 }
+
+/** Mod değişince mevzuattaki tipik değerler önerilir; kullanıcı her birini değiştirebilir. Kaynak: docs/hesap-kurallari.md */
+const modVarsayilanlari: Record<HesapModu, Partial<SozlesmeFormDegerleri>> = {
+  Ozel: { aliciTuru: 'DigerKdvMukellefi', teminatYuzde: 5, stopaj: '0', damgaAcik: false, cezaTavaniYuzde: 0 },
+  Kamu: { aliciTuru: 'BelirlenmisAlici', teminatYuzde: 3, stopaj: '0.05', damgaAcik: true, cezaTavaniYuzde: 15 },
+}
+
+const DAMGA_BINDE_948 = 0.00948
 
 function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void }) {
   const olustur = useSozlesmeOlustur()
@@ -134,9 +172,16 @@ function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void })
       sozlesmeNo: '',
       konu: '',
       sozlesmeTarihi: dayjs().format('YYYY-MM-DD'),
+      mod: 'Ozel',
+      aliciTuru: 'DigerKdvMukellefi',
       kdvYuzde: 20,
       tevkifat: '0.4',
       teminatYuzde: 5,
+      stopaj: '0',
+      damgaAcik: false,
+      avansTutari: 0,
+      gunlukCezaBinde: 0,
+      cezaTavaniYuzde: 0,
     },
     validate: {
       projeId: (v) => (v ? null : 'Proje seçin'),
@@ -146,6 +191,8 @@ function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void })
       sozlesmeTarihi: (v) => (v ? null : 'Tarih seçin'),
     },
   })
+
+  const kamu = form.values.mod === 'Kamu'
 
   return (
     <form
@@ -157,10 +204,22 @@ function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void })
             sozlesmeNo: d.sozlesmeNo.trim(),
             konu: d.konu.trim(),
             sozlesmeTarihi: d.sozlesmeTarihi!,
-            // Formda yüzde girilir, API ondalık oran bekler: %20 -> 0.20
-            kdvOrani: Number(d.kdvYuzde) / 100,
-            kdvTevkifatOrani: Number(d.tevkifat),
-            teminatOrani: Number(d.teminatYuzde) / 100,
+            // Formda yüzde/binde girilir, API ondalık oran bekler: %20 -> 0.20, binde 0,6 -> 0.0006
+            profil: {
+              mod: d.mod,
+              kdvOrani: Number(d.kdvYuzde) / 100,
+              aliciTuru: d.mod === 'Kamu' ? 'BelirlenmisAlici' : d.aliciTuru,
+              kdvTevkifatOrani: Number(d.tevkifat),
+              tevkifatKodu: '601',
+              tevkifatEsigiKdvDahil: 5_000_000,
+              stopajOrani: Number(d.stopaj),
+              damgaVergisiOrani: d.damgaAcik ? DAMGA_BINDE_948 : 0,
+              teminatOrani: Number(d.teminatYuzde) / 100,
+              avansTutari: Number(d.avansTutari) || 0,
+              avansMahsupKatsayisi: 1.5,
+              gunlukGecikmeCezasiOrani: (Number(d.gunlukCezaBinde) || 0) / 1000,
+              gecikmeCezasiTavanOrani: (Number(d.cezaTavaniYuzde) || 0) / 100,
+            },
           },
           {
             onSuccess: (id) => {
@@ -181,7 +240,7 @@ function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void })
             {...form.getInputProps('projeId')}
           />
           <Select
-            label="Taşeron"
+            label="Taşeron / yüklenici"
             withAsterisk
             searchable
             data={taseronlar.data?.items.map((t) => ({ value: t.id, label: t.unvan })) ?? []}
@@ -191,19 +250,72 @@ function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void })
           <DateInput label="Sözleşme tarihi" valueFormat="DD.MM.YYYY" withAsterisk {...form.getInputProps('sozlesmeTarihi')} />
         </SimpleGrid>
         <TextInput label="Konu" placeholder="Kaba inşaat işleri" withAsterisk {...form.getInputProps('konu')} />
+
+        <Divider label="Hakediş hesap kuralları" labelPosition="left" />
+        <SegmentedControl
+          data={[
+            { value: 'Ozel', label: 'Özel sektör taşeron' },
+            { value: 'Kamu', label: 'Kamu yapım işi' },
+          ]}
+          value={form.values.mod}
+          onChange={(v) => form.setValues({ mod: v as HesapModu, ...modVarsayilanlari[v as HesapModu] })}
+        />
         <SimpleGrid cols={3}>
           <NumberInput label="KDV oranı" prefix="%" min={0} max={100} {...form.getInputProps('kdvYuzde')} />
           <Select label="KDV tevkifatı" data={tevkifatSecenekleri} allowDeselect={false} {...form.getInputProps('tevkifat')} />
+          <Select
+            label="Alıcı türü"
+            description={kamu ? 'Kamu idaresi belirlenmiş alıcıdır' : 'Eşik: KDV dahil sözleşme bedeli'}
+            data={aliciSecenekleri}
+            allowDeselect={false}
+            disabled={kamu}
+            {...form.getInputProps('aliciTuru')}
+          />
           <NumberInput
             label="Teminat kesintisi"
-            description="Hakedişten tutulan güvence"
+            description={kamu ? 'Kamu ara hakedişlerinde %3' : 'Sözleşmeye göre, genelde %5–10'}
             prefix="%"
             min={0}
             max={100}
             decimalScale={2}
             {...form.getInputProps('teminatYuzde')}
           />
+          <Select label="Gelir/kurumlar stopajı" data={stopajSecenekleri} allowDeselect={false} {...form.getInputProps('stopaj')} />
+          <Switch
+            mt={28}
+            label="Damga vergisi (binde 9,48)"
+            {...form.getInputProps('damgaAcik', { type: 'checkbox' })}
+          />
+          <NumberInput
+            label="Avans tutarı (₺, KDV hariç)"
+            description="Mahsup oranı = avans oranı × 1,5"
+            min={0}
+            thousandSeparator="."
+            decimalSeparator=","
+            {...form.getInputProps('avansTutari')}
+          />
+          <NumberInput
+            label="Günlük gecikme cezası"
+            description="İlk sözleşme bedelinin binde kaçı"
+            prefix="‰ "
+            min={0}
+            max={1000}
+            decimalScale={3}
+            decimalSeparator=","
+            {...form.getInputProps('gunlukCezaBinde')}
+          />
+          <NumberInput
+            label="Ceza tavanı"
+            description="0 = tavan yok"
+            prefix="%"
+            min={0}
+            max={100}
+            {...form.getInputProps('cezaTavaniYuzde')}
+          />
         </SimpleGrid>
+        <Text size="xs" c="dimmed">
+          Oranlar ikincil kaynaklara dayanır; resmi kullanımdan önce mali müşavirinize teyit ettirin.
+        </Text>
         <Group justify="flex-end">
           <Button type="submit" variant="gold" loading={olustur.isPending}>
             Sözleşmeyi oluştur

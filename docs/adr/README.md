@@ -1,0 +1,13 @@
+# Mimari karar kayıtları (ADR)
+
+Her önemli teknik karar bağlamı, seçenekleri ve sonuçlarıyla burada tutulur. Bir karar değişirse eski kayıt silinmez; "Yerini aldı: ADR-xxx" olarak işaretlenir.
+
+| No | Karar | Durum |
+|---|---|---|
+| [001](001-moduler-monolit.md) | Tek platform, modüler monolit | Kabul |
+| [002](002-cok-firmali-yapi.md) | Çok firmalı yapı: TenantId + global sorgu filtresi | Kabul |
+| [003](003-ifc-geometri-python-sidecar.md) | IFC geometrisi için Python/IfcOpenShell yardımcı servisi | Kabul |
+| [004](004-kod-dili-ve-sozluk.md) | Kod İngilizce, arayüz Türkçe, alan sözlüğü | Kabul |
+| [005](005-ihale-denetcisi-cikarim-hatti.md) | İhale denetçisi: deterministik çıkarım, sınırlı LLM | Kabul |
+| [006](006-ifc-eleman-eslemesi.md) | Revizyonlar arası eleman eşlemesi: GlobalId + yedek eşleme | Kabul |
+| [007](007-para-yuvarlama.md) | Para yuvarlama: kuruşa, sıfırdan uzağa; yayılan tutarlarda kümülatif fark | Kabul |

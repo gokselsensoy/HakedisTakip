@@ -115,4 +115,10 @@
   <data name="HAKEDIS_BOS" xml:space="preserve">
     <value>Bu dönem için hiç imalat veya kesinti girilmemiş.</value>
   </data>
+  <data name="AVANS_MAHSUBU_OTOMATIK" xml:space="preserve">
+    <value>Sözleşmede avans tanımlı; avans mahsubu otomatik hesaplanır, elle eklenemez.</value>
+  </data>
+  <data name="GECIKME_CEZASI_TANIMSIZ" xml:space="preserve">
+    <value>Sözleşmede günlük gecikme cezası oranı tanımlı değil.</value>
+  </data>
 </root>

@@ -37,5 +37,7 @@ export const kesintiTuruEtiketi: Record<HakedisKesintiTuru, string> = {
   MalzemeMahsubu: 'Malzeme mahsubu',
   AvansMahsubu: 'Avans mahsubu',
   GiderMahsubu: 'Gider mahsubu',
+  SgkBorcuMahsubu: 'SGK borcu mahsubu',
+  VergiBorcuMahsubu: 'Vergi borcu mahsubu',
   Diger: 'Diğer',
 }

@@ -3,6 +3,7 @@ using Domain.Entities.Sozlesmeler;
 using Domain.Enums;
 using Domain.Events;
 using Domain.Exceptions;
+using Domain.Hesaplama;
 using Domain.SeedWork;
 using Domain.ValueObjects;
 
@@ -28,8 +29,17 @@ namespace Domain.Entities.Hakedisler
         public DateOnly DonemBitis { get; private set; }
         public HakedisDurumu Durum { get; private set; }
 
-        /// <summary>Hakediş oluşturulduğu andaki sözleşme oranlarının kopyası.</summary>
-        public KesintiOranlari KesintiOranlari { get; private set; } = null!;
+        /// <summary>Hakediş oluşturulduğu andaki sözleşme hesap kurallarının kopyası (sonradan sözleşme değişse de bu hakediş değişmez).</summary>
+        public HesapProfili HesapProfili { get; private set; } = null!;
+
+        /// <summary>Hakediş oluşturulduğu andaki sözleşme bedeli (KDV hariç). Avans mahsup oranı ve gecikme cezası buna göre.</summary>
+        public decimal IlkSozlesmeBedeli { get; private set; }
+
+        /// <summary>Önceki hakedişlerde cezalandırılmış toplam gecikme günü.</summary>
+        public int OncekiGecikmeGunu { get; private set; }
+
+        /// <summary>Bu dönemde cezalandırılacak gecikme günü.</summary>
+        public int GecikmeGunu { get; private set; }
 
         public DateTime? OnaylanmaTarihi { get; private set; }
         public string? RedNotu { get; private set; }
@@ -42,26 +52,40 @@ namespace Domain.Entities.Hakedisler
 
         #region Hesaplanan tutarlar
 
+        /// <summary>
+        /// Hesap motorunun girdisi. Tutarlar veritabanında saklanmaz; her okumada kalemlerden ve profilden yeniden hesaplanır.
+        /// </summary>
+        public HakedisHesapGirdisi HesapGirdisi => new(
+            HesapProfili,
+            OncekiKumulatifIsTutari: _kalemler.Sum(k => k.OncekiTutar),
+            KumulatifIsTutari: _kalemler.Sum(k => k.KumulatifTutar),
+            IlkSozlesmeBedeli: IlkSozlesmeBedeli,
+            GuncelSozlesmeBedeli: null,
+            OncekiGecikmeGunu: OncekiGecikmeGunu,
+            BuDonemGecikmeGunu: GecikmeGunu,
+            ElleKesintiler: _kesintiler.Select(k => new ElleKesinti(k.Tur, k.Aciklama, k.Tutar)).ToList());
+
+        /// <summary>Hakediş icmali (tüm tutarlar ve rapor satırları).</summary>
+        public HakedisIcmali Icmal => HakedisHesaplayici.Hesapla(HesapGirdisi);
+
         /// <summary>Bu dönem yapılan işin bedeli (KDV hariç brüt).</summary>
         public decimal BuDonemIsTutari => _kalemler.Sum(k => k.BuDonemTutari);
 
         /// <summary>İşin başından bugüne yapılan toplam iş bedeli.</summary>
         public decimal KumulatifIsTutari => _kalemler.Sum(k => k.KumulatifTutar);
 
-        public decimal KdvTutari => ParaHesabi.Yuvarla(BuDonemIsTutari * KesintiOranlari.KdvOrani);
+        public decimal KdvTutari => Icmal.KdvTutari;
 
-        public decimal KdvTevkifatTutari => ParaHesabi.Yuvarla(KdvTutari * KesintiOranlari.KdvTevkifatOrani);
+        /// <summary>Tevkif edilen KDV (eşik altı özel işte 0).</summary>
+        public decimal KdvTevkifatTutari => Icmal.TevkifEdilenKdv;
 
-        public decimal TeminatKesintisi => ParaHesabi.Yuvarla(BuDonemIsTutari * KesintiOranlari.TeminatOrani);
+        public decimal TeminatKesintisi => Icmal.TeminatKesintisi;
 
+        /// <summary>Elle girilen kesintilerin toplamı.</summary>
         public decimal DigerKesintilerToplami => _kesintiler.Sum(k => k.Tutar);
 
-        /// <summary>
-        /// Taşerona ödenecek net tutar =
-        ///   bu dönem iş tutarı + KDV - KDV tevkifatı - teminat kesintisi - diğer kesintiler
-        /// </summary>
-        public decimal NetOdenecekTutar =>
-            BuDonemIsTutari + KdvTutari - KdvTevkifatTutari - TeminatKesintisi - DigerKesintilerToplami;
+        /// <summary>Ödenecek tutar = tahakkuk (iş + KDV) − tüm kesintiler. Ayrıntı: <see cref="HakedisHesaplayici"/>.</summary>
+        public decimal NetOdenecekTutar => Icmal.NetOdenecekTutar;
 
         #endregion
 
@@ -106,7 +130,9 @@ namespace Domain.Entities.Hakedisler
                 DonemBaslangic = donemBaslangic,
                 DonemBitis = donemBitis,
                 Durum = HakedisDurumu.Taslak,
-                KesintiOranlari = sozlesme.KesintiOranlari
+                HesapProfili = sozlesme.HesapProfili,
+                IlkSozlesmeBedeli = sozlesme.SozlesmeBedeli,
+                OncekiGecikmeGunu = oncekiHakedis is null ? 0 : oncekiHakedis.OncekiGecikmeGunu + oncekiHakedis.GecikmeGunu
             };
 
             foreach (var sk in sozlesme.Kalemler)
@@ -131,9 +157,24 @@ namespace Domain.Entities.Hakedisler
             kalem.KumulatifMiktarBelirle(kumulatifMiktar);
         }
 
+        /// <summary>Bu dönemde cezalandırılacak gecikme gününü girer (ceza profildeki günlük orana göre hesaplanır).</summary>
+        public void GecikmeGunuGir(int gun)
+        {
+            DuzenlenebilirOlmali();
+            if (gun < 0 || gun > 3650)
+                throw new DomainException("Gecikme günü 0 ile 3650 arasında olmalıdır.", DomainErrorCodes.GecersizDeger);
+            if (gun > 0 && HesapProfili.GunlukGecikmeCezasiOrani == 0)
+                throw new DomainException("Sözleşmede günlük gecikme cezası oranı tanımlı değil.", DomainErrorCodes.GecikmeCezasiTanimsiz);
+            GecikmeGunu = gun;
+        }
+
         public HakedisKesintisi KesintiEkle(HakedisKesintiTuru tur, string aciklama, decimal tutar)
         {
             DuzenlenebilirOlmali();
+            if (tur == HakedisKesintiTuru.AvansMahsubu && HesapProfili.AvansTutari > 0)
+                throw new DomainException(
+                    "Sözleşmede avans tanımlı; avans mahsubu otomatik hesaplanır, elle eklenemez.",
+                    DomainErrorCodes.AvansMahsubuOtomatik);
             var kesinti = new HakedisKesintisi(Id, tur, aciklama, tutar);
             _kesintiler.Add(kesinti);
             return kesinti;
@@ -151,7 +192,7 @@ namespace Domain.Entities.Hakedisler
         {
             DurumOlmali(HakedisDurumu.Taslak);
 
-            if (_kalemler.All(k => k.BuDonemMiktari == 0) && _kesintiler.Count == 0)
+            if (_kalemler.All(k => k.BuDonemMiktari == 0) && _kesintiler.Count == 0 && GecikmeGunu == 0)
                 throw new DomainException("Bu dönem hiç imalat veya kesinti girilmemiş.", DomainErrorCodes.HakedisBos);
 
             Durum = HakedisDurumu.Onayda;

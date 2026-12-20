@@ -1,4 +1,6 @@
 ﻿using Application.Features.Hakedisler.DTOs;
+using Application.Features.Sozlesmeler.DTOs;
+using Domain.Hesaplama;
 using Domain.Enums;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -35,6 +37,8 @@ namespace Infrastructure.Reports
             HakedisKesintiTuru.MalzemeMahsubu => "Malzeme Mahsubu",
             HakedisKesintiTuru.AvansMahsubu => "Avans Mahsubu",
             HakedisKesintiTuru.GiderMahsubu => "Gider Mahsubu",
+            HakedisKesintiTuru.SgkBorcuMahsubu => "SGK Borcu Mahsubu",
+            HakedisKesintiTuru.VergiBorcuMahsubu => "Vergi Borcu Mahsubu",
             _ => "Diğer"
         };
 
@@ -60,39 +64,36 @@ namespace Infrastructure.Reports
             yield return ("Sözleşme no / tarihi", $"{veri.SozlesmeNo} / {Tarih(veri.SozlesmeTarihi)}");
             yield return ("Sözleşme konusu", veri.SozlesmeKonusu);
             yield return ("Sözleşme bedeli (KDV hariç)", Para(veri.SozlesmeBedeli));
+            yield return ("Hesap türü", HesapModu(h.Profil));
             yield return ("Hakediş no / dönemi", $"{h.DonemNo} / {Donem(h)}");
             yield return ("Durum", durum);
             yield return ("Parasal gerçekleşme", "%" + veri.ParasalGerceklesmeYuzdesi.ToString("0.##", Tr));
         }
 
         /// <summary>
-        /// İcmal satırları; Excel ve PDF aynı sırayı ve etiketleri kullanır. Kesintiler (E, F, G) hakediş
-        /// icmallerindeki alışkanlığa uygun olarak pozitif yazılır; çıkarma işlemi H satırındaki formülde belirtilir.
+        /// İcmal satırları; Excel ve PDF, ekranla aynı sırayı ve etiketleri kullanır. Satırlar domain'deki
+        /// HakedisHesaplayici'den gelir, raporda hiçbir tutar yeniden hesaplanmaz. Kesintiler pozitif yazılır.
         /// </summary>
-        public static IReadOnlyList<IcmalSatiri> IcmalSatirlari(HakedisRaporVerisiDto veri)
+        public static IReadOnlyList<IcmalSatiri> IcmalSatirlari(HakedisRaporVerisiDto veri) =>
+            veri.Hakedis.Icmal.Satirlar
+                .Select(x => new IcmalSatiri(x.Kod, x.Aciklama, x.Tutar,
+                    Vurgulu: x.Tur is IcmalSatirTuru.AraToplam or IcmalSatirTuru.Sonuc,
+                    Bilgi: x.Tur == IcmalSatirTuru.Bilgi))
+                .ToList();
+
+        /// <summary>İcmalin altına yazılan notlar (uyarılar + kuralların kaynağı).</summary>
+        public static IEnumerable<string> Notlar(HakedisRaporVerisiDto veri)
         {
-            var o = veri.Hakedis.Ozet;
-            var satirlar = new List<IcmalSatiri>
-            {
-                new("A", "Kümülatif iş tutarı (bu hakediş dahil)", o.KumulatifIsTutari),
-                new("B", "Önceki hakedişlerin iş tutarı", veri.OncekiIsTutari),
-                new("C", "Bu hakediş iş tutarı (A − B)", o.BuDonemIsTutari, Vurgulu: true),
-                new("D", $"KDV ({Yuzde(o.KdvOrani)})", o.KdvTutari),
-                new("E", $"KDV tevkifatı (KDV × {Yuzde(o.KdvTevkifatOrani)})", o.KdvTevkifatTutari),
-                new("F", $"Teminat kesintisi ({Yuzde(o.TeminatOrani)})", o.TeminatKesintisi)
-            };
-
-            var kesintiler = veri.Hakedis.Kesintiler;
-            for (var i = 0; i < kesintiler.Count; i++)
-            {
-                var kod = kesintiler.Count == 1 ? "G" : $"G{i + 1}";
-                satirlar.Add(new(kod, $"{KesintiTuru(kesintiler[i].Tur)}: {kesintiler[i].Aciklama}", kesintiler[i].Tutar));
-            }
-
-            var formul = kesintiler.Count > 0 ? "C + D − E − F − G" : "C + D − E − F";
-            satirlar.Add(new("H", $"NET ÖDENECEK TUTAR ({formul})", o.NetOdenecekTutar, Vurgulu: true));
-            return satirlar;
+            foreach (var u in veri.Hakedis.Icmal.Uyarilar)
+                yield return u;
+            yield return "Hesap kuralları ikincil kaynaklara dayanır (docs/hesap-kurallari.md); resmi kullanımdan önce mali müşavir teyidi gerekir.";
         }
+
+        public static string HesapModu(HesapProfiliDto p) => p.Mod switch
+        {
+            Domain.Enums.HesapModu.Kamu => "Kamu yapım işi",
+            _ => p.AliciTuru == AliciTuru.BelirlenmisAlici ? "Özel (alıcı: belirlenmiş alıcı)" : "Özel taşeron"
+        };
 
         public static string DosyaAdi(HakedisRaporVerisiDto veri, string uzanti)
         {
@@ -105,5 +106,5 @@ namespace Infrastructure.Reports
         private static partial Regex GecersizKarakterler();
     }
 
-    internal record IcmalSatiri(string Kod, string Aciklama, decimal Tutar, bool Vurgulu = false);
+    internal record IcmalSatiri(string Kod, string Aciklama, decimal Tutar, bool Vurgulu = false, bool Bilgi = false);
 }

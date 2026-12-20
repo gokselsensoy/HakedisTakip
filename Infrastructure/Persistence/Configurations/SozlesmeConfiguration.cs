@@ -17,7 +17,7 @@ namespace Infrastructure.Persistence.Configurations
             builder.Property(s => s.Durum).HasConversion<string>().HasMaxLength(20);
             builder.Ignore(s => s.SozlesmeBedeli);
 
-            builder.OwnsOne(s => s.KesintiOranlari, KesintiOranlariMapping.Map);
+            builder.OwnsOne(s => s.HesapProfili, HesapProfiliMapping.Map);
 
             builder.HasOne<Proje>().WithMany().HasForeignKey(s => s.ProjeId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne<Taseron>().WithMany().HasForeignKey(s => s.TaseronId).OnDelete(DeleteBehavior.Restrict);

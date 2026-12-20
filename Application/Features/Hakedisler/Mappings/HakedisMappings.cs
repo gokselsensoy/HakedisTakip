@@ -1,5 +1,7 @@
 using Application.Features.Hakedisler.DTOs;
+using Application.Features.Sozlesmeler.DTOs;
 using Domain.Entities.Hakedisler;
+using Domain.Hesaplama;
 
 namespace Application.Features.Hakedisler.Mappings
 {
@@ -28,17 +30,24 @@ namespace Application.Features.Hakedisler.Mappings
 
         public static HakedisKesintisiDto ToDto(this HakedisKesintisi k) => new(k.Id, k.Tur, k.Aciklama, k.Tutar);
 
-        public static HakedisOzetiDto ToOzetDto(this Hakedis h) => new(
-            h.KumulatifIsTutari,
-            h.BuDonemIsTutari,
-            h.KesintiOranlari.KdvOrani,
-            h.KdvTutari,
-            h.KesintiOranlari.KdvTevkifatOrani,
-            h.KdvTevkifatTutari,
-            h.KesintiOranlari.TeminatOrani,
-            h.TeminatKesintisi,
-            h.DigerKesintilerToplami,
-            h.NetOdenecekTutar);
+        public static HakedisIcmaliDto ToDto(this HakedisIcmali i) => new(
+            i.KumulatifIsTutari,
+            i.OncekiIsTutari,
+            i.BuDonemIsTutari,
+            i.KdvTutari,
+            i.TahakkukTutari,
+            i.TevkifatUygulandi,
+            i.TevkifEdilenKdv,
+            i.StopajTutari,
+            i.DamgaVergisi,
+            i.TeminatKesintisi,
+            i.AvansMahsubu,
+            i.AvansKalanBakiye,
+            i.GecikmeCezasi,
+            i.ToplamKesinti,
+            i.NetOdenecekTutar,
+            i.Satirlar.Select(x => new IcmalSatiriDto(x.Kod, x.Aciklama, x.Tutar, x.Tur)).ToList(),
+            i.Uyarilar.ToList());
 
         public static HakedisDto ToDto(this Hakedis h) => new(
             h.Id,
@@ -49,7 +58,10 @@ namespace Application.Features.Hakedisler.Mappings
             h.Durum,
             h.OnaylanmaTarihi,
             h.RedNotu,
-            h.ToOzetDto(),
+            h.OncekiGecikmeGunu,
+            h.GecikmeGunu,
+            h.HesapProfili.ToDto(),
+            h.Icmal.ToDto(),
             h.Kalemler.OrderBy(k => k.PozNo).Select(k => k.ToDto()).ToList(),
             h.Kesintiler.Select(k => k.ToDto()).ToList());
 

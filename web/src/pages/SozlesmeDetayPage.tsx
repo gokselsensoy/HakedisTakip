@@ -101,9 +101,23 @@ function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
       <SimpleGrid cols={{ base: 2, md: 3, xl: 6 }} mb="lg">
         <Bilgi etiket="Sözleşme bedeli" deger={formatPara(s.sozlesmeBedeli)} vurgulu />
         <Bilgi etiket="Sözleşme tarihi" deger={formatTarih(s.sozlesmeTarihi)} />
-        <Bilgi etiket="KDV" deger={formatOran(s.kdvOrani)} />
-        <Bilgi etiket="KDV tevkifatı" deger={s.kdvTevkifatOrani ? `${Math.round(s.kdvTevkifatOrani * 10)}/10` : 'Yok'} />
-        <Bilgi etiket="Teminat" deger={formatOran(s.teminatOrani)} />
+        <Bilgi etiket="Hesap türü" deger={s.profil.mod === 'Kamu' ? 'Kamu yapım işi' : 'Özel taşeron'} />
+        <Bilgi
+          etiket="KDV / tevkifat"
+          deger={`${formatOran(s.profil.kdvOrani)} / ${
+            s.profil.kdvTevkifatOrani
+              ? `${Math.round(s.profil.kdvTevkifatOrani * 10)}/10${s.profil.aliciTuru === 'DigerKdvMukellefi' ? ' (eşikli)' : ''}`
+              : 'yok'
+          }`}
+        />
+        <Bilgi etiket="Teminat" deger={formatOran(s.profil.teminatOrani)} />
+        <Bilgi etiket="Stopaj" deger={s.profil.stopajOrani ? formatOran(s.profil.stopajOrani) : 'Yok'} />
+        <Bilgi etiket="Damga vergisi" deger={s.profil.damgaVergisiOrani ? `binde ${(s.profil.damgaVergisiOrani * 1000).toLocaleString('tr-TR')}` : 'Yok'} />
+        <Bilgi etiket="Avans" deger={s.profil.avansTutari ? formatPara(s.profil.avansTutari) : 'Yok'} />
+        <Bilgi
+          etiket="Gecikme cezası"
+          deger={s.profil.gunlukGecikmeCezasiOrani ? `günlük binde ${(s.profil.gunlukGecikmeCezasiOrani * 1000).toLocaleString('tr-TR')}` : 'Yok'}
+        />
       </SimpleGrid>
 
       <Stack gap="lg">

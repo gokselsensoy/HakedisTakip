@@ -115,4 +115,10 @@
   <data name="HAKEDIS_BOS" xml:space="preserve">
     <value>No work or deductions have been entered for this period.</value>
   </data>
+  <data name="AVANS_MAHSUBU_OTOMATIK" xml:space="preserve">
+    <value>An advance is defined in the contract; advance recovery is calculated automatically and cannot be added manually.</value>
+  </data>
+  <data name="GECIKME_CEZASI_TANIMSIZ" xml:space="preserve">
+    <value>No daily delay penalty rate is defined in the contract.</value>
+  </data>
 </root>

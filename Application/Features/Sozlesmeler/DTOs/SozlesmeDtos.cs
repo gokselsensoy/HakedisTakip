@@ -20,9 +20,7 @@ namespace Application.Features.Sozlesmeler.DTOs
         string Konu,
         DateOnly SozlesmeTarihi,
         SozlesmeDurumu Durum,
-        decimal TeminatOrani,
-        decimal KdvOrani,
-        decimal KdvTevkifatOrani,
+        HesapProfiliDto Profil,
         decimal SozlesmeBedeli,
         List<SozlesmeKalemiDto> Kalemler);
 

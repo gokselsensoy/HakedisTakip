@@ -23,11 +23,11 @@
         decimal SozlesmeBedeli)
     {
         /// <summary>Önceki hakedişlerde ödenmiş (kümülatif) iş tutarı.</summary>
-        public decimal OncekiIsTutari => Hakedis.Ozet.KumulatifIsTutari - Hakedis.Ozet.BuDonemIsTutari;
+        public decimal OncekiIsTutari => Hakedis.Icmal.OncekiIsTutari;
 
         /// <summary>Sözleşme bedelinin yüzde kaçının gerçekleştiği (fiziki değil, parasal ilerleme).</summary>
         public decimal ParasalGerceklesmeYuzdesi =>
-            SozlesmeBedeli == 0 ? 0 : Math.Round(Hakedis.Ozet.KumulatifIsTutari / SozlesmeBedeli * 100, 2);
+            SozlesmeBedeli == 0 ? 0 : Math.Round(Hakedis.Icmal.KumulatifIsTutari / SozlesmeBedeli * 100, 2);
     }
 
     public record RaporDosyasi(byte[] Icerik, string IcerikTuru, string DosyaAdi);

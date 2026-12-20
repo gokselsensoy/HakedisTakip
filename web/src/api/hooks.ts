@@ -3,6 +3,7 @@ import { api } from './client'
 import type {
   Hakedis,
   HakedisKesintiTuru,
+  HesapProfili,
   HakedisListe,
   Proje,
   Sayfali,
@@ -97,9 +98,7 @@ export interface YeniSozlesme {
   sozlesmeNo: string
   konu: string
   sozlesmeTarihi: Tarih
-  teminatOrani: number
-  kdvOrani: number
-  kdvTevkifatOrani: number
+  profil: HesapProfili
 }
 export const useSozlesmeOlustur = () =>
   useKomut((g: YeniSozlesme) => api<string>('/sozlesmeler', { method: 'POST', body: g }), [anahtarlar.sozlesmeler])
@@ -147,6 +146,12 @@ export const useKesintiEkle = (hakedisId: string) =>
   useKomut(
     (g: { tur: HakedisKesintiTuru; aciklama: string; tutar: number }) =>
       api<string>(`/hakedisler/${hakedisId}/kesintiler`, { method: 'POST', body: g }),
+    hakedisAnahtarlari,
+  )
+
+export const useGecikmeGunuKaydet = (hakedisId: string) =>
+  useKomut(
+    (gun: number) => api<void>(`/hakedisler/${hakedisId}/gecikme-gunu`, { method: 'PUT', body: { gun } }),
     hakedisAnahtarlari,
   )
 

@@ -1,5 +1,6 @@
 ﻿using Application.Features.Hakedisler.Commands.AddHakedisKesintisi;
 using Application.Features.Hakedisler.Commands.CreateHakedis;
+using Application.Features.Hakedisler.Commands.GirGecikmeGunu;
 using Application.Features.Hakedisler.Commands.GirKumulatifMiktarlar;
 using Application.Features.Hakedisler.Commands.OnayaGonderHakedis;
 using Application.Features.Hakedisler.Commands.OnaylaHakedis;
@@ -70,7 +71,16 @@ namespace WebApi.Controllers
             return NoContent();
         }
 
-        /// <summary>Ceza, malzeme/avans mahsubu gibi elle kesinti ekler.</summary>
+        /// <summary>Bu dönemde cezalandırılacak gecikme gününü girer (ceza sözleşmedeki günlük orana göre hesaplanır).</summary>
+        [HttpPut("{id:guid}/gecikme-gunu")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        public async Task<IActionResult> GirGecikmeGunu(Guid id, [FromBody] GirGecikmeGunuCommand command, CancellationToken ct)
+        {
+            await _sender.Send(command with { HakedisId = id }, ct);
+            return NoContent();
+        }
+
+        /// <summary>Ceza, malzeme mahsubu, SGK/vergi borcu gibi elle kesinti ekler.</summary>
         [HttpPost("{id:guid}/kesintiler")]
         [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
         public async Task<IActionResult> AddKesinti(Guid id, [FromBody] AddHakedisKesintisiCommand command, CancellationToken ct) =>
