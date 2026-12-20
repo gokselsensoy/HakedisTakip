@@ -419,3 +419,8 @@ FodyWeavers.xsd
 
 # Elle üretilen örnek hakediş raporları
 ornek-raporlar/
+
+# Spike çıktıları (node_modules'tan kopyalanan ikililer)
+spikes/C-ifc-goruntuleyici/public/web-ifc/
+spikes/C-ifc-goruntuleyici/public/fragments-worker.mjs
+spikes/C-ifc-goruntuleyici/public/ornek/
