@@ -25,26 +25,34 @@ async function hataOlustur(res: Response): Promise<ApiError> {
   } catch {
     // gövde JSON değil
   }
-  // Uygulamanın hata formatı: { errorCode, message, errors }
-  // ASP.NET model doğrulama formatı (ProblemDetails): { title, errors }
-  const alanHatalari = (govde.errors as Record<string, string[]> | null) ?? {}
-  const ilkAlanHatasi = Object.values(alanHatalari).flat()[0]
+  // Uygulamanın hata formatı: { errorCode, message, errors: [{ field, message }] }
+  // ASP.NET model doğrulama formatı (ProblemDetails): { title, errors: { alan: [mesaj] } }
+  let alanHatalari: Record<string, string[]> = {}
+  if (Array.isArray(govde.errors))
+    for (const { field, message } of govde.errors as { field: string; message: string }[])
+      (alanHatalari[field] ??= []).push(message)
+  else alanHatalari = (govde.errors as Record<string, string[]> | null) ?? {}
+  // Alan hatası varsa genel "doğrulama hatası" mesajından daha açıklayıcıdır.
+  const [ilkAlan, ilkMesajlar] = Object.entries(alanHatalari)[0] ?? []
+  const ilkAlanHatasi = ilkMesajlar && (ilkAlan?.startsWith('Satır') ? `${ilkAlan}: ${ilkMesajlar[0]}` : ilkMesajlar[0])
   const mesaj =
-    (govde.message as string | undefined) ??
     ilkAlanHatasi ??
+    (govde.message as string | undefined) ??
     (govde.title as string | undefined) ??
     `İstek başarısız oldu (HTTP ${res.status}).`
   return new ApiError(res.status, mesaj, (govde.errorCode as string | undefined) ?? null, alanHatalari)
 }
 
 export async function api<T>(yol: string, secenekler: { method?: string; body?: unknown } = {}): Promise<T> {
+  // FormData'nın Content-Type'ını (boundary ile) tarayıcı kendisi yazar.
+  const dosyali = secenekler.body instanceof FormData
   const res = await fetch(`/api${yol}`, {
     method: secenekler.method ?? 'GET',
     headers: {
       ...ortakBasliklar,
-      ...(secenekler.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(secenekler.body !== undefined && !dosyali ? { 'Content-Type': 'application/json' } : {}),
     },
-    body: secenekler.body !== undefined ? JSON.stringify(secenekler.body) : undefined,
+    body: dosyali ? (secenekler.body as FormData) : secenekler.body !== undefined ? JSON.stringify(secenekler.body) : undefined,
   })
 
   if (!res.ok) throw await hataOlustur(res)

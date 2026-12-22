@@ -1,0 +1,52 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Modules.Identity.Domain;
+
+namespace Modules.Identity.Persistence;
+
+/// <summary>Firma filtresi taşımaz: giriş anında kullanıcının firması henüz bilinmiyordur.</summary>
+public class AppIdentityDbContext(DbContextOptions<AppIdentityDbContext> options)
+    : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options)
+{
+    public const string SchemaName = "identity";
+
+    public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        builder.HasDefaultSchema(SchemaName);
+
+        builder.Entity<Tenant>(t =>
+        {
+            t.ToTable("Tenants");
+            t.Property(x => x.Id).ValueGeneratedNever();
+            t.Property(x => x.Name).HasMaxLength(Tenant.NameMaxLength);
+        });
+
+        builder.Entity<AppUser>(u =>
+        {
+            u.ToTable("Users");
+            u.Property(x => x.FullName).HasMaxLength(AppUser.FullNameMaxLength);
+            u.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<IdentityRole<Guid>>(r =>
+        {
+            r.ToTable("Roles");
+            r.HasData(BuildingBlocks.Application.Security.Roles.All.Select((name, i) => new IdentityRole<Guid>
+            {
+                Id = Guid.Parse($"00000000-0000-0000-0000-0000000005{i + 1:00}"),
+                Name = name,
+                NormalizedName = name.ToUpperInvariant(),
+                ConcurrencyStamp = name
+            }));
+        });
+        builder.Entity<IdentityUserRole<Guid>>().ToTable("UserRoles");
+        builder.Entity<IdentityUserClaim<Guid>>().ToTable("UserClaims");
+        builder.Entity<IdentityUserLogin<Guid>>().ToTable("UserLogins");
+        builder.Entity<IdentityUserToken<Guid>>().ToTable("UserTokens");
+        builder.Entity<IdentityRoleClaim<Guid>>().ToTable("RoleClaims");
+    }
+}

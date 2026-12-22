@@ -8,7 +8,7 @@ Mevcut HakedisTakip kodu Türkçe adlandırma kullanıyor (`Hakedis`, `Kumulatif
 
 ## Karar
 
-- Yeni modüllerde kod (sınıf, metot, tablo adları) **İngilizce**. Mevcut hakediş kodu Faz 2'deki modül taşıması sırasında İngilizceye çevrilir.
+- Yeni modüllerde kod (sınıf, metot, tablo adları) **İngilizce**. Mevcut hakediş kodu İngilizceye ayrı bir adımda çevrilir (Faz 2 taşımasından bilerek ayrıldı, ADR-008).
 - Kullanıcı arayüzü ve kullanıcıya dönen hata mesajları **Türkçe**; İngilizce ikinci dil (react-i18next, kaynak dosyaları).
 - Karşılığı olmayan veya karıştırılabilecek terimler için `docs/sozluk.md` tutulur. Örnek eşleme:
 

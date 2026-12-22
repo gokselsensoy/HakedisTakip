@@ -4,7 +4,7 @@
 
 > **EN:** A .NET 10 + React web app for tracking subcontractor progress payments (*hakediş*) on construction projects: unit-price contracts with bill-of-quantities items, cumulative quantity entry per period, VAT / withholding / retention deductions, a draft → review → approved workflow, and Excel/PDF payment reports. Backend built with DDD, CQRS (MediatR), EF Core and PostgreSQL; frontend with React, TypeScript, Mantine and TanStack Query.
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791) ![Architecture](https://img.shields.io/badge/architecture-DDD%20%2B%20CQRS-informational)
+[![CI](https://github.com/gokselsensoy/HakedisTakip/actions/workflows/ci.yml/badge.svg)](https://github.com/gokselsensoy/HakedisTakip/actions/workflows/ci.yml) ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791) ![Architecture](https://img.shields.io/badge/architecture-modular%20monolith-informational)
 
 ![Hakediş ekranı: kümülatif miktar girişi, kesintiler ve icmal](docs/images/ui-hakedis-detay.png)
 
@@ -21,7 +21,9 @@ Bu proje, çoğu şirkette hâlâ Excel dosyalarıyla yürüyen bu süreci kural
 
 ## Özellikler
 
-- **Projeler ve taşeronlar:** proje kodu ve taşeron vergi numarası tekil; vergi no 10 (VKN) veya 11 (TCKN) haneli olmalı.
+- **Firmalar ve roller:** her firma yalnız kendi verisini görür. Yönetici, proje müdürü, teknik ofis, şantiye ve finans rolleri; hakedişi yalnız yönetici ve proje müdürü onaylar.
+- **Birim fiyat kataloğu:** tarihli poz listeleri Excel veya CSV'den yüklenir. Sözleşmeye kalem eklerken poz, sözleşme tarihinde geçerli fiyatıyla önerilir. Depodaki örnek liste **temsilidir**, resmî birim fiyat değildir.
+- **Projeler ve taşeronlar:** proje kodu ve taşeron vergi numarası firma içinde tekil; vergi no 10 (VKN) veya 11 (TCKN) haneli olmalı.
 - **Birim fiyatlı sözleşmeler:** poz bazında kalemler ve sözleşmeye özgü **hesap profili**: özel taşeron veya kamu yapım işi; KDV tevkifatı (belirlenmiş alıcı / 5 M TL eşiği), stopaj, damga vergisi, teminat, avans ve gecikme cezası. Sözleşme taslakken düzenlenir, aktifleştirilince kalemleri kilitlenir.
 - **Hakedişler:** dönem bazında kümülatif miktar girişi, önceki/bu dönem/toplam miktar ve tutarların otomatik hesabı, kurallardan otomatik kesintiler (stopaj, damga, tevkifat, avans mahsubu, gecikme cezası, teminat) ve elle kesintiler (malzeme/gider mahsubu, SGK ve vergi borcu, ceza, diğer).
 - **Onay akışı:** `Taslak → Onayda → Onaylandı`; reddedilen hakediş gerekçesiyle taslağa döner. Onaylanınca SignalR ile anlık bildirim gönderilir.
@@ -47,13 +49,12 @@ Kurallar domain katmanında, entity'lerin içinde uygulanır; API'den hangi yoll
 | "Önceki" değerler her zaman **son onaylı** hakedişten alınır | — |
 | Sözleşme oranları hakediş açılırken kopyalanır (snapshot); sonradan değişse bile eski hakediş etkilenmez | — |
 | Tutarlar kalem bazında 2 haneye yuvarlanır (yarımlar sıfırdan uzağa) | — |
-
 | Avans tanımlı sözleşmede avans mahsubu otomatiktir, elle eklenemez | `AVANS_MAHSUBU_OTOMATIK` |
 | Gecikme günü yalnız sözleşmede günlük ceza oranı tanımlıysa girilebilir | `GECIKME_CEZASI_TANIMSIZ` |
 
 ### Hesap motoru
 
-Hakediş hesabı `Domain/Hesaplama/HakedisHesaplayici.cs` içinde yan etkisi olmayan bir fonksiyondur: girdi (hesap profili, önceki/kümülatif iş tutarı, ilk bedel, gecikme günü, elle kesintiler) → icmal. Ekran, Excel ve PDF aynı icmal satırlarını gösterir; hiçbir tutar iki yerde hesaplanmaz.
+Hakediş hesabı `src/Modules/ProgressPayment/Domain/Hesaplama/HakedisHesaplayici.cs` içinde yan etkisi olmayan bir fonksiyondur: girdi (hesap profili, önceki/kümülatif iş tutarı, ilk bedel, gecikme günü, elle kesintiler) → icmal. Ekran, Excel ve PDF aynı icmal satırlarını gösterir; hiçbir tutar iki yerde hesaplanmaz.
 
 ```
 C = kümülatif iş − önceki iş        D = C × KDV        E = C + D (tahakkuk)
@@ -78,25 +79,28 @@ Her kural, formülü ve kaynağı: [docs/hesap-kurallari.md](docs/hesap-kurallar
 
 ## Mimari
 
-Katmanlı **Domain-Driven Design** ve **CQRS** yapısı:
+Tek uygulama olarak dağıtılan **modüler monolit**. Her modülün kendi veritabanı şeması vardır; modüller birbirine yalnız `Contracts` projeleri ve olaylarla bağlanır, sınırları mimari testler korur.
 
 ```
-Domain          Entity'ler ve aggregate'ler (Sozlesme, Hakedis...), value object'ler,
-                iş kuralları, domain event'leri. Dış bağımlılığı yok.
-Application     Komutlar ve sorgular (MediatR), FluentValidation doğrulamaları,
-                pipeline'lar (doğrulama, komut başına transaction, performans logu),
-                DTO'lar ve elle yazılmış mapping'ler.
-Infrastructure  EF Core + PostgreSQL, repository'ler, sorgu repository'leri,
-                Excel (ClosedXML) ve PDF (QuestPDF) rapor üreticileri.
-Integration     SignalR bildirimleri gibi dış servis implementasyonları.
-WebApi          Controller'lar, kimlik doğrulama, yerelleştirme, hata yönetimi,
-                Swagger, Hangfire, Serilog.
-tests/          Domain birim testleri (xUnit).
-web/            React + TypeScript arayüzü (Vite, Mantine, TanStack Query, React Router).
+src/Host/WebApi          Modülleri birleştiren uygulama: hata yönetimi, SignalR, Hangfire, demo verisi.
+src/Modules/
+  ProgressPayment        Hakediş. DDD + CQRS: Domain (dış bağımlılığı yok), Application (MediatR),
+                         Infrastructure (EF Core, Excel ve PDF raporları), Contracts.
+  Projects               Projeler.
+  Catalog                Tarihli birim fiyat (poz) listeleri.
+  Identity               Firmalar, kullanıcılar, roller, oturum.
+src/BuildingBlocks       Ortak altyapı: firma filtresi, outbox, doğrulama ve transaction pipeline'ları.
+src/SharedKernel         Ortak değer tipleri: PozCode, MeasureUnit.
+web/                     React + TypeScript arayüzü (Vite, Mantine, TanStack Query, React Router).
+deploy/                  Docker Compose, Caddy, sunucu kurulumu.
 ```
+
+Kod kuralları: [Structure.md](Structure.md) · Kararlar: [docs/adr](docs/adr/README.md)
 
 Birkaç tasarım kararı:
 
+- **Firma yalıtımı sorguya bırakılmaz.** Her kayıt bir firmaya aittir; EF Core filtresi sorguları süzer, kayıt sırasında firma otomatik yazılır ve başka firmanın kaydını değiştirme girişimi reddedilir.
+- **Outbox.** Onay bildirimi, onayla aynı transaction'da kaydedilir ve sonra gönderilir: onay geri alınırsa bildirim çıkmaz, sunucu kapanırsa bildirim kaybolmaz.
 - **Tutarlar veritabanında saklanmaz, domain'de hesaplanır.** Hakedişte sadece miktarlar ve oranlar tutulur; API yanıtındaki, Excel'deki ve PDF'teki her rakam aynı hesaplama kuralından gelir.
 - **Kümülatif giriş.** Sahada ölçülen şey "bu ay ne kadar döküldü" değil "bugüne kadar toplam ne kadar döküldü"dür. Bu dönem miktarı ondan türetilir; böylece önceki dönemdeki hatalı ölçümler sonraki hakedişte doğal olarak düzeltilir.
 - **AutoMapper yok.** Entity → DTO dönüşümleri elle yazıldı. Alan adı değişikliği çalışma anında değil, derleme anında yakalanır.
@@ -105,39 +109,33 @@ Birkaç tasarım kararı:
 
 ## Teknolojiler
 
-**Backend:** .NET 10 · ASP.NET Core · EF Core 10 · PostgreSQL (Npgsql) · MediatR · FluentValidation · ClosedXML · QuestPDF · SignalR · Hangfire · Serilog · Swagger · xUnit
+**Backend:** .NET 10 · ASP.NET Core · EF Core 10 · PostgreSQL (Npgsql) · MediatR · FluentValidation · ClosedXML · QuestPDF · ASP.NET Core Identity · SignalR · Hangfire · Serilog · Swagger · xUnit · Testcontainers · NetArchTest
 
 **Frontend:** React 19 · TypeScript · Vite · Mantine · TanStack Query · React Router
 
 ## Kurulum
 
-Gereksinimler: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 22+](https://nodejs.org/), PostgreSQL 14+ ve EF Core araçları (`dotnet tool install --global dotnet-ef`).
+Gereksinimler: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 22+](https://nodejs.org/), PostgreSQL 14+.
 
-1. **Veritabanı bağlantısı.** Şifre repoda tutulmaz; .NET User Secrets kullanılır:
-
-   ```bash
-   cd WebApi
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection"  "Host=localhost;Port=5432;Database=HakedisTakip;Username=postgres;Password=<şifre>"
-   dotnet user-secrets set "ConnectionStrings:HangfireConnection" "Host=localhost;Port=5432;Database=HakedisTakipHangfire;Username=postgres;Password=<şifre>"
-   cd ..
-   ```
-
-2. **Veritabanlarını oluştur.** Uygulama veritabanını migration'lar oluşturur; Hangfire veritabanı boş olarak önceden var olmalıdır:
+1. **Veritabanı bağlantısı.** Parola depoda tutulmaz; .NET User Secrets kullanılır:
 
    ```bash
+   cd src/Host/WebApi
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection"  "Host=localhost;Port=5432;Database=HakedisTakip;Username=postgres;Password=<parola>"
+   dotnet user-secrets set "ConnectionStrings:HangfireConnection" "Host=localhost;Port=5432;Database=HakedisTakipHangfire;Username=postgres;Password=<parola>"
+   cd ../../..
    createdb -U postgres HakedisTakipHangfire
-   dotnet ef database update --project Infrastructure --startup-project WebApi
    ```
 
-3. **API'yi çalıştır:**
+2. **API'yi çalıştır.** Uygulama veritabanını kendisi oluşturur, günceller ve demo firmasını ekler:
 
    ```bash
-   dotnet run --project WebApi --launch-profile http
+   dotnet run --project src/Host/WebApi --launch-profile http
    ```
 
-   Swagger: http://localhost:5219/swagger
+   Swagger: http://localhost:5229/swagger
 
-4. **Arayüzü çalıştır** (ayrı bir terminalde):
+3. **Arayüzü çalıştır** (ayrı bir terminalde):
 
    ```bash
    cd web
@@ -145,16 +143,21 @@ Gereksinimler: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 22
    npm run dev
    ```
 
-   Uygulama: http://localhost:5173. Geliştirme sunucusu `/api` isteklerini 5219 portundaki API'ye yönlendirir, CORS ayarı gerekmez.
+   Uygulama: http://localhost:5173. Giriş ekranında bir demo rolü seçin veya yeni firma hesabı oluşturun.
 
-Geliştirme ortamında (`appsettings.Development.json` → `Auth:UseDevelopmentAuth: true`) her istek sabit bir test kullanıcısıyla kimliği doğrulanmış sayılır; kimlik sağlayıcısı (IdP) kurmadan denenebilir. Bu kısayol `Development` dışındaki ortamlarda devre dışıdır.
+Sunucuya kurulum: [deploy/README.md](deploy/README.md).
 
 ## API
 
 | Metot | Uç nokta | Açıklama |
 |---|---|---|
-| `POST` | `/api/projeler` | Proje oluştur |
-| `GET` | `/api/projeler`, `/api/projeler/{id}` | Projeleri listele / getir |
+| `POST` | `/api/auth/login`, `/logout`, `/register`, `/demo` | Oturum aç / kapat, firma kaydı, demo girişi |
+| `GET` | `/api/auth/me` | Oturumdaki kullanıcı, firması ve yetkileri |
+| `POST` | `/api/projects` | Proje oluştur |
+| `GET` | `/api/projects`, `/api/projects/{id}` | Projeleri listele / getir |
+| `GET` | `/api/catalog/prices?date=…&search=…` | Verilen tarihte geçerli birim fiyatlar |
+| `GET`, `POST` | `/api/catalog/books` | Fiyat listelerini getir / Excel veya CSV'den yükle |
+| `DELETE` | `/api/catalog/books/{id}` | Fiyat listesini sil |
 | `POST` | `/api/taseronlar` | Taşeron oluştur |
 | `GET` | `/api/taseronlar`, `/api/taseronlar/{id}` | Taşeronları listele / getir |
 | `POST` | `/api/sozlesmeler` | Sözleşme oluştur (oranlarla birlikte) |
@@ -181,7 +184,13 @@ Tipik akış: proje ve taşeron oluştur → sözleşme oluştur, kalemleri ekle
 dotnet test
 ```
 
-39 domain testi:
+Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici bir PostgreSQL açar, bunun için Docker çalışıyor olmalıdır. Docker yoksa `TEST_POSTGRES` ortam değişkenine bir PostgreSQL bağlantı metni verin; testler orada kendi veritabanını oluşturup sonunda siler.
+
+- **Mimari testler (6):** modül sınırları, domain'in altyapıdan bağımsızlığı, her aggregate'in bir firmaya ait olması.
+- **Entegrasyon testleri (26):** firma yalıtımı, rol yetkileri, oturum, outbox, tarihe göre fiyat, demo sıfırlama, eski veritabanından yükseltme.
+- **Fiyat dosyası testleri (16):** Türkçe sayı biçimleri, başlıkla sütun bulma, satır numaralı hatalar.
+
+39 hakediş domain testi:
 - **Davranış testleri:** miktar/tutar hesabı, önceki hakedişten devralma, durum geçişleri, iş kuralı ihlalleri.
 - **17 altın senaryo** (`HakedisHesaplayiciAltinTestleri`, beklenen değerler elle hesaplanıp yorumda gösterildi): eşik altı ve üstü özel taşeron, eşik sınırı, belirlenmiş alıcı, iş artışıyla eşiğin aşılması, yıllara yaygın %5 ve raylı sistem %1 stopaj, kuruşlu kamu hakedişi, %20 avans → %30 mahsup ve bakiyenin sıfırlanması, küsuratlı mahsup oranı, gecikme cezası ve tavanı, damga, SGK/vergi borcu, taşeron zinciri, eksi düzeltme hakedişi.
 - **Değişmez testleri:** rastgele girdilerle "ödenecek = tahakkuk − Σ kesinti" ve "Σ dönem mahsubu = avans".
@@ -191,7 +200,8 @@ dotnet test
 - Kamu ihalelerindeki fiyat farkı hesabı, kesin hakediş ve teminat iadesi
 - İş artışı / sözleşme dışı yeni pozlar
 - Metraj cetvelleri ve ataşmanlar (ölçüm detayı, fotoğraf)
-- Kullanıcı ve yetki yönetimi (şu an geliştirme ortamında sabit bir test kullanıcısı kullanılıyor)
+- Kullanıcı davet etme, parola sıfırlama ve e-posta doğrulama (firma hesabı yalnız ilk yöneticiyle açılır)
+- Değiştirilemez denetim kaydı ve çok aşamalı onay
 
 ## Lisans notu
 

@@ -47,10 +47,39 @@ export interface Sayfali<T> {
 
 export interface Proje {
   id: string
-  kod: string
-  ad: string
-  konum: string | null
-  baslangicTarihi: Tarih | null
+  code: string
+  name: string
+  location: string | null
+  startDate: Tarih | null
+}
+
+export type Rol = 'Admin' | 'ProjectManager' | 'TechnicalOffice' | 'Site' | 'Finance'
+export type Yetki = 'ManageContracts' | 'EditPayments' | 'EnterQuantities' | 'EditDeductions' | 'ApprovePayments'
+
+export interface Kullanici {
+  id: string
+  fullName: string
+  email: string
+  role: Rol
+  companyName: string
+  isDemo: boolean
+  permissions: Yetki[]
+}
+
+export interface FiyatListesi {
+  id: string
+  name: string
+  validFrom: Tarih
+  itemCount: number
+}
+
+export interface BirimFiyat {
+  pozCode: string
+  description: string
+  unit: string
+  unitPrice: number
+  bookName: string
+  validFrom: Tarih
 }
 
 export interface Taseron {

@@ -1,0 +1,72 @@
+name: hakedistakip
+
+services:
+  app:
+    image: ${APP_IMAGE:?imaj adresi gerekli}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ConnectionStrings__DefaultConnection: Host=db;Database=hakedis;Username=hakedis;Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__HangfireConnection: Host=db;Database=hakedis;Username=hakedis;Password=${POSTGRES_PASSWORD}
+      Database__MigrateOnStartup: "true"
+      ReverseProxy__Enabled: "true"
+      Demo__Enabled: "true"
+      Demo__NightlyReset: "true"
+      Identity__DemoLoginEnabled: "true"
+    volumes:
+      - keys:/keys
+    # Bilerek port açılmaz: uygulamaya yalnız Caddy üzerinden ulaşılır.
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hakedis
+      POSTGRES_USER: hakedis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?parola gerekli}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hakedis -d hakedis"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Günde bir yedek. Dosya adı haftanın günüdür (1-7): son yedi yedek kalır, en eskisinin üzerine yazılır.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGHOST: db
+      PGUSER: hakedis
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          f=/backups/hakedis-$$(date +%u).dump
+          pg_dump -Fc -f "$$f.tmp" hakedis && mv "$$f.tmp" "$$f"
+          sleep 86400
+        done
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?alan adı gerekli}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  db:
+  keys:
+  caddy:

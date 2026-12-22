@@ -2,6 +2,7 @@ import {
   ActionIcon,
   Alert,
   Anchor,
+  Autocomplete,
   Breadcrumbs,
   Button,
   Group,
@@ -18,12 +19,13 @@ import {
 } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
 import { useForm } from '@mantine/form'
-import { useDisclosure } from '@mantine/hooks'
+import { useDebouncedValue, useDisclosure } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import { IconCheck, IconInfoCircle, IconPlus, IconTrash } from '@tabler/icons-react'
 import dayjs from 'dayjs'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
+  useBirimFiyatlar,
   useHakedisler,
   useHakedisOlustur,
   useProjeler,
@@ -36,6 +38,7 @@ import type { HakedisListe, Sozlesme } from '../api/types'
 import { BosDurum, HakedisDurumRozeti, OzetKarti, SayfaBasligi, SorguDurumu, SozlesmeDurumRozeti } from '../components/Ortak'
 import { basariBildir } from '../lib/bildirim'
 import { formatMiktar, formatOran, formatPara, formatTarih } from '../lib/format'
+import { useYetki } from '../lib/oturum'
 
 export function SozlesmeDetayPage() {
   const { id = '' } = useParams()
@@ -53,6 +56,7 @@ function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
   const aktiflestir = useSozlesmeAktiflestir(s.id)
   const proje = projeler.data?.items.find((p) => p.id === s.projeId)
   const taslak = s.durum === 'Taslak'
+  const duzenleyebilir = useYetki('ManageContracts')
 
   const aktiflestirOnayi = () =>
     modals.openConfirmModal({
@@ -83,9 +87,9 @@ function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
             {s.sozlesmeNo} — {s.konu} <SozlesmeDurumRozeti durum={s.durum} />
           </Group>
         }
-        aciklama={`${proje?.ad ?? ''} • ${s.taseronUnvani}`}
+        aciklama={`${proje?.name ?? ''} • ${s.taseronUnvani}`}
         sag={
-          taslak && (
+          taslak && duzenleyebilir && (
             <Button
               leftSection={<IconCheck size={16} />}
               onClick={aktiflestirOnayi}
@@ -165,7 +169,7 @@ interface KalemFormu {
 function KalemlerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
   const ekle = useSozlesmeKalemiEkle(s.id)
   const sil = useSozlesmeKalemiSil(s.id)
-  const taslak = s.durum === 'Taslak'
+  const taslak = useYetki('ManageContracts') && s.durum === 'Taslak'
 
   const form = useForm<KalemFormu>({
     initialValues: { pozNo: '', tanim: '', birim: '', miktar: '', birimFiyat: '' },
@@ -177,6 +181,14 @@ function KalemlerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
       birimFiyat: (v) => (Number(v) > 0 ? null : '> 0 olmalı'),
     },
   })
+
+  // Öneriler sözleşme tarihinde geçerli fiyatlardan gelir; seçilen değerler elle değiştirilebilir.
+  const [pozArama] = useDebouncedValue(form.values.pozNo.trim(), 250)
+  const oneriler = useBirimFiyatlar(s.sozlesmeTarihi, pozArama, 1, 8, taslak && pozArama.length >= 2).data?.items ?? []
+  const pozSecildi = (poz: string) => {
+    const o = oneriler.find((x) => x.pozCode === poz)
+    if (o) form.setValues({ pozNo: o.pozCode, tanim: o.description, birim: o.unit, birimFiyat: o.unitPrice })
+  }
 
   return (
     <Paper withBorder p="md">
@@ -241,7 +253,29 @@ function KalemlerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
           )}
         >
           <Group align="flex-start" mt="md" gap="xs" wrap="wrap">
-            <TextInput placeholder="Poz no (15.150.1005)" w={170} {...form.getInputProps('pozNo')} />
+            <Autocomplete
+              placeholder="Poz no (15.150.1005)"
+              w={170}
+              limit={8}
+              comboboxProps={{ width: 420, position: 'bottom-start' }}
+              data={oneriler.map((o) => o.pozCode)}
+              filter={({ options }) => options}
+              renderOption={({ option }) => {
+                const o = oneriler.find((x) => x.pozCode === option.value)
+                return (
+                  <div>
+                    <Text size="sm" fw={600}>
+                      {option.value} · {formatPara(o?.unitPrice ?? 0)}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {o?.description}
+                    </Text>
+                  </div>
+                )
+              }}
+              onOptionSubmit={pozSecildi}
+              {...form.getInputProps('pozNo')}
+            />
             <TextInput placeholder="Tanım (C30 hazır beton)" style={{ flex: 1, minWidth: 200 }} {...form.getInputProps('tanim')} />
             <TextInput placeholder="Birim (m³)" w={90} {...form.getInputProps('birim')} />
             <NumberInput placeholder="Miktar" w={120} thousandSeparator="." decimalSeparator="," min={0} hideControls {...form.getInputProps('miktar')} />
@@ -260,6 +294,7 @@ function KalemlerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
 
 function HakedislerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
   const navigate = useNavigate()
+  const acabilir = useYetki('EditPayments')
   const sorgu = useHakedisler(s.id)
   const [modalAcik, modal] = useDisclosure()
   const hakedisler = sorgu.data?.items ?? []
@@ -269,11 +304,13 @@ function HakedislerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
     <Paper withBorder p="md">
       <Group justify="space-between" mb="sm">
         <Title order={4} className="hk-section-title">Hakedişler</Title>
-        <Tooltip label="Önceki hakediş onaylanmadan yenisi açılamaz" disabled={!acikHakedis}>
-          <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open} disabled={!!acikHakedis}>
-            Yeni hakediş
-          </Button>
-        </Tooltip>
+        {acabilir && (
+          <Tooltip label="Önceki hakediş onaylanmadan yenisi açılamaz" disabled={!acikHakedis}>
+            <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open} disabled={!!acikHakedis}>
+              Yeni hakediş
+            </Button>
+          </Tooltip>
+        )}
       </Group>
 
       <SorguDurumu yukleniyor={sorgu.isLoading} hata={sorgu.error}>

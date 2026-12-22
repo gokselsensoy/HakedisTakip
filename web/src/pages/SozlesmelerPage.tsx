@@ -27,16 +27,18 @@ import { BosDurum, SayfaBasligi, SorguDurumu, SozlesmeDurumRozeti } from '../com
 import { basariBildir } from '../lib/bildirim'
 import type { AliciTuru, HesapModu } from '../api/types'
 import { formatPara, formatTarih } from '../lib/format'
+import { useYetki } from '../lib/oturum'
 
 export function SozlesmelerPage() {
   const navigate = useNavigate()
+  const duzenleyebilir = useYetki('ManageContracts')
   const [sayfa, setSayfa] = useState(1)
   const [projeId, setProjeId] = useState<string | null>(null)
   const sorgu = useSozlesmeler(sayfa, projeId)
   const projeler = useProjeler(1, undefined, 100)
   const [modalAcik, modal] = useDisclosure()
 
-  const projeAdi = (id: string) => projeler.data?.items.find((p) => p.id === id)?.ad ?? '—'
+  const projeAdi = (id: string) => projeler.data?.items.find((p) => p.id === id)?.name ?? '—'
 
   return (
     <>
@@ -44,16 +46,18 @@ export function SozlesmelerPage() {
         baslik="Sözleşmeler"
         aciklama="Taşeron sözleşmeleri ve hakedişleri. Hakedişleri görmek için bir sözleşme seçin."
         sag={
-          <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open}>
-            Yeni sözleşme
-          </Button>
+          duzenleyebilir && (
+            <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open}>
+              Yeni sözleşme
+            </Button>
+          )
         }
       />
 
       <Paper withBorder p="md">
         <Select
           placeholder="Tüm projeler"
-          data={projeler.data?.items.map((p) => ({ value: p.id, label: `${p.kod} — ${p.ad}` })) ?? []}
+          data={projeler.data?.items.map((p) => ({ value: p.id, label: `${p.code} — ${p.name}` })) ?? []}
           value={projeId}
           onChange={(v) => {
             setProjeId(v)
@@ -236,7 +240,7 @@ function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void })
             label="Proje"
             withAsterisk
             searchable
-            data={projeler.data?.items.map((p) => ({ value: p.id, label: `${p.kod} — ${p.ad}` })) ?? []}
+            data={projeler.data?.items.map((p) => ({ value: p.id, label: `${p.code} — ${p.name}` })) ?? []}
             {...form.getInputProps('projeId')}
           />
           <Select

@@ -52,6 +52,7 @@ import type { Hakedis, HakedisKesintiTuru, RaporFormati, Sozlesme } from '../api
 import { BosDurum, HakedisDurumRozeti, OzetKarti, SayfaBasligi, SorguDurumu } from '../components/Ortak'
 import { basariBildir, hataBildir } from '../lib/bildirim'
 import { formatMiktar, formatPara, formatTarih, formatYuzde, kesintiTuruEtiketi, yuvarla } from '../lib/format'
+import { useYetki } from '../lib/oturum'
 
 export function HakedisDetayPage() {
   const { id = '' } = useParams()
@@ -70,7 +71,9 @@ const baslangicGirisleri = (h: Hakedis): Record<string, number | string> =>
   Object.fromEntries(h.kalemler.map((k) => [k.id, k.kumulatifMiktar]))
 
 function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme: Sozlesme }) {
-  const duzenlenebilir = h.durum === 'Taslak'
+  const taslak = h.durum === 'Taslak'
+  const miktarGirebilir = useYetki('EnterQuantities') && taslak
+  const kesintiGirebilir = useYetki('EditDeductions') && taslak
 
   // Kümülatif miktar girişleri (kalem id -> girilen değer). Sunucudan yeni veri gelince (kayıt, onay...)
   // sıfırlanır; bunu effect yerine render sırasında yapmak gereksiz ikinci render'ı önler.
@@ -141,14 +144,14 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
 
         <KalemlerTablosu
           hakedis={h}
-          duzenlenebilir={duzenlenebilir}
+          duzenlenebilir={miktarGirebilir}
           girisler={girisler}
           setGirisler={setGirisler}
           degisenler={degisenler.map((k) => ({ hakedisKalemiId: k.id, kumulatifMiktar: Number(girisler[k.id]) }))}
         />
 
         <SimpleGrid cols={{ base: 1, lg: 2 }}>
-          <Kesintiler hakedis={h} duzenlenebilir={duzenlenebilir} />
+          <Kesintiler hakedis={h} duzenlenebilir={kesintiGirebilir} />
           <Icmal hakedis={h} />
         </SimpleGrid>
       </Stack>
@@ -159,6 +162,8 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
 // ---------------------------------------------------------------- Üst aksiyonlar
 
 function Aksiyonlar({ hakedis: h, kaydedilmemis }: { hakedis: Hakedis; kaydedilmemis: boolean }) {
+  const gonderebilir = useYetki('EditPayments')
+  const onaylayabilir = useYetki('ApprovePayments')
   const onayaGonder = useOnayaGonder(h.id)
   const onayla = useOnayla(h.id)
   const reddet = useReddet(h.id)
@@ -207,7 +212,7 @@ function Aksiyonlar({ hakedis: h, kaydedilmemis }: { hakedis: Hakedis; kaydedilm
 
   return (
     <>
-      {h.durum === 'Taslak' && (
+      {h.durum === 'Taslak' && gonderebilir && (
         <Tooltip label="Önce miktar değişikliklerini kaydedin" disabled={!kaydedilmemis}>
           <Button
             variant="gold"
@@ -220,7 +225,7 @@ function Aksiyonlar({ hakedis: h, kaydedilmemis }: { hakedis: Hakedis; kaydedilm
           </Button>
         </Tooltip>
       )}
-      {h.durum === 'Onayda' && (
+      {h.durum === 'Onayda' && onaylayabilir && (
         <>
           <Button color="red" variant="light" leftSection={<IconX size={16} />} onClick={reddetModali} loading={reddet.isPending}>
             Reddet
@@ -277,7 +282,7 @@ function ReddetFormu({ onGonder }: { onGonder: (not: string) => void }) {
 function Ozet({ hakedis: h }: { hakedis: Hakedis }) {
   const o = h.icmal
   return (
-    <SimpleGrid cols={{ base: 2, md: 4 }}>
+    <SimpleGrid cols={{ base: 2, xl: 4 }}>
       <OzetKarti etiket="Bu dönem iş tutarı" deger={formatPara(o.buDonemIsTutari)} alt={`Kümülatif: ${formatPara(o.kumulatifIsTutari)}`} />
       <OzetKarti etiket="Tahakkuk (iş + KDV)" deger={formatPara(o.tahakkukTutari)} alt={`KDV: ${formatPara(o.kdvTutari)}`} />
       <OzetKarti
@@ -464,7 +469,8 @@ const kesintiTurleri = (Object.keys(kesintiTuruEtiketi) as HakedisKesintiTuru[])
   label: kesintiTuruEtiketi[t],
 }))
 
-function GecikmeGunu({ hakedis: h, duzenlenebilir }: { hakedis: Hakedis; duzenlenebilir: boolean }) {
+function GecikmeGunu({ hakedis: h }: { hakedis: Hakedis }) {
+  const duzenlenebilir = useYetki('EditPayments') && h.durum === 'Taslak'
   const kaydet = useGecikmeGunuKaydet(h.id)
   const [gun, setGun] = useState<number | string>(h.gecikmeGunu)
   if (!h.profil.gunlukGecikmeCezasiOrani) return null
@@ -515,7 +521,7 @@ function Kesintiler({ hakedis: h, duzenlenebilir }: { hakedis: Hakedis; duzenlen
         Stopaj, damga, tevkifat, teminat{h.profil.avansTutari ? ', avans mahsubu' : ''} ve gecikme cezası sözleşmedeki kurallardan
         otomatik hesaplanır. Buraya malzeme mahsubu, SGK/vergi borcu, İSG cezası gibi kalemleri girin.
       </Text>
-      <GecikmeGunu hakedis={h} duzenlenebilir={duzenlenebilir} />
+      <GecikmeGunu hakedis={h} />
 
       {h.kesintiler.length ? (
         <Table>

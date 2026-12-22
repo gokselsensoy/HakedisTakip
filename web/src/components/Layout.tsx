@@ -3,11 +3,16 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconFileInvoice,
+  IconListDetails,
+  IconLogout,
   IconMenu2,
   IconUsersGroup,
 } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useCikis } from '../api/hooks'
+import { rolEtiketi } from '../lib/format'
+import { useKullanici } from '../lib/oturum'
 import { Logo } from './Logo'
 
 const DARALT_ANAHTARI = 'hk.sidebar.daraltilmis'
@@ -22,6 +27,7 @@ const bolumler = [
     ogeler: [
       { yol: '/projeler', etiket: 'Projeler', ikon: IconBuildingSkyscraper, ekYollar: [] },
       { yol: '/taseronlar', etiket: 'Taşeronlar', ikon: IconUsersGroup, ekYollar: [] },
+      { yol: '/birim-fiyatlar', etiket: 'Birim fiyatlar', ikon: IconListDetails, ekYollar: [] },
     ],
   },
 ]
@@ -31,6 +37,9 @@ export function Layout() {
   const [daraltilmis, setDaraltilmis] = useState(() => localStorage.getItem(DARALT_ANAHTARI) === '1')
   const [mobilAcik, setMobilAcik] = useState(false)
   const { pathname } = useLocation()
+  const kullanici = useKullanici()
+  const cikis = useCikis()
+  const basHarfler = kullanici.fullName.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toLocaleUpperCase('tr')
 
   const daraltDegistir = () => {
     const yeni = !daraltilmis
@@ -72,20 +81,27 @@ export function Layout() {
 
         <div className="hk-sidebar-foot">
           <div className="hk-user">
-            <span className="hk-avatar">PM</span>
+            <span className="hk-avatar">{basHarfler}</span>
             <span className="hk-user-info">
-              <strong>Proje Müdürü</strong>
-              <small>Ana yüklenici</small>
+              <strong title={kullanici.fullName}>{kullanici.fullName}</strong>
+              <small title={kullanici.companyName}>
+                {rolEtiketi[kullanici.role]} · {kullanici.companyName}
+              </small>
             </span>
           </div>
-          <button
-            type="button"
-            className="hk-collapse"
-            onClick={daraltDegistir}
-            aria-label={daraltilmis ? 'Menüyü genişlet' : 'Menüyü daralt'}
-          >
-            {daraltilmis ? <IconChevronRight size={18} /> : <IconChevronLeft size={18} />}
-          </button>
+          <div className="hk-foot-actions">
+            <button type="button" className="hk-collapse" onClick={() => cikis.mutate()} disabled={cikis.isPending} aria-label="Çıkış yap" title="Çıkış yap">
+              <IconLogout size={17} />
+            </button>
+            <button
+              type="button"
+              className="hk-collapse hk-daralt"
+              onClick={daraltDegistir}
+              aria-label={daraltilmis ? 'Menüyü genişlet' : 'Menüyü daralt'}
+            >
+              {daraltilmis ? <IconChevronRight size={18} /> : <IconChevronLeft size={18} />}
+            </button>
+          </div>
         </div>
       </aside>
 

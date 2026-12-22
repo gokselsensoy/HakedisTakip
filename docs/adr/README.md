@@ -11,3 +11,4 @@ Her önemli teknik karar bağlamı, seçenekleri ve sonuçlarıyla burada tutulu
 | [005](005-ihale-denetcisi-cikarim-hatti.md) | İhale denetçisi: deterministik çıkarım, sınırlı LLM | Kabul |
 | [006](006-ifc-eleman-eslemesi.md) | Revizyonlar arası eleman eşlemesi: GlobalId + yedek eşleme | Kabul |
 | [007](007-para-yuvarlama.md) | Para yuvarlama: kuruşa, sıfırdan uzağa; yayılan tutarlarda kümülatif fark | Kabul |
+| [008](008-moduler-yapi-uygulama.md) | Modüler yapının uygulanışı: kimlik, outbox, dağıtım | Kabul |

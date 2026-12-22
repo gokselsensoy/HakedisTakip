@@ -1,6 +1,6 @@
 # Hakediş hesap kuralları
 
-Bu belge, hesap motorunun (`Domain/Hesaplama/HakedisHesaplayici.cs`) uyguladığı her kuralı, formülünü, kaynağını ve doğrulama durumunu listeler.
+Bu belge, hesap motorunun (`src/Modules/ProgressPayment/Domain/Hesaplama/HakedisHesaplayici.cs`) uyguladığı her kuralı, formülünü, kaynağını ve doğrulama durumunu listeler.
 
 > **Uyarı:** Kurallar ağırlıkla ikincil kaynaklara (meslek siteleri, mali müşavir yazıları) dayanır. Proje bir portföy çalışmasıdır; mali müşavir (SMMM/YMM) kontrolü yapılmadı. Gerçek bir hakedişte kullanmadan önce kuralları mali müşavirinize teyit ettirin.
 
@@ -10,7 +10,7 @@ Doğrulama durumları:
 
 ## Yapılandırma
 
-Kod içinde sabit oran yok. Her oran sözleşmenin `HesapProfili`'nde saklanır ve hakediş açılırken hakedişe kopyalanır. Mevzuat değişirse eski hakedişler değişmez. Formdaki öneri değerleri `Domain/Common/MevzuatVarsayilanlari.cs` dosyasındadır.
+Kod içinde sabit oran yok. Her oran sözleşmenin `HesapProfili`'nde saklanır ve hakediş açılırken hakedişe kopyalanır. Mevzuat değişirse eski hakedişler değişmez. Formdaki öneri değerleri `src/Modules/ProgressPayment/Domain/Common/MevzuatVarsayilanlari.cs` dosyasındadır.
 
 | Alan | Özel taşeron (öneri) | Kamu (öneri) |
 |---|---|---|

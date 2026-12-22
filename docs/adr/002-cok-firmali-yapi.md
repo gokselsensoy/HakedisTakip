@@ -16,12 +16,12 @@ Rakip hakediş ürünlerinde çok firmalı (multi-tenant) yapı standart. Mevcut
 
 Seçenek 3.
 
-- Firmaya ait her aggregate `TenantId` taşır; `ITenantContext` istekteki kullanıcının firmasını verir.
+- Firmaya ait her aggregate `TenantId` taşır; `ICurrentTenant` istekteki kullanıcının firmasını verir.
 - Her modülün DbContext'i `TenantId` filtresini otomatik uygular; kayıt sırasında `TenantId` bir interceptor ile atanır.
-- Poz kütüphanesi (`Catalog`) firmalar arası paylaşılan veridir, `TenantId` taşımaz; firmaya özel pozlar ayrı tabloda tutulur.
+- Poz listeleri (`Catalog`) da firmaya aittir. *(22.12.2026 değişikliği: ilk karar ortak kütüphaneydi. Resmî listeyi depoda dağıtmıyoruz; listeyi her firma kendisi yüklüyor, bu yüzden ortak veri kalmadı.)*
 - Entegrasyon testleri iki firmalı senaryoyla yalıtımı doğrular (Testcontainers + PostgreSQL).
 
 ## Sonuçlar
 
-- Filtreyi atlayan sorgu (`IgnoreQueryFilters`) yalnız yönetim işlerinde ve kod incelemesiyle kullanılır.
+- Firma filtresi adlandırılmıştır; silinmiş kayıtlara bakan sorgu onu kapatmaz (ADR-008).
 - Kimlik doğrulama ASP.NET Core Identity ile; kullanıcı bir firmaya ve role bağlıdır (Faz 2).

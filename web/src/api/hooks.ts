@@ -1,11 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import type {
+  BirimFiyat,
+  FiyatListesi,
   Hakedis,
   HakedisKesintiTuru,
   HesapProfili,
   HakedisListe,
+  Kullanici,
   Proje,
+  Rol,
   Sayfali,
   Sozlesme,
   SozlesmeListe,
@@ -22,6 +26,8 @@ function sorguMetni(parametreler: Record<string, string | number | undefined | n
 }
 
 export const anahtarlar = {
+  oturum: ['oturum'] as const,
+  katalog: ['katalog'] as const,
   projeler: ['projeler'] as const,
   taseronlar: ['taseronlar'] as const,
   sozlesmeler: ['sozlesmeler'] as const,
@@ -33,7 +39,7 @@ export const anahtarlar = {
 export const useProjeler = (sayfa = 1, arama?: string, pageSize = 20) =>
   useQuery({
     queryKey: [...anahtarlar.projeler, sayfa, arama, pageSize],
-    queryFn: () => api<Sayfali<Proje>>(`/projeler?${sorguMetni({ pageNumber: sayfa, pageSize, arama })}`),
+    queryFn: () => api<Sayfali<Proje>>(`/projects?${sorguMetni({ pageNumber: sayfa, pageSize, search: arama })}`),
   })
 
 export const useTaseronlar = (sayfa = 1, arama?: string, pageSize = 20) =>
@@ -74,13 +80,13 @@ function useKomut<TGirdi, TSonuc>(fn: (girdi: TGirdi) => Promise<TSonuc>, yenile
 }
 
 export interface YeniProje {
-  kod: string
-  ad: string
-  konum: string | null
-  baslangicTarihi: Tarih | null
+  code: string
+  name: string
+  location: string | null
+  startDate: Tarih | null
 }
 export const useProjeOlustur = () =>
-  useKomut((g: YeniProje) => api<string>('/projeler', { method: 'POST', body: g }), [anahtarlar.projeler])
+  useKomut((g: YeniProje) => api<string>('/projects', { method: 'POST', body: g }), [anahtarlar.projeler])
 
 export interface YeniTaseron {
   unvan: string
@@ -172,3 +178,60 @@ export const useReddet = (hakedisId: string) =>
     (redNotu: string) => api<void>(`/hakedisler/${hakedisId}/reddet`, { method: 'POST', body: { redNotu } }),
     hakedisAnahtarlari,
   )
+
+// ---------------------------------------------------------------- Oturum
+
+export const useOturum = () =>
+  useQuery({ queryKey: anahtarlar.oturum, queryFn: () => api<Kullanici>('/auth/me'), staleTime: Infinity })
+
+export const useOturumSecenekleri = () =>
+  useQuery({
+    queryKey: ['oturum-secenekleri'],
+    queryFn: () => api<{ registrationEnabled: boolean; demoLoginEnabled: boolean }>('/auth/options'),
+  })
+
+/** Kullanıcı değişince önceki firmanın önbellekteki verisi tamamen atılır. */
+function useOturumKomutu<TGirdi>(fn: (girdi: TGirdi) => Promise<void>) {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: fn, onSuccess: () => qc.resetQueries() })
+}
+
+export const useGiris = () =>
+  useOturumKomutu((g: { email: string; password: string }) => api<void>('/auth/login', { method: 'POST', body: g }))
+
+export const useKayit = () =>
+  useOturumKomutu((g: { companyName: string; fullName: string; email: string; password: string }) =>
+    api<void>('/auth/register', { method: 'POST', body: g }),
+  )
+
+export const useDemoGiris = () => useOturumKomutu((role: Rol) => api<void>('/auth/demo', { method: 'POST', body: { role } }))
+
+export const useCikis = () => useOturumKomutu<void>(() => api<void>('/auth/logout', { method: 'POST' }))
+
+// ---------------------------------------------------------------- Birim fiyat kataloğu
+
+export const useBirimFiyatlar = (tarih: Tarih | null, arama: string, sayfa = 1, pageSize = 20, etkin = true) =>
+  useQuery({
+    queryKey: [...anahtarlar.katalog, 'fiyatlar', tarih, arama, sayfa, pageSize],
+    queryFn: () =>
+      api<Sayfali<BirimFiyat>>(`/catalog/prices?${sorguMetni({ date: tarih, search: arama, pageNumber: sayfa, pageSize })}`),
+    enabled: etkin,
+  })
+
+export const useFiyatListeleri = () =>
+  useQuery({ queryKey: [...anahtarlar.katalog, 'listeler'], queryFn: () => api<FiyatListesi[]>('/catalog/books') })
+
+export const useFiyatListesiYukle = () =>
+  useKomut(
+    (g: { name: string; validFrom: Tarih; file: File }) => {
+      const form = new FormData()
+      form.set('name', g.name)
+      form.set('validFrom', g.validFrom)
+      form.set('file', g.file)
+      return api<string>('/catalog/books', { method: 'POST', body: form })
+    },
+    [anahtarlar.katalog],
+  )
+
+export const useFiyatListesiSil = () =>
+  useKomut((id: string) => api<void>(`/catalog/books/${id}`, { method: 'DELETE' }), [anahtarlar.katalog])

@@ -6,8 +6,10 @@ import { useState } from 'react'
 import { useTaseronlar, useTaseronOlustur, type YeniTaseron } from '../api/hooks'
 import { BosDurum, SayfaBasligi, SorguDurumu } from '../components/Ortak'
 import { basariBildir } from '../lib/bildirim'
+import { useYetki } from '../lib/oturum'
 
 export function TaseronlarPage() {
+  const duzenleyebilir = useYetki('ManageContracts')
   const [sayfa, setSayfa] = useState(1)
   const [arama, setArama] = useState('')
   const [aramaGecikmeli] = useDebouncedValue(arama, 300)
@@ -20,9 +22,11 @@ export function TaseronlarPage() {
         baslik="Taşeronlar"
         aciklama="İşi alt yüklenici olarak yapan firmalar"
         sag={
-          <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open}>
-            Yeni taşeron
-          </Button>
+          duzenleyebilir && (
+            <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open}>
+              Yeni taşeron
+            </Button>
+          )
         }
       />
 

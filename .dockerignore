@@ -1,0 +1,12 @@
+**/bin
+**/obj
+**/logs
+**/node_modules
+**/dist
+**/*.user
+.git
+.github
+.vs
+docs
+tests
+deploy

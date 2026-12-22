@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import type { HakedisDurumu, HakedisKesintiTuru, SozlesmeDurumu } from '../api/types'
+import type { HakedisDurumu, HakedisKesintiTuru, SozlesmeDurumu, Rol } from '../api/types'
 
 const para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' })
 const sayi = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 3 })
@@ -40,4 +40,12 @@ export const kesintiTuruEtiketi: Record<HakedisKesintiTuru, string> = {
   SgkBorcuMahsubu: 'SGK borcu mahsubu',
   VergiBorcuMahsubu: 'Vergi borcu mahsubu',
   Diger: 'Diğer',
+}
+
+export const rolEtiketi: Record<Rol, string> = {
+  Admin: 'Yönetici',
+  ProjectManager: 'Proje müdürü',
+  TechnicalOffice: 'Teknik ofis',
+  Site: 'Şantiye',
+  Finance: 'Finans',
 }

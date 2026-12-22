@@ -8,8 +8,10 @@ import { useProjeler, useProjeOlustur, type YeniProje } from '../api/hooks'
 import { BosDurum, SayfaBasligi, SorguDurumu } from '../components/Ortak'
 import { basariBildir } from '../lib/bildirim'
 import { formatTarih } from '../lib/format'
+import { useYetki } from '../lib/oturum'
 
 export function ProjelerPage() {
+  const duzenleyebilir = useYetki('ManageContracts')
   const [sayfa, setSayfa] = useState(1)
   const [arama, setArama] = useState('')
   const [aramaGecikmeli] = useDebouncedValue(arama, 300)
@@ -22,9 +24,11 @@ export function ProjelerPage() {
         baslik="Projeler"
         aciklama="Şantiyeler / inşaat projeleri"
         sag={
-          <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open}>
-            Yeni proje
-          </Button>
+          duzenleyebilir && (
+            <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open}>
+              Yeni proje
+            </Button>
+          )
         }
       />
 
@@ -54,10 +58,10 @@ export function ProjelerPage() {
               <Table.Tbody>
                 {sorgu.data.items.map((p) => (
                   <Table.Tr key={p.id}>
-                    <Table.Td fw={600}>{p.kod}</Table.Td>
-                    <Table.Td>{p.ad}</Table.Td>
-                    <Table.Td>{p.konum ?? '—'}</Table.Td>
-                    <Table.Td>{formatTarih(p.baslangicTarihi)}</Table.Td>
+                    <Table.Td fw={600}>{p.code}</Table.Td>
+                    <Table.Td>{p.name}</Table.Td>
+                    <Table.Td>{p.location ?? '—'}</Table.Td>
+                    <Table.Td>{formatTarih(p.startDate)}</Table.Td>
                   </Table.Tr>
                 ))}
               </Table.Tbody>
@@ -83,10 +87,10 @@ export function ProjelerPage() {
 function ProjeFormu({ onKaydedildi }: { onKaydedildi: () => void }) {
   const olustur = useProjeOlustur()
   const form = useForm<YeniProje>({
-    initialValues: { kod: '', ad: '', konum: null, baslangicTarihi: null },
+    initialValues: { code: '', name: '', location: null, startDate: null },
     validate: {
-      kod: (v) => (v.trim() ? null : 'Proje kodu zorunludur'),
-      ad: (v) => (v.trim() ? null : 'Proje adı zorunludur'),
+      code: (v) => (v.trim() ? null : 'Proje kodu zorunludur'),
+      name: (v) => (v.trim() ? null : 'Proje adı zorunludur'),
     },
   })
 
@@ -94,7 +98,7 @@ function ProjeFormu({ onKaydedildi }: { onKaydedildi: () => void }) {
     <form
       onSubmit={form.onSubmit((degerler) =>
         olustur.mutate(
-          { ...degerler, konum: degerler.konum?.trim() || null },
+          { ...degerler, location: degerler.location?.trim() || null },
           {
             onSuccess: () => {
               basariBildir('Proje oluşturuldu.')
@@ -105,10 +109,10 @@ function ProjeFormu({ onKaydedildi }: { onKaydedildi: () => void }) {
       )}
     >
       <Stack>
-        <TextInput label="Proje kodu" placeholder="KADIKOY-01" withAsterisk {...form.getInputProps('kod')} />
-        <TextInput label="Proje adı" placeholder="Kadıköy Konut Projesi" withAsterisk {...form.getInputProps('ad')} />
-        <TextInput label="Konum" placeholder="İstanbul / Kadıköy" {...form.getInputProps('konum')} value={form.values.konum ?? ''} />
-        <DateInput label="Başlangıç tarihi" valueFormat="DD.MM.YYYY" clearable {...form.getInputProps('baslangicTarihi')} />
+        <TextInput label="Proje kodu" placeholder="KADIKOY-01" withAsterisk {...form.getInputProps('code')} />
+        <TextInput label="Proje adı" placeholder="Kadıköy Konut Projesi" withAsterisk {...form.getInputProps('name')} />
+        <TextInput label="Konum" placeholder="İstanbul / Kadıköy" {...form.getInputProps('location')} value={form.values.location ?? ''} />
+        <DateInput label="Başlangıç tarihi" valueFormat="DD.MM.YYYY" clearable {...form.getInputProps('startDate')} />
         <Group justify="flex-end">
           <Button type="submit" variant="gold" loading={olustur.isPending}>
             Kaydet

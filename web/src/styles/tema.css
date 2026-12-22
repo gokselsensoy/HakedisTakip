@@ -168,8 +168,23 @@ body {
   font-size: 13.5px;
 }
 .hk-user-info small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: rgba(245, 243, 238, 0.5);
   font-size: 12px;
+}
+.hk-foot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.hk-giris {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
 }
 .hk-collapse {
   justify-self: end;
@@ -207,8 +222,8 @@ body {
   justify-content: center;
   padding: 2px 0 22px;
 }
-.daraltilmis .hk-collapse {
-  justify-self: center;
+.daraltilmis .hk-foot-actions {
+  justify-content: center;
 }
 
 .hk-content {
@@ -300,7 +315,7 @@ body {
   .daraltilmis .hk-logo-name {
     display: initial;
   }
-  .hk-collapse {
+  .hk-daralt {
     display: none;
   }
   .hk-menu-button {
