@@ -1,8 +1,8 @@
 # HakedisTakip
 
-İnşaat projelerinde **ana yüklenici ile taşeronlar arasındaki hakedişleri** (aylık ilerleme ödemelerini) takip eden bir web uygulaması: .NET 10 API + React arayüzü. Sözleşme kalemlerini, her dönem yapılan imalatı, kesintileri ve onay sürecini yönetir; hakediş raporunu Excel ve PDF olarak üretir. **IFC modelinden poz bazında metraj** çıkarır ve iki tasarım revizyonu arasındaki **maliyet farkını** gösterir.
+İnşaat projelerinde **ana yüklenici ile taşeronlar arasındaki hakedişleri** (aylık ilerleme ödemelerini) takip eden bir web uygulaması: .NET 10 API + React arayüzü. Sözleşme kalemlerini, her dönem yapılan imalatı, kesintileri ve onay sürecini yönetir; hakediş raporunu Excel ve PDF olarak üretir. **IFC modelinden poz bazında metraj** çıkarır ve iki tasarım revizyonu arasındaki **maliyet farkını** gösterir. İhale aşamasında **cetvel, tarif, şartname ve teklif arasındaki uyumsuzlukları** sayfası ve alıntısıyla bulur.
 
-> **EN:** A .NET 10 + React web app for tracking subcontractor progress payments (*hakediş*) on construction projects: unit-price contracts with bill-of-quantities items, cumulative quantity entry per period, VAT / withholding / retention deductions, a multi-step approval workflow, price adjustment, change orders and Excel/PDF payment reports. It also reads IFC models (IFC2x3/IFC4), maps elements to Turkish unit-price items, computes formwork from geometry, and prices the difference between two design revisions with a 3D diff viewer. Backend built with DDD, CQRS (MediatR), EF Core and PostgreSQL; frontend with React, TypeScript, Mantine and TanStack Query.
+> **EN:** A .NET 10 + React web app for tracking subcontractor progress payments (*hakediş*) on construction projects: unit-price contracts with bill-of-quantities items, cumulative quantity entry per period, VAT / withholding / retention deductions, a multi-step approval workflow, price adjustment, change orders and Excel/PDF payment reports. It also reads IFC models (IFC2x3/IFC4), maps elements to Turkish unit-price items, computes formwork from geometry, and prices the difference between two design revisions with a 3D diff viewer. A deterministic tender checker cross-checks the bill of quantities, item descriptions, tender conditions and the priced offer, quoting the page for every finding. Backend built with DDD, CQRS (MediatR), EF Core and PostgreSQL; frontend with React, TypeScript, Mantine and TanStack Query.
 
 [![CI](https://github.com/gokselsensoy/HakedisTakip/actions/workflows/ci.yml/badge.svg)](https://github.com/gokselsensoy/HakedisTakip/actions/workflows/ci.yml) ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791) ![Architecture](https://img.shields.io/badge/architecture-modular%20monolith-informational)
 
@@ -79,6 +79,38 @@ Süre eleman sayısıyla doğru orantılı artar. Örnek bina basit prizmalardan
 
 > Henüz gerçek bir Revit veya ArchiCAD dışa aktarımıyla denenmedi. Ölçü kuralları (boşluk düşme, kalıp teması, donatı oranı) resmî metinle doğrulanmadı ve ekranda böyle işaretlidir.
 
+## İhale kontrolü
+
+*"Teklifi vermeden önce belgelerde gözden kaçan ne var?"*
+
+![Bulgular: sayfa ve alıntısıyla uyumsuzluklar](docs/images/ui-ihale-bulgular.jpg)
+
+1. Birim fiyat teklif cetveli (PDF veya Excel), idari şartname, sözleşme tasarısı ve birim fiyat tarifleri yüklenir.
+2. Program cetveli satır satır okur ve şunları arar: atlanmış sıra, tarifi olmayan poz, cetvelde olmayan iş, birim ve miktar uyuşmazlığı, şartname ile sözleşme arasındaki çelişki.
+3. Şartnameden 20 bilgi (süre, teminat, ceza, avans, fiyat farkı…) alıntısıyla çıkarılır.
+4. Fiyatlanmış teklif yüklenince çarpım, toplam, eksik fiyat, değişmiş miktar ve fiyat dışı unsur oranları denetlenir.
+5. Hatasız teklifin kalemleri taslak sözleşmeye aktarılır; hakediş oradan devam eder.
+
+Sabit kurallarla çalışır, yapay zekâ kullanmaz ve belgeyi dışarı göndermez. Kurallar: [docs/ihale-kontrolleri.md](docs/ihale-kontrolleri.md) · Örnek ihale: [datasets/ihale](datasets/ihale/README.md)
+
+### Ölçüm
+
+Kurumların kendi sitelerinde yayımladığı 10 belgeyle ölçüldü. Belgeler depoda değildir; adresleri, SHA-256 özetleri ve beklenen değerler [etiketler.json](tools/TenderEval/etiketler.json) dosyasındadır.
+
+| Belge | Geliştirmede görüldü | Cetvel satırı | Şartname bilgisi: doğru / yanlış / kaçan |
+|---|---|---:|---:|
+| ODTÜ Kuzey Kıbrıs, cami inşaatı | evet | 242 / 242 | 15 / 0 / 0 |
+| Sarıcan, idari şartname ve sözleşme | evet | 9 / 9 | 18 / 0 / 0 |
+| Uşak, kömür alımı şartnamesi | evet | 2 / 2 | 13 / 0 / 1 |
+| Aliağa Belediyesi, park ilanı | evet | — | 11 / 0 / 0 |
+| Akdeniz Üniversitesi, GES sözleşmesi | evet | — | 5 / 0 / 2 |
+| Doğuş Üniversitesi, havalandırma cetveli | evet | 37 / 37 | — |
+| Gedik Üniversitesi, iki basketbol sahası cetveli | evet | 20 / 20 | — |
+| Ankara Üniversitesi, park teklif cetveli | **hayır** | 18 / 18 | — |
+| Ankara Üniversitesi, park idari şartnamesi | **hayır** | 32 / 32 | 15 / 0 / 0 |
+
+**Bu tablo bağımsız bir doğruluk ölçümü değildir.** Kurallar ilk sekiz satırdaki belgelere bakılarak geliştirildi, beklenen değerleri de geliştiren belirledi. Bağımsız sayılabilecek tek veri son iki satırın *ilk* sonucudur: cetvel ilk denemede tam okundu. Şartnamenin yazı tipi Türkçe harfleri bozuk kodladığı için ilk denemede yalnız 10 bilgi bulundu; harf düzeltmesinden sonra 14, eksik bir kalıp eklenince 15 oldu. Yeni bir belgede kaçak beklenmelidir.
+
 ## İş kuralları
 
 Kurallar domain katmanında, entity'lerin içinde uygulanır; API'den hangi yolla gelinirse gelinsin atlanamaz.
@@ -139,11 +171,13 @@ src/Modules/
   Projects               Projeler.
   Catalog                Tarihli birim fiyat (poz) listeleri, ölçü kuralları.
   Takeoff                IFC modelinden metraj, poz eşleme, revizyon farkı.
+  Tender                 İhale belgelerinin ve teklifin tutarlılık kontrolü.
   Identity               Firmalar, kullanıcılar, roller, oturum.
 src/BuildingBlocks       Ortak altyapı: firma filtresi, outbox, doğrulama ve transaction pipeline'ları.
 src/SharedKernel         Ortak değer tipleri: PozCode, MeasureUnit.
 workers/aec-worker       IFC geometrisi, kalıp alanı ve IDS denetimi (Python, IfcOpenShell, FastAPI).
-datasets/ifc             Kendi ürettiğimiz örnek model: iki revizyon.
+tools/TenderEval         İhale okuyucusunun ölçümü ve örnek ihalenin üretimi.
+datasets/                Kendi ürettiğimiz örnek model (iki revizyon) ve örnek ihale.
 web/                     React + TypeScript arayüzü (Vite, Mantine, TanStack Query, React Router).
 deploy/                  Docker Compose, Caddy, sunucu kurulumu.
 ```
@@ -162,7 +196,7 @@ Birkaç tasarım kararı:
 
 ## Teknolojiler
 
-**Backend:** .NET 10 · ASP.NET Core · EF Core 10 · PostgreSQL (Npgsql) · MediatR · FluentValidation · ClosedXML · QuestPDF · ASP.NET Core Identity · SignalR · Hangfire · Serilog · Swagger · xUnit · Testcontainers · NetArchTest · xBIM Essentials
+**Backend:** .NET 10 · ASP.NET Core · EF Core 10 · PostgreSQL (Npgsql) · MediatR · FluentValidation · ClosedXML · QuestPDF · ASP.NET Core Identity · SignalR · Hangfire · Serilog · Swagger · xUnit · Testcontainers · NetArchTest · xBIM Essentials · PdfPig
 
 **Frontend:** React 19 · TypeScript · Vite · Mantine · TanStack Query · React Router · That Open Components (three.js, web-ifc)
 
@@ -246,6 +280,9 @@ Sunucuya kurulum: [deploy/README.md](deploy/README.md).
 | `GET` | `/api/takeoff/revisions/{id}?priceDate=…`, `…/excel` | Metraj / metraj cetveli |
 | `GET` | `/api/takeoff/revisions/{id}/diff?baseId=…&priceDate=…` | İki revizyonun farkı |
 | `POST` | `/api/takeoff/revisions/{id}/approve` | Metrajı onayla, iş değişikliği taslağı aç |
+| `POST` | `/api/tenders/{id}/documents` | İhale belgesi veya fiyatlı teklif yükle |
+| `GET` | `/api/tenders/{id}/report`, `…/excel` | Bulgular, şartname bilgileri ve cetvel |
+| `POST` | `/api/tenders/{id}/contract` | Teklifi taslak sözleşmeye aktar |
 
 Tam liste Swagger'dadır.
 
@@ -260,10 +297,11 @@ dotnet test
 Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici bir PostgreSQL açar, bunun için Docker çalışıyor olmalıdır. Docker yoksa `TEST_POSTGRES` ortam değişkenine bir PostgreSQL bağlantı metni verin; testler orada kendi veritabanını oluşturup sonunda siler.
 
 - **Mimari testler (6):** modül sınırları, domain'in altyapıdan bağımsızlığı, her aggregate'in bir firmaya ait olması.
-- **Entegrasyon testleri (40):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, demo sıfırlama, eski veritabanından yükseltme.
+- **Entegrasyon testleri (45):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, demo sıfırlama, eski veritabanından yükseltme.
 - **Fiyat dosyası testleri (16):** Türkçe sayı biçimleri, başlıkla sütun bulma, satır numaralı hatalar.
 
 - **Metraj testleri (29):** IFC okuma, poz eşleme önceliği, miktar kaynağı, `ifcdiff` ile fark karşılaştırması.
+- **İhale testleri (31):** örnek ihaledeki hataların tam listesi, teklife tek tek konan hatalar, şartname bilgileri ve alıntıları.
 - **IFC servisi testleri (12, Python):** `cd workers/aec-worker && pip install -r requirements-dev.txt && python -m pytest`
 
 61 hakediş domain testi:
@@ -273,6 +311,7 @@ Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici b
 
 ## Kapsam dışı (şimdilik)
 
+- İhalede taranmış belge (OCR), çizgisiz PDF cetveli, EKAP'tan otomatik indirme, fiyat önerisi
 - Kesin hakediş ve teminat iadesi, tevkifatlı e-fatura
 - E-posta gönderimi (davet bağlantısı elle iletilir), parola sıfırlama ve e-posta doğrulama
 - Modeldeki donatı, tesisat (MEP) pozları, IFC4.3 geometrisi

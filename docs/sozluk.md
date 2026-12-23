@@ -20,4 +20,9 @@ Karar: [ADR-004](adr/004-kod-dili-ve-sozluk.md). Yeni terim eklendikçe güncell
 | Kalıp alanı | `FormworkArea` | |
 | Donatı ağırlığı | `RebarWeight` | |
 | Metraj hazırlığı | `ReadinessReport` | IDS kurallarıyla ölçülür |
+| İhale | `TenderFile` | Modül adı `Tender` |
+| Cetvel kalemi | `BidItem` | |
+| Birim fiyat tarifi | `Tariff` | Fiyata neyin dahil olduğu |
+| Fiyat dışı unsur aralığı | `NonPriceBand` | Kalemin teklif içindeki payı |
+| Bulgu | `Finding` | Kodları: `docs/ihale-kontrolleri.md` |
 

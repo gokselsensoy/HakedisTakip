@@ -514,3 +514,91 @@ export interface OnayliMetraj {
   revision: string
   lines: { pozCode: string; unit: string; globalId: string; element: string; storey: string | null; quantity: number }[]
 }
+
+export interface FiyatDisiUnsur {
+  item: string
+  minPercent: number
+  maxPercent: number
+  points: number
+}
+
+export interface IhaleBelgesi {
+  id: string
+  isOffer: boolean
+  fileName: string
+  size: number
+  pageCount: number
+  itemCount: number
+  createdAt: string
+}
+
+export interface Ihale {
+  id: string
+  projectId: string
+  projectName: string
+  name: string
+  registrationNo: string | null
+  priceDate: Tarih
+  bands: FiyatDisiUnsur[]
+  contractId: string | null
+  sentToContractAt: string | null
+  documents: IhaleBelgesi[]
+}
+
+export type BulguOnemi = 'Error' | 'Warning' | 'Info'
+export type BulguTuru = 'Schedule' | 'Catalog' | 'Tariff' | 'Clause' | 'Offer'
+
+export interface Bulgu {
+  rule: string
+  severity: BulguOnemi
+  category: BulguTuru
+  title: string
+  detail: string
+  sources: { documentId: string; document: string; page: number; quote: string }[]
+}
+
+export interface CetvelKalemi {
+  item: {
+    page: number
+    no: string | null
+    pozCode: string | null
+    label: string
+    name: string
+    unit: string
+    rawQuantity: string
+    quantity: number | null
+    isPercent: boolean
+    section: string | null
+    table: number
+  }
+  hasTariff: boolean
+  offerUnitPrice: number | null
+  offerAmount: number | null
+}
+
+export interface SartnameAlani {
+  documentId: string
+  document: string
+  field: {
+    key: string
+    label: string
+    part: 'Specification' | 'Contract' | 'Other'
+    status: 'Found' | 'Blank' | 'NotFound'
+    value: string | null
+    clause: string | null
+    page: number | null
+    quote: string | null
+  }
+}
+
+export interface IhaleRaporu {
+  items: CetvelKalemi[]
+  fields: SartnameAlani[]
+  findings: Bulgu[]
+  offer: {
+    calculatedTotal: number
+    declaredTotal: number | null
+    bands: { band: FiyatDisiUnsur; itemName: string; percent: number | null; inBand: boolean }[]
+  } | null
+  tariffsFound: boolean
+}

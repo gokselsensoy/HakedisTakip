@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Contracts\Modules.Tender.Contracts.csproj" />
+    <ProjectReference Include="..\..\Catalog\Contracts\Modules.Catalog.Contracts.csproj" />
+    <ProjectReference Include="..\..\ProgressPayment\Contracts\Modules.ProgressPayment.Contracts.csproj" />
+    <ProjectReference Include="..\..\Projects\Contracts\Modules.Projects.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\SharedKernel\SharedKernel.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Infrastructure\BuildingBlocks.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <InternalsVisibleTo Include="Tender.UnitTests" />
+    <InternalsVisibleTo Include="TenderEval" />
+  </ItemGroup>
+</Project>

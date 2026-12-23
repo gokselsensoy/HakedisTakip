@@ -11,6 +11,8 @@ import { EndekslerPage } from './pages/EndekslerPage'
 import { EslemePage } from './pages/EslemePage'
 import { GirisPage } from './pages/GirisPage'
 import { HakedisDetayPage } from './pages/HakedisDetayPage'
+import { IhaleDetayPage } from './pages/IhaleDetayPage'
+import { IhalelerPage } from './pages/IhalelerPage'
 import { KullanicilarPage } from './pages/KullanicilarPage'
 import { ModellerPage } from './pages/ModellerPage'
 import { ModelMetrajPage } from './pages/ModelMetrajPage'
@@ -56,6 +58,8 @@ export default function App() {
           <Route path="projeler" element={<ProjelerPage />} />
           <Route path="taseronlar" element={<TaseronlarPage />} />
           <Route path="birim-fiyatlar" element={<BirimFiyatlarPage />} />
+          <Route path="ihaleler" element={<IhalelerPage />} />
+          <Route path="ihaleler/:id" element={<IhaleDetayPage />} />
           <Route path="modeller" element={<ModellerPage />} />
           <Route path="modeller/:id" element={<ModelMetrajPage />} />
           <Route path="modeller/:id/fark" element={<RevizyonFarkiPage />} />

@@ -1,6 +1,7 @@
 namespace Modules.ProgressPayment.Contracts
 {
-    public record ContractSummary(Guid Id, string ContractNo, Guid ProjectId, bool IsActive);
+    /// <param name="IsEmptyDraft">Taslak ve henüz kalemi yok: dışarıdan kalem aktarılabilir.</param>
+    public record ContractSummary(Guid Id, string ContractNo, Guid ProjectId, bool IsActive, bool IsEmptyDraft);
 
     /// <summary>Diğer modüllerin sözleşme bilgisine erişim yolu. Yalnız geçerli firmanın sözleşmelerini görür.</summary>
     public interface IContractDirectory

@@ -5,6 +5,7 @@ import {
   IconChevronRight,
   IconCube,
   IconFileInvoice,
+  IconFileSearch,
   IconHistory,
   IconListDetails,
   IconLogout,
@@ -30,6 +31,10 @@ const bolumler: {
   {
     baslik: 'Hakediş',
     ogeler: [{ yol: '/sozlesmeler', etiket: 'Sözleşmeler', ikon: IconFileInvoice, ekYollar: ['/hakedisler'] }],
+  },
+  {
+    baslik: 'İhale',
+    ogeler: [{ yol: '/ihaleler', etiket: 'İhaleler', ikon: IconFileSearch, ekYollar: [] }],
   },
   {
     baslik: 'Metraj',

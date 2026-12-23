@@ -4,6 +4,7 @@ using Modules.Identity.Persistence;
 using Modules.ProgressPayment.Infrastructure.Persistence;
 using Modules.Projects.Persistence;
 using Modules.Takeoff.Persistence;
+using Modules.Tender.Persistence;
 
 namespace WebApi.Startup
 {
@@ -19,7 +20,7 @@ namespace WebApi.Startup
             foreach (var type in new[]
                      {
                          typeof(ProgressPaymentDbContext), typeof(ProjectsDbContext),
-                         typeof(CatalogDbContext), typeof(TakeoffDbContext), typeof(AppIdentityDbContext)
+                         typeof(CatalogDbContext), typeof(TakeoffDbContext), typeof(TenderDbContext), typeof(AppIdentityDbContext)
                      })
             {
                 var context = (DbContext)scope.ServiceProvider.GetRequiredService(type);

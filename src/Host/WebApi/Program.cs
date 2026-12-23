@@ -21,6 +21,8 @@ using Modules.ProgressPayment.Infrastructure;
 using Modules.Projects;
 using Modules.Takeoff;
 using Modules.Takeoff.Contracts;
+using Modules.Tender;
+using Modules.Tender.Contracts;
 using Serilog;
 using System.Globalization;
 using System.Net;
@@ -59,8 +61,10 @@ try
     builder.Services.AddCatalogModule(configuration);
     builder.Services.AddProgressPaymentModule(configuration);
     builder.Services.AddTakeoffModule(configuration);
+    builder.Services.AddTenderModule(configuration);
     builder.Services.AddSingleton(new IntegrationEventRegistry(
-        typeof(PaymentApprovedIntegrationEvent).Assembly, typeof(TakeoffRevisionApprovedIntegrationEvent).Assembly));
+        typeof(PaymentApprovedIntegrationEvent).Assembly, typeof(TakeoffRevisionApprovedIntegrationEvent).Assembly,
+        typeof(TenderPricedIntegrationEvent).Assembly));
 
     builder.Services.AddMediatR(mediatr =>
     {
@@ -69,6 +73,7 @@ try
             typeof(ProjectsModule).Assembly,
             typeof(CatalogModule).Assembly,
             typeof(TakeoffModule).Assembly,
+            typeof(TenderModule).Assembly,
             ProgressPaymentModule.ApplicationAssembly);
         mediatr.AddOpenBehavior(typeof(PerformanceLoggingPipelineBehaviour<,>));
         mediatr.AddOpenBehavior(typeof(CachingPipelineBehaviour<,>));

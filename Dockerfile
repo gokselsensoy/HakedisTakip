@@ -10,8 +10,8 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/ src/
-# Demo modelleri WebApi'nin içine gömülür.
-COPY datasets/ifc/ datasets/ifc/
+# Demo modelleri ve örnek ihale WebApi'nin içine gömülür.
+COPY datasets/ datasets/
 RUN dotnet publish src/Host/WebApi/WebApi.csproj -c Release -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0

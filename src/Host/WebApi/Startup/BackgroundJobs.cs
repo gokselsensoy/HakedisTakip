@@ -4,6 +4,7 @@ using Hangfire;
 using Microsoft.Extensions.Options;
 using Modules.ProgressPayment.Infrastructure.Persistence;
 using Modules.Takeoff.Persistence;
+using Modules.Tender.Persistence;
 using WebApi.Demo;
 
 namespace WebApi.Startup
@@ -18,6 +19,7 @@ namespace WebApi.Startup
 
             jobs.AddOrUpdate<OutboxJob<ProgressPaymentDbContext>>("outbox-progress-payment", job => job.RunAsync(CancellationToken.None), "*/15 * * * * *");
             jobs.AddOrUpdate<OutboxJob<TakeoffDbContext>>("outbox-takeoff", job => job.RunAsync(CancellationToken.None), "*/15 * * * * *");
+            jobs.AddOrUpdate<OutboxJob<TenderDbContext>>("outbox-tender", job => job.RunAsync(CancellationToken.None), "*/15 * * * * *");
 
             var demo = services.GetRequiredService<IOptions<DemoOptions>>().Value;
             if (demo is { Enabled: true, NightlyReset: true })

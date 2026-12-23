@@ -27,6 +27,8 @@ using Modules.ProgressPayment.Application.Features.Sozlesmeler.Commands;
 using Modules.ProgressPayment.Application.Features.Sozlesmeler.Queries.GetSozlesmeById;
 using Modules.ProgressPayment.Domain.Entities.Hakedisler;
 using Modules.Takeoff.Features;
+using Modules.Tender.Checks;
+using Modules.Tender.Features;
 
 namespace WebApi.Demo
 {
@@ -111,6 +113,7 @@ namespace WebApi.Demo
             await sender.Send(new OnaylaHakedisCommand(kamu1), ct);
 
             await ModelEkle(konut, ct);
+            await IhaleEkle(okul, ct);
         }
 
         /// <summary>İki revizyonlu örnek bina. Revizyon farkını ve onayı ziyaretçi kendisi dener; dosyaları arka plan servisi okur.</summary>
@@ -123,6 +126,21 @@ namespace WebApi.Demo
                 await using var ifc = typeof(DemoDataSeeder).Assembly.GetManifestResourceStream($"bina_rev{rev}.ifc")!;
                 var dosya = await files.SaveAsync(WellKnownTenants.Demo, ifc, ct);
                 await sender.Send(new AddRevisionCommand(model, $"Rev {rev}", $"bina_rev{rev}.ifc", dosya.Key, dosya.Size, dosya.Sha256), ct);
+            }
+        }
+
+        /// <summary>İçine bilerek hata konmuş hayali ihale (datasets/ihale) ve hatalı teklif.</summary>
+        private async Task IhaleEkle(Guid proje, CancellationToken ct)
+        {
+            var priceDate = new DateOnly(2026, 1, 15);
+            var ihale = await sender.Send(new CreateTenderCommand(proje, "Örnek Mahalle Kreşi yapım işi", null, priceDate), ct);
+            await sender.Send(new UpdateTenderCommand(ihale, "Örnek Mahalle Kreşi yapım işi", null, priceDate,
+                [new NonPriceBand("15.150.1006", 15, 20, 3), new NonPriceBand("15.180.1003", 10, 15, 2)]), ct);
+            foreach (var (dosyaAdi, teklif) in new[] { ("teklif-cetveli.pdf", false), ("ihale-dokumani.pdf", false), ("teklif-hatali.xlsx", true) })
+            {
+                await using var icerik = typeof(DemoDataSeeder).Assembly.GetManifestResourceStream($"ihale/{dosyaAdi}")!;
+                var dosya = await files.SaveAsync(WellKnownTenants.Demo, icerik, ct);
+                await sender.Send(new AddDocumentCommand(ihale, teklif, dosyaAdi, dosya.Key, dosya.Size, dosya.Sha256), ct);
             }
         }
 

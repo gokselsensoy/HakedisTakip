@@ -1,0 +1,168 @@
+[
+  {
+    "name": "ODTÜ Kuzey Kıbrıs, cami inşaatı",
+    "url": "https://ncc.metu.edu.tr/sites/default/files/cami-insaati-ihale-dosyasi.pdf",
+    "sha256": "338c72c74aa2526c6edad78c4fc86283586da393d36a74c93092948a566e0745",
+    "tuned": true,
+    "items": 242,
+    "fields": {
+      "bid-type": "Birim fiyat",
+      "partial-bid": "Verilemez",
+      "bid-validity": "60 gün",
+      "bid-bond": "% 3",
+      "abnormally-low": "Değerlendirme dışı bırakılır",
+      "performance-bond": "% 6",
+      "price-adjustment": "Yok",
+      "advance": "Var, % 10",
+      "duration": "100 gün",
+      "delay-penalty": "% 0,06",
+      "penalty-cap": "% 6",
+      "payment": "30 + 15 gün",
+      "subcontracting": "İdare onayıyla",
+      "similar-work": "",
+      "warranty": "Kesin kabule kadar"
+    }
+  },
+  {
+    "name": "Sarıcan, idari şartname ve sözleşme",
+    "url": "https://e-madencilik.com/images/ihale/2138_idari_sartname.pdf",
+    "sha256": "fa4d2bb68e66a81eece50c86142eaee36d1d4f2832b5f1be58ddf4beccdbd4f0",
+    "tuned": true,
+    "items": 9,
+    "fields": {
+      "bid-type": "Birim fiyat",
+      "partial-bid": "Verilemez",
+      "bid-validity": "30 gün",
+      "bid-bond": "% 3",
+      "abnormally-low": "Açıklama istenmeden reddedilir",
+      "threshold-n": "1,2",
+      "performance-bond": "% 6",
+      "price-adjustment": "Yok",
+      "advance": "Yok",
+      "duration": "30 gün",
+      "delay-penalty": "% 0,06",
+      "penalty-cap": "% 15",
+      "payment": "30 + 30 + 15 gün",
+      "subcontracting": "İdare onayıyla",
+      "experience": "% 70",
+      "similar-work": "",
+      "warranty": "24 ay",
+      "quantity-increase": "% 20"
+    }
+  },
+  {
+    "name": "Uşak, kömür alımı şartnamesi",
+    "url": "https://e-madencilik.com/images/ihale/3563_idari_sartname.pdf",
+    "sha256": "9f88638707c0a0337a7f2a070232279d5ad67393b81f6fafdb8faeeaf94ab23f",
+    "tuned": true,
+    "items": 2,
+    "fields": {
+      "bid-type": "Birim fiyat",
+      "partial-bid": "Verilemez",
+      "bid-validity": "60 gün",
+      "bid-bond": "% 3",
+      "abnormally-low": "Açıklama istenir",
+      "performance-bond": "% 6",
+      "price-adjustment": "Yok",
+      "advance": "Yok",
+      "duration": "110 gün",
+      "delay-penalty": "% 0,05",
+      "payment": "30 gün",
+      "subcontracting": "Çalıştırılamaz",
+      "experience": "% 40",
+      "similar-work": "*"
+    }
+  },
+  {
+    "name": "Aliağa Belediyesi, park ilanı",
+    "url": "https://www.aliaga.bel.tr/assets/upload/dosyalar/aliaga-sinirlarindaki-parklarin-meydanlarin-revizyonu-ve-duzenlenmesi-ihalesi.pdf",
+    "sha256": "70841e4096a4577fb7313ccb6f7a240cef233509bd3e673d0b88bf494f168c8f",
+    "tuned": true,
+    "items": 0,
+    "fields": {
+      "bid-type": "Birim fiyat",
+      "partial-bid": "Verilemez",
+      "bid-validity": "120 gün",
+      "bid-bond": "% 3",
+      "abnormally-low": "Açıklama istenmeden reddedilir",
+      "threshold-n": "1,20",
+      "duration": "90 gün",
+      "subcontracting": "İdare onayıyla",
+      "experience": "% 100",
+      "similar-work": "*",
+      "non-price": "Var"
+    }
+  },
+  {
+    "name": "Akdeniz Üniversitesi, GES sözleşmesi",
+    "url": "https://webis.akdeniz.edu.tr/uploads/1143/announcement/YeniKlasor/4a332672-19c3-43a0-b046-0db7f704b4be.pdf",
+    "sha256": "4550c6ae2970063640f3dba33cf482ec044e426223a547f380bcd6e2b6413fc8",
+    "tuned": true,
+    "items": 0,
+    "fields": {
+      "advance": "Yok",
+      "duration": "24 ay",
+      "payment": "30 gün",
+      "subcontracting": "İdare onayıyla",
+      "warranty": "29 yıl",
+      "price-adjustment": "Yok",
+      "delay-penalty": "300.000 TL"
+    }
+  },
+  {
+    "name": "Doğuş Üniversitesi, havalandırma cetveli",
+    "url": "https://www.dogus.edu.tr/docs/default-source/İhale-İlanları/havalandirma-mekanik-tesiat-isleri-ihalesi/birim-fiyat-teklif-cetveli.pdf",
+    "sha256": "c580203e5090c53eaa9ce98ebc9130360df0f23305b01e7db4edb14e3c991b5e",
+    "tuned": true,
+    "items": 37,
+    "fields": null
+  },
+  {
+    "name": "Gedik Üniversitesi, basketbol sahası 1",
+    "url": "https://gedik.edu.tr/wp-content/uploads/basketbol-sahasi-ihalesi-birim-fiyat-teklif-cetveli.pdf",
+    "sha256": "74a9962740dd7c16b69af4924e9c8887af569a40b0bd9831153fc113a7fbe1be",
+    "tuned": true,
+    "items": 9,
+    "fields": null
+  },
+  {
+    "name": "Gedik Üniversitesi, basketbol sahası 2",
+    "url": "https://gedik.edu.tr/wp-content/uploads/basketbol-sahasi-ihalesi2-birim-fiyat-teklif-cetveli.pdf",
+    "sha256": "408a985735e1eabb3571cfc7bf94751ef30ee2e5e76acb34981e7bd9903f06a9",
+    "tuned": true,
+    "items": 11,
+    "fields": null
+  },
+  {
+    "name": "Ankara Üniversitesi açık ders, park idari şartnamesi",
+    "url": "https://acikders.ankara.edu.tr/mod/resource/view.php?id=57142",
+    "sha256": "e365d59a82d8a33172dd40312fb7e74e2378231be6e799f5d86f0d3e6bd8bebf",
+    "tuned": false,
+    "items": 32,
+    "fields": {
+      "bid-type": "Anahtar teslimi götürü bedel",
+      "partial-bid": "Verilemez",
+      "bid-validity": "60 gün",
+      "bid-bond": "% 3",
+      "abnormally-low": "Açıklama istenir",
+      "performance-bond": "% 6",
+      "price-adjustment": "Yok",
+      "advance": "Yok",
+      "duration": "150 gün",
+      "delay-penalty": "% 0,05",
+      "payment": "30 + 15 gün",
+      "subcontracting": "İdare onayıyla",
+      "experience": "% 50",
+      "similar-work": "*",
+      "warranty": "12 ay"
+    }
+  },
+  {
+    "name": "Ankara Üniversitesi açık ders, park teklif cetveli",
+    "url": "https://acikders.ankara.edu.tr/mod/resource/view.php?id=7414",
+    "sha256": "af879f5df6b72121dbf80a22d82796e2e01e8a0503bb3d742f0cdae3fafbd430",
+    "tuned": false,
+    "items": 18,
+    "fields": null
+  }
+]

@@ -465,6 +465,10 @@ body {
   background: var(--hk-success-bg);
   color: var(--hk-success);
 }
+.hk-tag.hata {
+  background: rgba(192, 57, 43, 0.12);
+  color: #a93226;
+}
 
 /* Özet kartları */
 .hk-stat {

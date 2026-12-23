@@ -8,6 +8,7 @@ using Modules.Identity.Persistence;
 using Modules.ProgressPayment.Infrastructure.Persistence;
 using Modules.Projects.Persistence;
 using Modules.Takeoff.Persistence;
+using Modules.Tender.Persistence;
 using WebApi.Demo;
 
 namespace IntegrationTests;
@@ -74,6 +75,7 @@ public class DemoAndMigrationTests(PlatformFixture platform)
     [InlineData(typeof(ProjectsDbContext))]
     [InlineData(typeof(CatalogDbContext))]
     [InlineData(typeof(TakeoffDbContext))]
+    [InlineData(typeof(TenderDbContext))]
     [InlineData(typeof(AppIdentityDbContext))]
     public void Model_ile_migrationlar_ayni(Type contextType)
     {

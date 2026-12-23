@@ -4,7 +4,7 @@ using MediatR;
 namespace BuildingBlocks.Application.Pipelines
 {
     public class ValidationPipelineBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
-        where TRequest : IRequest<TResponse>
+        where TRequest : IBaseRequest // IRequest<TResponse> olsaydı sonuç döndürmeyen komutlar (IRequest) doğrulanmazdı
     {
         private readonly IEnumerable<IValidator<TRequest>> _validators;
 

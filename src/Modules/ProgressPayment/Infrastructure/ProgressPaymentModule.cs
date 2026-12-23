@@ -65,7 +65,8 @@ namespace Modules.ProgressPayment.Infrastructure
     {
         public Task<ContractSummary?> FindAsync(Guid contractId, CancellationToken cancellationToken = default) =>
             context.Sozlesmeler.AsNoTracking().Where(s => s.Id == contractId)
-                .Select(s => new ContractSummary(s.Id, s.SozlesmeNo, s.ProjeId, s.Durum == SozlesmeDurumu.Aktif))
+                .Select(s => new ContractSummary(s.Id, s.SozlesmeNo, s.ProjeId, s.Durum == SozlesmeDurumu.Aktif,
+                    s.Durum == SozlesmeDurumu.Taslak && !s.Kalemler.Any()))
                 .FirstOrDefaultAsync(cancellationToken);
     }
 

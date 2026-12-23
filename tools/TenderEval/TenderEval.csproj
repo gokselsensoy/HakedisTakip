@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <ProjectReference Include="..\..\src\Modules\Tender\Module\Modules.Tender.csproj" />
+  </ItemGroup>
+</Project>

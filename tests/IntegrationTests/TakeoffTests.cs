@@ -162,6 +162,16 @@ public class TakeoffTests(PlatformFixture platform)
         finally { platform.Geometry.Fail = false; }
     }
 
+    /// <summary>Sonuç döndürmeyen komutlar da doğrulamadan geçer.</summary>
+    [Fact]
+    public async Task Gecersiz_tip_eslemesi_reddedilir()
+    {
+        var (client, _) = await CompanyAsync("Geçersiz Eşleme A.Ş.");
+        var response = await client.Http.PutAsJsonAsync("/api/takeoff/type-mappings", new { ifcClass = "", typeName = "", items = Array.Empty<object>(), excluded = true });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("IfcClass", await response.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public async Task Okurken_kapanan_programin_isi_suresi_dolunca_yeniden_alinir()
     {
