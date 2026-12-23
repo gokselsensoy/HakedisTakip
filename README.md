@@ -165,9 +165,24 @@ Elle kontrol: 450×450 kolon, 0,45 × 0,45 × 3,00 = 0,608 m³ beton ve 4 × 0,4
 2. Program cetveli satır satır okur ve şunları arar: atlanmış sıra, tarifi olmayan poz, cetvelde olmayan iş, birim ve miktar uyuşmazlığı, şartname ile sözleşme arasındaki çelişki.
 3. Şartnameden 20 bilgi (süre, teminat, ceza, avans, fiyat farkı…) alıntısıyla çıkarılır.
 4. Fiyatlanmış teklif yüklenince çarpım, toplam, eksik fiyat, değişmiş miktar ve fiyat dışı unsur oranları denetlenir.
-5. Hatasız teklifin kalemleri taslak sözleşmeye aktarılır; hakediş oradan devam eder.
+5. Cetveldeki miktarlar, projenin IFC modelinden çıkan metrajla poz poz karşılaştırılır (aşağıda).
+6. Hatasız teklifin kalemleri taslak sözleşmeye aktarılır; hakediş oradan devam eder.
 
 Sabit kurallarla çalışır, yapay zekâ kullanmaz ve belgeyi dışarı göndermez. Kurallar: [docs/ihale-kontrolleri.md](docs/ihale-kontrolleri.md) · Örnek ihale: [datasets/ihale](datasets/ihale/README.md)
+
+### Cetvel ile modelin karşılaştırılması
+
+*"İdarenin yazdığı miktar, projede gerçekten çizilenle aynı mı?"*
+
+![Cetvel ile model: az, fazla, unutulmuş ve uyumlu pozlar](docs/images/ui-ihale-model.jpg)
+
+- **Cetvelde az / fazla:** miktar farkı kabul edilen orandan (varsayılan %5, değiştirilebilir) büyük. Tutar farkı teklifteki birim fiyatla, teklif yoksa birim fiyat listesiyle hesaplanır.
+- **Cetvelde yok:** modelde metrajı çıkan iş cetvelde yazmıyor; unutulmuş veya başka poz numarasıyla yazılmış olabilir.
+- **Modelde yok:** kazı ve boya gibi modele çizilmeyen işler. Bu bir hata değildir.
+
+Statik ve mimari gibi birden çok model birlikte seçilebilir. Sonuç, kontrol raporunun Excel dosyasına ayrı sayfa olarak eklenir. Demoda "Konut bloğu kaba inşaatı (miktar kontrolü)" ihalesinde denenebilir.
+
+> Eşleştirme yalnız poz numarasıyladır. Karşılaştırma uydurma örnek verilerle denendi; elimizde hem cetveli hem IFC modeli olan gerçek bir ihale yok. Fark, cetvelin yanlış olduğunu tek başına göstermez: modelde çizilmemiş veya poza bağlanmamış eleman da fark yaratır.
 
 ### Ölçüm
 
@@ -375,6 +390,7 @@ Sunucuya kurulum: [deploy/README.md](deploy/README.md).
 | `POST` | `/api/takeoff/revisions/{id}/approve` | Metrajı onayla, iş değişikliği taslağı aç |
 | `POST` | `/api/tenders/{id}/documents` | İhale belgesi veya fiyatlı teklif yükle |
 | `GET` | `/api/tenders/{id}/report`, `…/excel` | Bulgular, şartname bilgileri ve cetvel |
+| `GET` | `/api/tenders/{id}/model-comparison?revisionId=…` | Cetvel miktarları ile IFC metrajının farkı |
 | `POST` | `/api/tenders/{id}/contract` | Teklifi taslak sözleşmeye aktar |
 
 Tam liste Swagger'dadır.
@@ -390,11 +406,11 @@ dotnet test
 Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici bir PostgreSQL açar, bunun için Docker çalışıyor olmalıdır. Docker yoksa `TEST_POSTGRES` ortam değişkenine bir PostgreSQL bağlantı metni verin; testler orada kendi veritabanını oluşturup sonunda siler.
 
 - **Mimari testler (6):** modül sınırları, domain'in altyapıdan bağımsızlığı, her aggregate'in bir firmaya ait olması.
-- **Entegrasyon testleri (53):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, demo işinin ihaleden ödemeye bütün zinciri, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
+- **Entegrasyon testleri (54):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, cetvelin modelle karşılaştırılması, demo işinin ihaleden ödemeye bütün zinciri, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
 - **Fiyat dosyası testleri (16):** Türkçe sayı biçimleri, başlıkla sütun bulma, satır numaralı hatalar.
 
 - **Metraj testleri (34):** IFC okuma, Revit dosyasında görülen hatalı miktarlar, poz eşleme önceliği, miktar kaynağı, `ifcdiff` ile fark karşılaştırması.
-- **İhale testleri (31):** örnek ihaledeki hataların tam listesi, teklife tek tek konan hatalar, şartname bilgileri ve alıntıları.
+- **İhale testleri (42):** örnek ihaledeki hataların tam listesi, teklife tek tek konan hatalar, şartname bilgileri ve alıntıları, cetvel–model farkının sınıflandırılması.
 - **IFC servisi testleri (13, Python):** `cd workers/aec-worker && pip install -r requirements-dev.txt && python -m pytest`
 
 75 hakediş domain testi:
@@ -404,9 +420,8 @@ Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici b
 
 ## Sıradaki işler
 
-1. **İhale miktarı ile model metrajının karşılaştırılması:** idarenin cetvelindeki miktar IFC'den çıkan miktarla poz poz karşılaştırılır; fark, teklif verilmeden önce görülür.
-2. **BCF dışa aktarımı:** eksik kalem ve revizyon farkı, tasarımcının Revit veya ArchiCAD'de elemanı seçili açabileceği not olarak verilir.
-3. **Küçük bir Revit eklentisi:** çizelge ile model arasındaki fark, dosya dışa aktarılmadan Revit'in içinde gösterilir.
+1. **BCF dışa aktarımı:** eksik kalem ve revizyon farkı, tasarımcının Revit veya ArchiCAD'de elemanı seçili açabileceği not olarak verilir.
+2. **Küçük bir Revit eklentisi:** çizelge ile model arasındaki fark, dosya dışa aktarılmadan Revit'in içinde gösterilir.
 
 ## Kapsam dışı (şimdilik)
 

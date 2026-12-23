@@ -5,6 +5,7 @@
     <ProjectReference Include="..\..\Catalog\Contracts\Modules.Catalog.Contracts.csproj" />
     <ProjectReference Include="..\..\ProgressPayment\Contracts\Modules.ProgressPayment.Contracts.csproj" />
     <ProjectReference Include="..\..\Projects\Contracts\Modules.Projects.Contracts.csproj" />
+    <ProjectReference Include="..\..\Takeoff\Contracts\Modules.Takeoff.Contracts.csproj" />
     <ProjectReference Include="..\..\..\SharedKernel\SharedKernel.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Infrastructure\BuildingBlocks.Infrastructure.csproj" />
   </ItemGroup>

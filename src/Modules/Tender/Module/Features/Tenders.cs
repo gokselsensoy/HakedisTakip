@@ -189,7 +189,8 @@ internal class GetTenderReportQueryHandler(TenderDbContext context, ICatalogPric
     }
 }
 
-public record GetTenderExcelQuery(Guid Id) : IRequest<(byte[] Content, string Name)>;
+/// <param name="RevisionIds">Doluysa rapora model karşılaştırması da eklenir.</param>
+public record GetTenderExcelQuery(Guid Id, IReadOnlyList<Guid> RevisionIds, decimal TolerancePercent) : IRequest<(byte[] Content, string Name)>;
 
 internal class GetTenderExcelQueryHandler(TenderDbContext context, ISender sender) : IRequestHandler<GetTenderExcelQuery, (byte[] Content, string Name)>
 {
@@ -197,7 +198,9 @@ internal class GetTenderExcelQueryHandler(TenderDbContext context, ISender sende
     {
         var tender = await context.FindTenderAsync(request.Id, cancellationToken);
         var report = await sender.Send(new GetTenderReportQuery(request.Id), cancellationToken);
-        return (TenderExcelReport.Create(tender, report), $"ihale-kontrol-{tender.RegistrationNo?.Replace('/', '-') ?? tender.CreatedAt.ToString("yyyyMMdd")}.xlsx");
+        var comparison = request.RevisionIds.Count == 0 ? null
+            : await sender.Send(new CompareWithModelQuery(request.Id, request.RevisionIds, request.TolerancePercent), cancellationToken);
+        return (TenderExcelReport.Create(tender, report, comparison), $"ihale-kontrol-{tender.RegistrationNo?.Replace('/', '-') ?? tender.CreatedAt.ToString("yyyyMMdd")}.xlsx");
     }
 }
 

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
-import type { FiyatDisiUnsur, Ihale, IhaleRaporu, Tarih } from './types'
+import type { FiyatDisiUnsur, Ihale, IhaleRaporu, ModelKarsilastirmasi, Tarih } from './types'
 
 /** Belge, teklif veya fiyat tarihi değişince bulgular yeniden hesaplanır; hepsi bu ön ek altında tutulur. */
 const KOK = ['ihale'] as const
@@ -13,6 +13,18 @@ function useKomut<TGirdi, TSonuc>(fn: (girdi: TGirdi) => Promise<TSonuc>) {
 export const useIhaleler = () => useQuery({ queryKey: [...KOK, 'liste'], queryFn: () => api<Ihale[]>('/tenders') })
 export const useIhaleRaporu = (id: string) =>
   useQuery({ queryKey: [...KOK, 'rapor', id], queryFn: () => api<IhaleRaporu>(`/tenders/${id}/report`) })
+
+export const karsilastirmaSorgusu = (revizyonlar: string[], tolerans: number) =>
+  new URLSearchParams([...revizyonlar.map((r) => ['revisionId', r]), ['tolerance', String(tolerans)]]).toString()
+
+/** Eşleme veya ölçü kuralı başka sayfada değişmiş olabilir; sekme her açılışta yeniden hesaplatır. */
+export const useModelKarsilastirma = (id: string, revizyonlar: string[], tolerans: number) =>
+  useQuery({
+    queryKey: [...KOK, 'model', id, revizyonlar, tolerans],
+    queryFn: () => api<ModelKarsilastirmasi>(`/tenders/${id}/model-comparison?${karsilastirmaSorgusu(revizyonlar, tolerans)}`),
+    enabled: revizyonlar.length > 0,
+    staleTime: 0,
+  })
 
 export interface IhaleBilgisi {
   name: string

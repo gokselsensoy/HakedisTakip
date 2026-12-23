@@ -8,6 +8,7 @@ Hayali bir kreş inşaatının ihale dosyası. Kurum, iş, miktar ve fiyatlar uy
 | `ihale-dokumani.pdf` | İdari şartname, sözleşme tasarısı ve birim fiyat tarifleri |
 | `teklif-hatali.xlsx` | Hatalı fiyatlı teklif |
 | `teklif-dogru.xlsx` | Aynı teklifin hatasız hali |
+| `konut-cetveli.csv` | [Örnek konut modelinin](../ifc/README.md) Rev B miktarlarına göre yazılmış 4 kalemlik cetvel; model karşılaştırması içindir. Bilerek kalıp eksik, demir fazla yazıldı, tuğla duvar konmadı |
 
 Bilerek konan hatalar (`Tender.UnitTests` hepsinin bulunduğunu ve başka bulgu çıkmadığını denetler):
 

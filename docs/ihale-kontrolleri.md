@@ -67,6 +67,24 @@ Fiyat dışı unsur oranı virgülden sonra iki hanede kesilir, yuvarlanmaz (inc
 
 > Bu kaynaklar uzman bir hukukçu tarafından doğrulanmadı. Teklif vermeden önce mevzuatın güncel hali kontrol edilmelidir.
 
+## Model karşılaştırması
+
+Cetveldeki miktarlar, ihaleyle **aynı projedeki** IFC modellerinden çıkan metrajla karşılaştırılır. Kod: `src/Modules/Tender/Module/Checks/ModelComparer.cs`. Sonuç bulgulara eklenmez ve saklanmaz; ayrı sekmede her seferinde güncel eşleme ve ölçü kurallarıyla hesaplanır.
+
+| Durum | Anlamı |
+|---|---|
+| Uyumlu | Fark, cetvel miktarının kabul edilen oranı içinde. Varsayılan %5 bizim seçimimizdir, bir mevzuat sınırı değildir |
+| Cetvelde az / fazla | Fark bu orandan büyük |
+| Cetvelde yok | Modelde metrajı çıkan poz cetvelde yok |
+| Modelde yok | Cetveldeki poz modelden çıkmıyor (kazı, boya gibi çizilmeyen işler) |
+| Karşılaştırılamadı | Birim farklı, miktar okunamadı veya cetvelde poz numarası yok |
+
+- Eşleştirme yalnız poz numarasıyladır. Aynı grupta (ilk beş hane) ve aynı birimde başka poz varsa not düşülür, miktarlar birleştirilmez.
+- Aynı poz cetvelde veya modellerde birkaç kez geçiyorsa miktarları toplanır. Bir modelin yalnız bir revizyonu seçilebilir, yoksa bina iki kez sayılırdı.
+- Ton ve kg birbirine çevrilir; başka birim çevrilmez.
+- Tutar farkı = (model − cetvel) × teklif birim fiyatı. Teklif yoksa ihalede seçilen tarihin liste fiyatı kullanılır. Aynı poza farklı fiyatlar verildiyse tutar yazılmaz.
+- Modelin poza bağlanmamış ve uyarılı eleman sayısı sonuçla birlikte gösterilir: model eksikse fark cetvelden değil modelden gelir.
+
 ## Sözleşmeye aktarma
 
 Teklifte hata yoksa kalemler, aynı projedeki **kalemsiz bir taslak sözleşmeye** aktarılır; sözleşmeyi kullanıcı aktifleştirir. Aynı fiyatla birkaç bölümde geçen poz tek kalemde toplanır. Fiyatı veya birimi farklı tekrarlar `15.150.1006 (2)` diye ayrılır, çünkü sözleşmede poz numarası benzersizdir. Aktarılan ihale artık değiştirilemez.

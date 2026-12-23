@@ -8,6 +8,7 @@ import { dosyaIndir } from '../api/client'
 import { useSozlesmeler } from '../api/hooks'
 import { belgeAdresi, useIhaleBelgesiSil, useIhaleBelgesiYukle, useIhaleGuncelle, useIhaleler, useIhaleRaporu, useIhaleSil, useSozlesmeyeAktar } from '../api/ihale'
 import type { Bulgu, BulguOnemi, FiyatDisiUnsur, Ihale, IhaleBelgesi, IhaleRaporu, SartnameAlani } from '../api/types'
+import { ModelKarsilastirma } from '../components/ModelKarsilastirma'
 import { OzetKarti, SayfaBasligi, SorguDurumu } from '../components/Ortak'
 import { basariBildir, hataBildir } from '../lib/bildirim'
 import { formatBoyut, formatMiktar, formatPara, formatTarih, formatYuzde } from '../lib/format'
@@ -86,6 +87,7 @@ function Icerik({ ihale, rapor, duzenleyebilir }: { ihale: Ihale; rapor: IhaleRa
             <Tabs.Tab value="bulgular">Bulgular ({rapor.findings.length})</Tabs.Tab>
             <Tabs.Tab value="sartname">Şartname bilgileri</Tabs.Tab>
             <Tabs.Tab value="cetvel">Cetvel ve teklif</Tabs.Tab>
+            <Tabs.Tab value="model">Model karşılaştırması</Tabs.Tab>
             <Tabs.Tab value="ayarlar">Fiyat dışı unsurlar</Tabs.Tab>
           </Tabs.List>
           <Tabs.Panel value="bulgular">
@@ -96,6 +98,9 @@ function Icerik({ ihale, rapor, duzenleyebilir }: { ihale: Ihale; rapor: IhaleRa
           </Tabs.Panel>
           <Tabs.Panel value="cetvel">
             <Cetvel rapor={rapor} />
+          </Tabs.Panel>
+          <Tabs.Panel value="model">
+            <ModelKarsilastirma ihale={ihale} />
           </Tabs.Panel>
           <Tabs.Panel value="ayarlar">
             <Ayarlar ihale={ihale} rapor={rapor} duzenleyebilir={duzenleyebilir} />

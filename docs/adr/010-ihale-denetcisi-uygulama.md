@@ -18,6 +18,7 @@ ADR-005, LLM'e iki dar iş bırakmıştı: cetvel kalemini şartnameyle bulanık
 4. **Bir ihalede tek teklif vardır.** Yeni yüklenen, eskisinin yerine geçer.
 5. **Teklif sözleşmeye olayla geçer** (`TenderPricedIntegrationEvent`, outbox). Hakediş modülü kalemleri kendi kurallarıyla ekler ve olay ikinci kez gelirse yok sayar.
 6. **Ölçüm depodadır, belgeler değildir.** `tools/TenderEval/etiketler.json` belgelerin adresini, SHA-256 özetini ve beklenen değerleri tutar.
+7. **Model karşılaştırması ihale modülündedir** (23.12.2026 eki). Metraj miktarları `ITakeoffQuantities` arayüzüyle (`Takeoff.Contracts`) okunur; metraj modülü ihaleyi bilmez.
 
 ## Sonuçlar
 

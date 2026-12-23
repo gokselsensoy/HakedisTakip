@@ -142,6 +142,7 @@ namespace WebApi.Demo
 
             await ModelEkle(konut, ct);
             await IhaleEkle(okul, ct);
+            await MiktarKontroluEkle(konut, ct);
         }
 
         /// <summary>İki revizyonlu örnek bina. Revizyon farkını ve onayı ziyaretçi kendisi dener; dosyaları arka plan servisi okur.</summary>
@@ -169,6 +170,15 @@ namespace WebApi.Demo
                 var dosya = await files.SaveAsync(WellKnownTenants.Demo, icerik, ct);
                 await sender.Send(new AddDocumentCommand(ihale, teklif, dosyaAdi, dosya.Key, dosya.Size, dosya.Sha256), ct);
             }
+        }
+
+        /// <summary>Konut modeliyle karşılaştırılacak cetvel: kalıbı eksik, demiri fazla yazılmış, tuğla duvarı unutulmuş.</summary>
+        private async Task MiktarKontroluEkle(Guid proje, CancellationToken ct)
+        {
+            var ihale = await sender.Send(new CreateTenderCommand(proje, "Konut bloğu kaba inşaatı (miktar kontrolü)", null, new(2026, 1, 15)), ct);
+            await using var icerik = typeof(DemoDataSeeder).Assembly.GetManifestResourceStream("ihale/konut-cetveli.csv")!;
+            var dosya = await files.SaveAsync(WellKnownTenants.Demo, icerik, ct);
+            await sender.Send(new AddDocumentCommand(ihale, false, "konut-cetveli.csv", dosya.Key, dosya.Size, dosya.Sha256), ct);
         }
 
         /// <summary>Endeks değerleri gerçek TÜİK verisi değildir; kodları da bunu söyler.</summary>

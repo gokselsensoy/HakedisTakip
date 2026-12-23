@@ -681,6 +681,28 @@ export interface SartnameAlani {
   }
 }
 
+export type KarsilastirmaDurumu = 'TenderLower' | 'TenderHigher' | 'OnlyModel' | 'NotComparable' | 'Match' | 'OnlyTender'
+
+export interface KarsilastirmaSatiri {
+  label: string
+  name: string
+  unit: string
+  tenderQuantity: number | null
+  modelQuantity: number | null
+  difference: number | null
+  differencePercent: number | null
+  unitPrice: number | null
+  amountDifference: number | null
+  status: KarsilastirmaDurumu
+  note: string | null
+}
+
+export interface ModelKarsilastirmasi {
+  tolerancePercent: number
+  models: { revisionId: string; model: string; revision: string; elementCount: number; unmappedCount: number; warningCount: number; hasGeometry: boolean }[]
+  rows: KarsilastirmaSatiri[]
+}
+
 export interface IhaleRaporu {
   items: CetvelKalemi[]
   fields: SartnameAlani[]

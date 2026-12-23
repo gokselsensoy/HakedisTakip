@@ -3,6 +3,7 @@ using BuildingBlocks.Infrastructure;
 using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Modules.Takeoff.Contracts;
 using Modules.Takeoff.Features;
 using Modules.Takeoff.Persistence;
 using Modules.Takeoff.Processing;
@@ -17,6 +18,7 @@ public static class TakeoffModule
         services.AddModuleDbContext<TakeoffDbContext>(configuration, TakeoffDbContext.SchemaName);
         services.AddScoped<ITenantDataCleaner, TakeoffDataCleaner>();
         services.AddScoped<TakeoffService>();
+        services.AddScoped<ITakeoffQuantities, TakeoffQuantities>();
 
         services.AddHttpClient<IGeometryAnalyzer, AecWorkerClient>(http => http.Timeout = TimeSpan.FromMinutes(10));
         services.AddSingleton<RevisionProcessor>();

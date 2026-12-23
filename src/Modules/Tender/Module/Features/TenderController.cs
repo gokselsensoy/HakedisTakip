@@ -16,6 +16,7 @@ namespace Modules.Tender.Features;
 public class TenderController(ISender sender) : ControllerBase
 {
     private const long MaxFileSize = 50 * 1024 * 1024;
+    private const decimal DefaultTolerance = 5;
 
     [HttpGet]
     public Task<List<TenderDto>> GetAll(CancellationToken ct) => sender.Send(new GetTendersQuery(), ct);
@@ -75,10 +76,18 @@ public class TenderController(ISender sender) : ControllerBase
     [HttpGet("{id:guid}/report")]
     public Task<TenderReport> GetReport(Guid id, CancellationToken ct) => sender.Send(new GetTenderReportQuery(id), ct);
 
+    /// <summary>Cetveldeki miktarlar ile projedeki IFC modellerinden çıkan metraj, poz poz.</summary>
+    [HttpGet("{id:guid}/model-comparison")]
+    public Task<ModelComparison> CompareWithModel(
+        Guid id, CancellationToken ct, [FromQuery] Guid[] revisionId, [FromQuery] decimal tolerance = DefaultTolerance) =>
+        sender.Send(new CompareWithModelQuery(id, revisionId, tolerance), ct);
+
+    /// <summary>Revizyon verilirse rapora model karşılaştırması da eklenir.</summary>
     [HttpGet("{id:guid}/excel")]
-    public async Task<IActionResult> GetExcel(Guid id, CancellationToken ct)
+    public async Task<IActionResult> GetExcel(
+        Guid id, CancellationToken ct, [FromQuery] Guid[] revisionId, [FromQuery] decimal tolerance = DefaultTolerance)
     {
-        var (content, name) = await sender.Send(new GetTenderExcelQuery(id), ct);
+        var (content, name) = await sender.Send(new GetTenderExcelQuery(id, revisionId, tolerance), ct);
         return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", name);
     }
 

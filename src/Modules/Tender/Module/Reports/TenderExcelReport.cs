@@ -8,7 +8,7 @@ namespace Modules.Tender.Reports;
 /// <summary>Kontrol sonucu: bulgular, şartname bilgileri ve cetvel ayrı sayfalarda.</summary>
 internal static class TenderExcelReport
 {
-    public static byte[] Create(TenderFile tender, TenderReport report)
+    public static byte[] Create(TenderFile tender, TenderReport report, ModelComparison? comparison = null)
     {
         using var workbook = new XLWorkbook();
 
@@ -29,6 +29,18 @@ internal static class TenderExcelReport
         var items = Sheet(workbook, "Cetvel", "Bölüm", "Sıra", "Poz", "İşin adı", "Birim", "Miktar", "Teklif birim fiyatı", "Teklif tutarı", "Sayfa");
         foreach (var (i, _, price, amount) in report.Items)
             Row(items, i.Section, i.No, i.PozCode, i.Name, i.Unit, i.Quantity, price, amount, i.Page);
+
+        if (comparison is not null)
+        {
+            var compared = Sheet(workbook, "Model karşılaştırması", "Durum", "Poz", "İşin adı", "Birim", "Cetvel miktarı", "Model miktarı",
+                "Fark (model − cetvel)", "Fark %", "Birim fiyat", "Tutar farkı", "Not");
+            foreach (var r in comparison.Rows)
+                Row(compared, StatusName(r.Status), r.Label, r.Name, r.Unit, r.TenderQuantity, r.ModelQuantity, r.Difference, r.DifferencePercent, r.UnitPrice, r.AmountDifference, r.Note);
+            var note = compared.LastRowUsed()!.RowNumber() + 2;
+            foreach (var m in comparison.Models)
+                compared.Cell(note++, 1).Value = $"{m.Model} {m.Revision}: {m.ElementCount} elemanın {m.UnmappedCount} tanesi poza bağlı değil, {m.WarningCount} tanesinde uyarı var.";
+            compared.Cell(note, 1).Value = $"%{comparison.TolerancePercent.ToString("0.##", Text.Turkish)} fark uyumlu sayıldı. Modelde çizilmeyen veya poza bağlanmayan iş model miktarına girmez.";
+        }
 
         foreach (var sheet in workbook.Worksheets)
         {
@@ -56,6 +68,16 @@ internal static class TenderExcelReport
         for (var i = 0; i < values.Length; i++)
             sheet.Cell(row, i + 1).Value = values[i] switch { null => Blank.Value, decimal d => d, int n => n, var v => v.ToString() };
     }
+
+    private static string StatusName(ComparisonStatus status) => status switch
+    {
+        ComparisonStatus.TenderLower => "Cetvelde az",
+        ComparisonStatus.TenderHigher => "Cetvelde fazla",
+        ComparisonStatus.OnlyModel => "Cetvelde yok",
+        ComparisonStatus.OnlyTender => "Modelde yok",
+        ComparisonStatus.Match => "Uyumlu",
+        _ => "Karşılaştırılamadı"
+    };
 
     private static string SeverityName(Severity severity) => severity switch { Severity.Error => "Hata", Severity.Warning => "Uyarı", _ => "Bilgi" };
 }
