@@ -6,6 +6,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Modules.Takeoff.Reports;
 using System.Text;
 
 namespace Modules.Takeoff.Features;
@@ -77,6 +78,16 @@ public class TakeoffController(ISender sender) : ControllerBase
     {
         var (content, name) = await sender.Send(new GetTakeoffExcelQuery(id, priceDate), ct);
         return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", name);
+    }
+
+    /// <summary>
+    /// Tasarımcıya gönderilecek BCF 2.1 dosyası: modeldeki eksik ve şüpheli elemanlar; baseId verilirse o revizyondan bu yana değişenler.
+    /// </summary>
+    [HttpGet("revisions/{id:guid}/bcf")]
+    public async Task<IActionResult> GetBcf(Guid id, [FromQuery] Guid? baseId, [FromQuery] DateOnly? priceDate, CancellationToken ct)
+    {
+        var (content, name) = await sender.Send(new GetBcfQuery(id, baseId, priceDate), ct);
+        return File(content, BcfFile.ContentType, name);
     }
 
     [HttpGet("revisions/{id:guid}/diff")]

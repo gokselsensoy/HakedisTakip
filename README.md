@@ -88,6 +88,7 @@ Bütün kararlar: [ADR dizini](docs/adr/README.md).
 4. Sonuç kat ve poz bazında **metraj cetveli** (Excel) ve tıklanınca pozunu gösteren **3B görünümdür.**
 5. İki revizyon karşılaştırılır: eklenen, silinen, değişen eleman ve **Δ miktar × birim fiyat.** Kimliği (GlobalId) değişmiş ama yeri aynı olan elemanlar kullanıcıya sorulur.
 6. Onaylanan revizyon, sözleşmede **iş değişikliği taslağı** açar; metrajı hakediş cetveline kat kat alınır.
+7. Eksik kalemler, şüpheli miktarlar ve revizyon farkı **BCF** dosyası olarak tasarımcıya gönderilir (aşağıda).
 
 Kurallar: [docs/metraj-kurallari.md](docs/metraj-kurallari.md) · Örnek modeller: [datasets/ifc](datasets/ifc/README.md)
 
@@ -116,6 +117,17 @@ Fark sonucu, örnek iki revizyonda IfcOpenShell `ifcdiff` ile eleman kümesi dü
 | 1.524 | 2,1 MB | 12,4 sn | 115 MB |
 
 Süre eleman sayısıyla doğru orantılı artar. Örnek bina basit prizmalardan oluşur; karmaşık geometrili gerçek modelde eleman başına süre daha uzun olur.
+
+### Tasarımcıya BCF ile bildirme
+
+BCF, BIM programlarının ortak not dosyasıdır (buildingSMART). *Tasarımcıya BCF* düğmesi, programın bulduğu sorunları BCF 2.1 dosyası olarak indirir. Tasarımcı dosyayı BCF okuyan bir programda açar; ilgili elemanlar seçili ve kamera onlara dönük gelir.
+
+- **Metraj sayfasından:** modelde eksik bilgi, poza bağlanamayan tipler, tutarsız veya eksik miktarlar.
+- **Revizyon farkı sayfasından:** eklenen, silinen ve değişen elemanlar, poz bazında miktar farkıyla.
+- Aynı tipin aynı sorunu tek konudur: Revit denemesindeki 470 elemanlık model 29 konu üretti.
+- Dosya firma dışına gideceği için **birim fiyat ve tutar içermez.**
+
+> Dosyalar IfcOpenShell'in `bcf` kütüphanesiyle açılarak denetlendi; seçilen elemanların hepsi ilgili IFC dosyasında bulundu. Revit, ArchiCAD, Solibri gibi programlarda henüz açılmadı. Ekran görüntüsü (snapshot) eklenmez.
 
 ### Gerçek bir Revit dosyasıyla deneme
 
@@ -387,6 +399,7 @@ Sunucuya kurulum: [deploy/README.md](deploy/README.md).
 | `POST` | `/api/takeoff/models/{id}/revisions` | IFC revizyonu yükle |
 | `GET` | `/api/takeoff/revisions/{id}?priceDate=…`, `…/excel` | Metraj / metraj cetveli |
 | `GET` | `/api/takeoff/revisions/{id}/diff?baseId=…&priceDate=…` | İki revizyonun farkı |
+| `GET` | `/api/takeoff/revisions/{id}/bcf?baseId=…&priceDate=…` | Tasarımcı için BCF 2.1 dosyası; `baseId` verilirse revizyon farkı |
 | `POST` | `/api/takeoff/revisions/{id}/approve` | Metrajı onayla, iş değişikliği taslağı aç |
 | `POST` | `/api/tenders/{id}/documents` | İhale belgesi veya fiyatlı teklif yükle |
 | `GET` | `/api/tenders/{id}/report`, `…/excel` | Bulgular, şartname bilgileri ve cetvel |
@@ -406,10 +419,10 @@ dotnet test
 Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici bir PostgreSQL açar, bunun için Docker çalışıyor olmalıdır. Docker yoksa `TEST_POSTGRES` ortam değişkenine bir PostgreSQL bağlantı metni verin; testler orada kendi veritabanını oluşturup sonunda siler.
 
 - **Mimari testler (6):** modül sınırları, domain'in altyapıdan bağımsızlığı, her aggregate'in bir firmaya ait olması.
-- **Entegrasyon testleri (54):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, cetvelin modelle karşılaştırılması, demo işinin ihaleden ödemeye bütün zinciri, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
+- **Entegrasyon testleri (55):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, cetvelin modelle karşılaştırılması, demo işinin ihaleden ödemeye bütün zinciri, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
 - **Fiyat dosyası testleri (16):** Türkçe sayı biçimleri, başlıkla sütun bulma, satır numaralı hatalar.
 
-- **Metraj testleri (34):** IFC okuma, Revit dosyasında görülen hatalı miktarlar, poz eşleme önceliği, miktar kaynağı, `ifcdiff` ile fark karşılaştırması.
+- **Metraj testleri (40):** IFC okuma, Revit dosyasında görülen hatalı miktarlar, poz eşleme önceliği, miktar kaynağı, `ifcdiff` ile fark karşılaştırması, BCF dosyasının düzeni ve kamerası.
 - **İhale testleri (42):** örnek ihaledeki hataların tam listesi, teklife tek tek konan hatalar, şartname bilgileri ve alıntıları, cetvel–model farkının sınıflandırılması.
 - **IFC servisi testleri (13, Python):** `cd workers/aec-worker && pip install -r requirements-dev.txt && python -m pytest`
 
@@ -420,8 +433,7 @@ Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici b
 
 ## Sıradaki işler
 
-1. **BCF dışa aktarımı:** eksik kalem ve revizyon farkı, tasarımcının Revit veya ArchiCAD'de elemanı seçili açabileceği not olarak verilir.
-2. **Küçük bir Revit eklentisi:** çizelge ile model arasındaki fark, dosya dışa aktarılmadan Revit'in içinde gösterilir.
+- **Küçük bir Revit eklentisi:** çizelge ile model arasındaki fark, dosya dışa aktarılmadan Revit'in içinde gösterilir.
 
 ## Kapsam dışı (şimdilik)
 

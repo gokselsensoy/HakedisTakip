@@ -1,17 +1,18 @@
 import { Alert, Button, Center, Group, Loader, Modal, Paper, Select, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
-import { IconCheck, IconCube, IconX } from '@tabler/icons-react'
+import { IconCheck, IconCube, IconMessageReport, IconX } from '@tabler/icons-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { dosyaIndir } from '../api/client'
 import { useSozlesmeler } from '../api/hooks'
 import { useEslesmeKarari, useFark, useFiyatTarihi, useMetrajOnayla, useModeller } from '../api/takeoff'
 import type { FarkElemani, RevizyonFarki } from '../api/types'
 import type { Boya, GorunenModel } from '../components/IfcGoruntuleyici'
 import { SayfaBasligi, SorguDurumu } from '../components/Ortak'
-import { basariBildir } from '../lib/bildirim'
+import { basariBildir, hataBildir } from '../lib/bildirim'
 import { formatMiktar, formatPara, formatYuzde } from '../lib/format'
 import { useYetki } from '../lib/oturum'
-import { degisiklikGorunumu, sinifAdi } from '../lib/takeoff'
+import { BCF_ACIKLAMASI, degisiklikGorunumu, sinifAdi } from '../lib/takeoff'
 
 const IfcGoruntuleyici = lazy(() => import('../components/IfcGoruntuleyici'))
 
@@ -23,6 +24,7 @@ export function RevizyonFarkiPage() {
   const [parametreler, setParametreler] = useSearchParams()
   const { tarih, setTarih, bekleniyor } = useFiyatTarihi(id)
   const [onayAcik, setOnayAcik] = useState(false)
+  const [iniyor, setIniyor] = useState(false)
   const baz = parametreler.get('baz')
   const modeller = useModeller()
   const model = modeller.data?.find((m) => m.revisions.some((r) => r.id === id))
@@ -47,6 +49,19 @@ export function RevizyonFarkiPage() {
               onChange={(v) => v && setParametreler({ baz: v }, { replace: true })}
             />
             <DateInput aria-label="Birim fiyat tarihi" leftSection={<Text size="xs">Fiyat</Text>} leftSectionWidth={50} w={170} valueFormat="DD.MM.YYYY" value={tarih} onChange={setTarih} />
+            <Button
+              variant="default"
+              leftSection={<IconMessageReport size={16} />}
+              disabled={!f}
+              loading={iniyor}
+              title={BCF_ACIKLAMASI}
+              onClick={() => {
+                setIniyor(true)
+                dosyaIndir(`/takeoff/revisions/${id}/bcf?baseId=${baz}&priceDate=${tarih}`, 'revizyon-farki.bcf').catch(hataBildir).finally(() => setIniyor(false))
+              }}
+            >
+              Tasarımcıya BCF
+            </Button>
             {onaylayabilir && f && !f.target.approval && (
               <Button variant="gold" leftSection={<IconCheck size={16} />} onClick={() => setOnayAcik(true)}>
                 Metrajı onayla

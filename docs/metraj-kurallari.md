@@ -56,6 +56,18 @@ Miktar **eleman bazında** 3 haneye yuvarlanır, poz toplamı yuvarlanmış sat�
 - Onay, sözleşmede bir **iş değişikliği taslağı** açar. Sözleşmedeki pozlar sözleşme fiyatıyla, yeni pozlar liste fiyatıyla gelir. Sözleşmede olmayan bir pozun azalması taslağa alınmaz, gerekçede adıyla yazılır.
 - Hakedişte "Modelden al", onaylı metrajı kat kat sunar. Önceki hakedişlerde modelden alınmış elemanın yalnız kalan miktarı önerilir.
 
+## BCF dışa aktarımı
+
+Kod: `src/Modules/Takeoff/Module/Reports/BcfFile.cs`, `BcfTopics.cs`. Biçim: [BCF 2.1](https://github.com/buildingSMART/BCF-XML/tree/release_2_1).
+
+- Aynı tipin aynı sorunu, revizyon farkında da aynı kat, tip ve değişiklik türü tek konudur.
+- Yalnız modelde düzeltilebilecek sorunlar yazılır. Fiyatı bulunmayan poz veya eşlemedeki birim hatası yazılmaz.
+- Fiyat ve tutar yazılmaz. Yalnız komşusu değiştiği için kalıbı değişen eleman yazılmaz.
+- Silinen elemanlar eski revizyonun dosyasına bağlanır; yeni modelde bulunmazlar.
+- Aynı revizyon yeniden dışa aktarılınca konular aynı kimliği alır.
+- Bir konuda en çok 500 eleman seçilir; hazırlık kurallarında en çok 200. Kısaltma açıklamada yazar.
+- Kamera, elemanların geometrisinden hesaplanır; geometri yoksa yalnız seçim yazılır.
+
 ## Kapsam dışı
 
-Modeldeki donatı, tesisat (MEP) pozları, IFC4.3 geometrisi, BCF. Bir Revit 2021 dosyasıyla denendi (README, "Gerçek bir Revit dosyasıyla deneme"); ArchiCAD dosyasıyla denenmedi.
+Modeldeki donatı, tesisat (MEP) pozları, IFC4.3 geometrisi. Bir Revit 2021 dosyasıyla denendi (README, "Gerçek bir Revit dosyasıyla deneme"); ArchiCAD dosyasıyla denenmedi.

@@ -105,6 +105,31 @@ public class TakeoffTests(PlatformFixture platform)
     }
 
     [Fact]
+    public async Task Eksikler_ve_revizyon_farki_bcf_olarak_iner()
+    {
+        var (client, s) = await CompanyAsync("BCF A.Ş.");
+        await client.PostAsync("/api/takeoff/mapping-rules/starter");
+        var model = await client.CreateAsync("/api/takeoff/models", new { projectId = s.Project, name = "Statik" });
+        var (revA, revB) = (await UploadAsync(client, model, "Rev A", "bina_revA.ifc"), await UploadAsync(client, model, "Rev B", "bina_revB.ifc"));
+        await ProcessAsync();
+
+        async Task<int> TopicsAsync(string query)
+        {
+            var response = await client.Http.GetAsync($"/api/takeoff/revisions/{query}");
+            response.EnsureSuccessStatusCode();
+            Assert.EndsWith(".bcf", response.Content.Headers.ContentDisposition!.FileNameStar);
+            using var zip = new System.IO.Compression.ZipArchive(await response.Content.ReadAsStreamAsync());
+            return zip.Entries.Count(e => e.Name == "markup.bcf");
+        }
+        Assert.Equal(1, await TopicsAsync($"{revA}/bcf?priceDate=2026-06-01")); // yalnız pencereler
+        Assert.True(await TopicsAsync($"{revB}/bcf?baseId={revA}&priceDate=2026-06-01") >= 3);
+
+        // Pencereler metraj dışı bırakılınca bildirilecek sorun kalmaz.
+        await client.PutAsync("/api/takeoff/type-mappings", new { ifcClass = "IfcWindow", typeName = "", items = Array.Empty<object>(), excluded = true });
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.Http.GetAsync($"/api/takeoff/revisions/{revA}/bcf?priceDate=2026-06-01")).StatusCode);
+    }
+
+    [Fact]
     public async Task Baska_firmanin_modeli_gorunmez_ve_yetkisiz_rol_yukleyemez()
     {
         var (owner, s) = await CompanyAsync("Sahip Model A.Ş.");
@@ -114,7 +139,7 @@ public class TakeoffTests(PlatformFixture platform)
 
         var stranger = await platform.RegisterCompanyAsync("Yabancı Model A.Ş.");
         Assert.Empty((await stranger.GetAsync("/api/takeoff/models")).EnumerateArray());
-        foreach (var path in new[] { "", "/file", "/excel", $"/diff?baseId={revision}" })
+        foreach (var path in new[] { "", "/file", "/excel", "/bcf", $"/bcf?baseId={revision}", $"/diff?baseId={revision}" })
             Assert.Equal(HttpStatusCode.NotFound, (await stranger.Http.GetAsync($"/api/takeoff/revisions/{revision}{path}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await stranger.Http.DeleteAsync($"/api/takeoff/models/{model}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await stranger.UploadAsync($"/api/takeoff/models/{model}/revisions", "x.ifc", SampleFile("bina_revB.ifc"), ("label", "X"))).StatusCode);

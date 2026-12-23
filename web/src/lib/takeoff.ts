@@ -57,6 +57,8 @@ export const katmanEtiketi: Record<ModelElemani['layer'], string> = {
 }
 
 /** Renkler roadmap'teki anlamlarla: eklenen yeşil, silinen kırmızı/hayalet, değişen turuncu. */
+export const BCF_ACIKLAMASI = 'Elemanları seçili açan not dosyası (BCF 2.1). Fiyat ve tutar içermez.'
+
 export const degisiklikGorunumu: Record<DegisiklikTuru, { etiket: string; renk: string; opaklik?: number }> = {
   Added: { etiket: 'Eklendi', renk: '#3b8c1e' },
   Deleted: { etiket: 'Silindi', renk: '#c0392b', opaklik: 0.45 },

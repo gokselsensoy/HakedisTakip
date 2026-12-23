@@ -1,6 +1,6 @@
 import { Alert, Button, Center, Checkbox, Group, Loader, Pagination, Paper, Progress, Select, SimpleGrid, Stack, Table, Tabs, Text, TextInput } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
-import { IconAlertTriangle, IconDownload, IconSearch } from '@tabler/icons-react'
+import { IconAlertTriangle, IconDownload, IconMessageReport, IconSearch } from '@tabler/icons-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { dosyaIndir } from '../api/client'
@@ -12,16 +12,20 @@ import { TipEslemeModal } from '../components/TipEslemeModal'
 import { hataBildir } from '../lib/bildirim'
 import { formatMiktar, formatPara, formatTarih } from '../lib/format'
 import { useYetki } from '../lib/oturum'
-import { geometriNotu, katmanEtiketi, kaynakEtiketi, sinifAdi } from '../lib/takeoff'
+import { BCF_ACIKLAMASI, geometriNotu, katmanEtiketi, kaynakEtiketi, sinifAdi } from '../lib/takeoff'
 
 const IfcGoruntuleyici = lazy(() => import('../components/IfcGoruntuleyici'))
 
 export function ModelMetrajPage() {
   const { id } = useParams() as { id: string }
   const { tarih, setTarih, bekleniyor } = useFiyatTarihi(id)
-  const [iniyor, setIniyor] = useState(false)
+  const [iniyor, setIniyor] = useState<'excel' | 'bcf' | null>(null)
   const sorgu = useMetraj(id, tarih)
   const m = sorgu.data
+  const indir = (tur: 'excel' | 'bcf') => {
+    setIniyor(tur)
+    dosyaIndir(`/takeoff/revisions/${id}/${tur}?priceDate=${tarih}`, tur === 'bcf' ? 'model.bcf' : 'metraj.xlsx').catch(hataBildir).finally(() => setIniyor(null))
+  }
 
   return (
     <>
@@ -32,16 +36,10 @@ export function ModelMetrajPage() {
         sag={
           <>
             <DateInput aria-label="Birim fiyat tarihi" leftSection={<Text size="xs">Fiyat</Text>} leftSectionWidth={50} w={170} valueFormat="DD.MM.YYYY" value={tarih} onChange={setTarih} />
-            <Button
-              variant="gold"
-              leftSection={<IconDownload size={16} />}
-              disabled={!m}
-              loading={iniyor}
-              onClick={() => {
-                setIniyor(true)
-                dosyaIndir(`/takeoff/revisions/${id}/excel?priceDate=${tarih}`, 'metraj.xlsx').catch(hataBildir).finally(() => setIniyor(false))
-              }}
-            >
+            <Button variant="default" leftSection={<IconMessageReport size={16} />} disabled={!m} loading={iniyor === 'bcf'} title={BCF_ACIKLAMASI} onClick={() => indir('bcf')}>
+              Tasarımcıya BCF
+            </Button>
+            <Button variant="gold" leftSection={<IconDownload size={16} />} disabled={!m} loading={iniyor === 'excel'} onClick={() => indir('excel')}>
               Metraj cetveli
             </Button>
           </>
