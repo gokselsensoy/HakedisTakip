@@ -69,6 +69,11 @@ namespace WebApi.Middleware
                     errorCode = notFoundException.ErrorCode;
                     break;
 
+                case ForbiddenOperationException forbidden:
+                    statusCode = HttpStatusCode.Forbidden;
+                    errorCode = forbidden.ErrorCode;
+                    break;
+
                 case DomainException domainException:
                     statusCode = HttpStatusCode.BadRequest;
                     errorCode = domainException.ErrorCode;

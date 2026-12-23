@@ -1,3 +1,4 @@
+using Modules.ProgressPayment.Domain.Entities.IsDegisiklikleri;
 using Modules.ProgressPayment.Domain.Enums;
 using Modules.ProgressPayment.Domain.Exceptions;
 using BuildingBlocks.Domain.SeedWork;
@@ -23,7 +24,24 @@ namespace Modules.ProgressPayment.Domain.Entities.Sozlesmeler
         private readonly List<SozlesmeKalemi> _kalemler = new();
         public IReadOnlyCollection<SozlesmeKalemi> Kalemler => _kalemler.AsReadOnly();
 
+        /// <summary>Fiyat farkı hükümleri; null ise sözleşmede fiyat farkı yok.</summary>
+        public FiyatFarkiAyari? FiyatFarki { get; private set; }
+
+        private readonly List<IsProgramiAyi> _isProgrami = new();
+        /// <summary>Aylık iş programı. Fiyat farkında gerideki işin hangi ayın endeksiyle hesaplanacağını belirler.</summary>
+        public IReadOnlyCollection<IsProgramiAyi> IsProgrami => _isProgrami;
+
+        /// <summary>Hakedişlerin sırayla geçeceği onay aşamaları.</summary>
+        public IReadOnlyList<OnayAsamasi> OnayAsamalari { get; private set; } = [OnayAsamasi.ProjeMuduru];
+
+        /// <summary>Güncel bedel: onaylı iş değişiklikleri dahil.</summary>
         public decimal SozlesmeBedeli => _kalemler.Sum(k => k.Tutar);
+
+        /// <summary>İmzalandığı andaki bedel. Avans oranı, gecikme cezası ve iş artışı sınırı buna göredir.</summary>
+        public decimal IlkSozlesmeBedeli => _kalemler.Sum(k => k.IlkTutar);
+
+        /// <summary>Net iş artışının ilk bedele oranı (eksilişte negatif).</summary>
+        public decimal IsArtisiOrani => IlkSozlesmeBedeli == 0 ? 0 : SozlesmeBedeli / IlkSozlesmeBedeli - 1;
 
         private Sozlesme() { }
 
@@ -85,6 +103,74 @@ namespace Modules.ProgressPayment.Domain.Entities.Sozlesmeler
         {
             TaslakOlmali();
             _kalemler.Remove(KalemBul(kalemId));
+        }
+
+        /// <summary>Katsayılar ve temel ay yürürlükteki sözleşmede değiştirilemez (Esaslar md. 5/3 ve 6/1).</summary>
+        public void FiyatFarkiBelirle(FiyatFarkiAyari? ayar)
+        {
+            TaslakOlmali();
+            FiyatFarki = ayar;
+        }
+
+        public void OnayAsamalariBelirle(IEnumerable<OnayAsamasi> asamalar)
+        {
+            TaslakOlmali();
+            var sirali = asamalar.Distinct().Order().ToList();
+            if (sirali.Count == 0 || !sirali.All(Enum.IsDefined))
+                throw new DomainException("En az bir onay aşaması seçilmelidir.", DomainErrorCodes.GecersizDeger);
+            OnayAsamalari = sirali;
+        }
+
+        /// <summary>
+        /// İş programını değiştirir. Süre uzatımında revize edilebildiği için aktif sözleşmede de açıktır (md. 7/4);
+        /// hesaplanmış fiyat farkları hakedişe kopyalandığından etkilenmez.
+        /// </summary>
+        public void IsProgramiBelirle(IEnumerable<IsProgramiAyi> aylar)
+        {
+            var yeni = aylar.OrderBy(a => a.Ay).ToList();
+            if (yeni.Select(a => a.Ay).Distinct().Count() != yeni.Count)
+                throw new DomainException("İş programında aynı ay iki kez girilemez.", DomainErrorCodes.GecersizDeger);
+            _isProgrami.Clear();
+            _isProgrami.AddRange(yeni);
+        }
+
+        /// <summary>Onaylanan iş değişikliğini sözleşme miktarlarına uygular ve değişikliği kilitler.</summary>
+        /// <param name="yapilanMiktarlar">Kalem bazında bugüne kadar hakedişe girmiş kümülatif miktar.</param>
+        public void DegisiklikUygula(IsDegisikligi degisiklik, IReadOnlyDictionary<Guid, decimal> yapilanMiktarlar)
+        {
+            if (Durum != SozlesmeDurumu.Aktif)
+                throw new DomainException("İş değişikliği yalnız aktif sözleşmeye uygulanır.", DomainErrorCodes.SozlesmeAktifDegil);
+            if (degisiklik.SozlesmeId != Id)
+                throw new InvalidOperationException("İş değişikliği başka bir sözleşmeye ait.");
+            degisiklik.TaslakOlmali();
+            if (degisiklik.Satirlar.Count == 0)
+                throw new DomainException("Satırı olmayan iş değişikliği onaylanamaz.", DomainErrorCodes.IsDegisikligiBos);
+
+            foreach (var satir in degisiklik.Satirlar)
+            {
+                if (_kalemler.FirstOrDefault(k => string.Equals(k.PozNo, satir.PozNo, StringComparison.OrdinalIgnoreCase)) is { } kalem)
+                {
+                    // Sözleşmedeki pozun fiyatı iş artışında da aynı kalır.
+                    if (satir.BirimFiyat != kalem.BirimFiyat)
+                        throw new DomainException($"{kalem.PozNo} sözleşme fiyatıyla yapılmalıdır.", DomainErrorCodes.PozFiyatiUyusmuyor);
+                    kalem.MiktarDegistir(satir.MiktarFarki);
+                    if (kalem.Miktar < yapilanMiktarlar.GetValueOrDefault(kalem.Id))
+                        throw new DomainException($"{kalem.PozNo} yapılan miktarın altına indirilemez.", DomainErrorCodes.EksilisYapilanIsiAsiyor);
+                }
+                else
+                {
+                    if (satir.BirimFiyat <= 0)
+                        throw new DomainException($"{satir.PozNo} için yeni birim fiyat belirlenmemiş.", DomainErrorCodes.YeniPozFiyatiYok);
+                    var yeni = new SozlesmeKalemi(Id, satir.PozNo, satir.Tanim, satir.Birim, satir.MiktarFarki, satir.BirimFiyat);
+                    yeni.SonradanEklendi();
+                    _kalemler.Add(yeni);
+                }
+            }
+
+            if (HesapProfili.IsArtisiLimitOrani > 0 && degisiklik.NetTutar > 0 && IsArtisiOrani > HesapProfili.IsArtisiLimitOrani)
+                throw new DomainException("İş artışı sözleşmedeki sınırı aşıyor.", DomainErrorCodes.IsArtisiLimiti);
+
+            degisiklik.OnaylandiIsaretle();
         }
 
         /// <summary>Sözleşmeyi yürürlüğe alır. Bundan sonra kalemler değiştirilemez, hakediş yapılabilir.</summary>

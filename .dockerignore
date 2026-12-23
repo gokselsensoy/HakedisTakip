@@ -10,3 +10,5 @@
 docs
 tests
 deploy
+spikes
+workers

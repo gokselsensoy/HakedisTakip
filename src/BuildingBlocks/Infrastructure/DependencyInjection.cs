@@ -1,5 +1,6 @@
 using BuildingBlocks.Application.Services;
 using BuildingBlocks.Application.Tenancy;
+using BuildingBlocks.Infrastructure.Files;
 using BuildingBlocks.Infrastructure.Outbox;
 using BuildingBlocks.Infrastructure.Persistence;
 using BuildingBlocks.Infrastructure.Services;
@@ -18,6 +19,7 @@ namespace BuildingBlocks.Infrastructure
             services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddScoped<ICurrentTenant, CurrentTenant>();
             services.AddScoped<AuditableEntityInterceptor>();
+            services.AddSingleton<IFileStorage, DiskFileStorage>();
             return services;
         }
 

@@ -127,4 +127,49 @@
   <data name="TOO_MANY_REQUESTS" xml:space="preserve">
     <value>Çok fazla deneme yapıldı. Bir dakika sonra tekrar deneyin.</value>
   </data>
+  <data name="LAST_ADMIN" xml:space="preserve">
+    <value>Firmada en az bir yönetici kalmalıdır.</value>
+  </data>
+  <data name="DEMO_READ_ONLY" xml:space="preserve">
+    <value>Demo firmasının kullanıcıları değiştirilemez.</value>
+  </data>
+  <data name="INVALID_ROLE" xml:space="preserve">
+    <value>Rol geçersiz.</value>
+  </data>
+  <data name="INVITATION_INVALID" xml:space="preserve">
+    <value>Davet geçersiz, kullanılmış veya süresi dolmuş.</value>
+  </data>
+  <data name="ONAY_YETKISI_YOK" xml:space="preserve">
+    <value>Hakediş şu anda sizin onayınızı beklemiyor.</value>
+  </data>
+  <data name="EK_DOSYA_SINIRI" xml:space="preserve">
+    <value>Bir hakedişe en fazla 50 dosya eklenebilir.</value>
+  </data>
+  <data name="METRAJLI_KALEM" xml:space="preserve">
+    <value>Bu kalemin metraj cetveli var; miktarı elle girilemez, metraj satırları değiştirilir.</value>
+  </data>
+  <data name="METRAJ_SATIRI_GECERSIZ" xml:space="preserve">
+    <value>Metraj satırında açıklama boş, adet ve ölçüler sıfır veya eksi olamaz.</value>
+  </data>
+  <data name="FIYAT_FARKI_KATSAYI_TOPLAMI" xml:space="preserve">
+    <value>Fiyat farkı ağırlık katsayılarının toplamı tam 1,00 olmalıdır.</value>
+  </data>
+  <data name="IS_ARTISI_LIMITI" xml:space="preserve">
+    <value>Bu değişiklikle iş artışı, sözleşmede tanımlı sınırı aşıyor.</value>
+  </data>
+  <data name="IS_DEGISIKLIGI_KILITLI" xml:space="preserve">
+    <value>Onaylanmış iş değişikliği değiştirilemez.</value>
+  </data>
+  <data name="IS_DEGISIKLIGI_BOS" xml:space="preserve">
+    <value>Satırı olmayan iş değişikliği onaylanamaz.</value>
+  </data>
+  <data name="YENI_POZ_FIYATI_YOK" xml:space="preserve">
+    <value>Yeni pozların birim fiyatı girilmeden iş değişikliği onaylanamaz.</value>
+  </data>
+  <data name="POZ_FIYATI_UYUSMUYOR" xml:space="preserve">
+    <value>Sözleşmedeki poz, sözleşme birim fiyatıyla artırılır veya azaltılır.</value>
+  </data>
+  <data name="EKSILIS_YAPILAN_ISI_ASIYOR" xml:space="preserve">
+    <value>Miktar, bugüne kadar hakedişe girmiş miktarın altına indirilemez.</value>
+  </data>
 </root>

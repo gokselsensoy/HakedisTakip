@@ -9,6 +9,7 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="..\..\datasets\ifc\bina_*.*" Link="ifc\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\..\src\Host\WebApi\WebApi.csproj" />
   </ItemGroup>
 </Project>

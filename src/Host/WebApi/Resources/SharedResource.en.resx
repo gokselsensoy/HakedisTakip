@@ -127,4 +127,49 @@
   <data name="TOO_MANY_REQUESTS" xml:space="preserve">
     <value>Too many attempts. Try again in a minute.</value>
   </data>
+  <data name="LAST_ADMIN" xml:space="preserve">
+    <value>The company must keep at least one administrator.</value>
+  </data>
+  <data name="DEMO_READ_ONLY" xml:space="preserve">
+    <value>Users of the demo company cannot be changed.</value>
+  </data>
+  <data name="INVALID_ROLE" xml:space="preserve">
+    <value>Invalid role.</value>
+  </data>
+  <data name="INVITATION_INVALID" xml:space="preserve">
+    <value>The invitation is invalid, already used or expired.</value>
+  </data>
+  <data name="ONAY_YETKISI_YOK" xml:space="preserve">
+    <value>The progress payment is not waiting for your approval.</value>
+  </data>
+  <data name="EK_DOSYA_SINIRI" xml:space="preserve">
+    <value>A progress payment can have at most 50 files.</value>
+  </data>
+  <data name="METRAJLI_KALEM" xml:space="preserve">
+    <value>This item has a quantity sheet; change its rows instead of entering a quantity.</value>
+  </data>
+  <data name="METRAJ_SATIRI_GECERSIZ" xml:space="preserve">
+    <value>A quantity row needs a description, and its count and dimensions must be positive.</value>
+  </data>
+  <data name="FIYAT_FARKI_KATSAYI_TOPLAMI" xml:space="preserve">
+    <value>Price adjustment weights must add up to exactly 1.00.</value>
+  </data>
+  <data name="IS_ARTISI_LIMITI" xml:space="preserve">
+    <value>This change exceeds the work increase limit defined in the contract.</value>
+  </data>
+  <data name="IS_DEGISIKLIGI_KILITLI" xml:space="preserve">
+    <value>An approved change order cannot be modified.</value>
+  </data>
+  <data name="IS_DEGISIKLIGI_BOS" xml:space="preserve">
+    <value>A change order without rows cannot be approved.</value>
+  </data>
+  <data name="YENI_POZ_FIYATI_YOK" xml:space="preserve">
+    <value>Enter unit prices for the new items before approving the change order.</value>
+  </data>
+  <data name="POZ_FIYATI_UYUSMUYOR" xml:space="preserve">
+    <value>Existing contract items must use the contract unit price.</value>
+  </data>
+  <data name="EKSILIS_YAPILAN_ISI_ASIYOR" xml:space="preserve">
+    <value>The quantity cannot be reduced below what has already been measured.</value>
+  </data>
 </root>

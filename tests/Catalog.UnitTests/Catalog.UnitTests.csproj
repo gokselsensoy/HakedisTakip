@@ -7,6 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
-    <ProjectReference Include="..\..\src\Modules\Catalog\Modules.Catalog.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Catalog\Module\Modules.Catalog.csproj" />
   </ItemGroup>
 </Project>

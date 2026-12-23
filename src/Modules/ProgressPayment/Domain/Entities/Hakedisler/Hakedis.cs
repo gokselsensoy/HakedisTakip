@@ -20,6 +20,9 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
     ///  - Bir sözleşmede aynı anda tek bir açık (onaylanmamış) hakediş olabilir.
     ///  - Yeni hakedişin "önceki kümülatif" değerleri, bir önceki ONAYLI hakedişten gelir.
     ///  - Onaylanan hakediş hiçbir şekilde değiştirilemez.
+    ///  - Sözleşmede birden çok onay aşaması varsa hakediş, son aşama onaylayana kadar "Onayda" kalır; red her aşamada
+    ///    taslağa döndürür ve zincir baştan başlar.
+    ///  - Metraj satırı olan kalemin miktarı elle girilemez; satırların toplamıdır.
     /// </summary>
     public class Hakedis : AuditableEntity, IAggregateRoot, ITenantEntity
     {
@@ -36,6 +39,21 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
         /// <summary>Hakediş oluşturulduğu andaki sözleşme bedeli (KDV hariç). Avans mahsup oranı ve gecikme cezası buna göre.</summary>
         public decimal IlkSozlesmeBedeli { get; private set; }
 
+        /// <summary>İş değişiklikleri dahil sözleşme bedeli. Tevkifat eşiği buna göre. Faz 3 öncesi hakedişlerde null.</summary>
+        public decimal? GuncelSozlesmeBedeli { get; private set; }
+
+        /// <summary>Sözleşmede fiyat farkı var mı (oluşturulduğu andaki hali)?</summary>
+        public bool FiyatFarkiVar { get; private set; }
+
+        /// <summary>Önceki hakedişlerde ödenen toplam fiyat farkı.</summary>
+        public decimal OncekiFiyatFarki { get; private set; }
+
+        public IReadOnlyList<OnayAsamasi> OnayAsamalari { get; private set; } = [OnayAsamasi.ProjeMuduru];
+        public int TamamlananAsamaSayisi { get; private set; }
+
+        /// <summary>Onay bekleyen aşama; hakediş onayda değilse null.</summary>
+        public OnayAsamasi? BekleyenAsama => Durum == HakedisDurumu.Onayda ? OnayAsamalari[TamamlananAsamaSayisi] : null;
+
         /// <summary>Önceki hakedişlerde cezalandırılmış toplam gecikme günü.</summary>
         public int OncekiGecikmeGunu { get; private set; }
 
@@ -51,6 +69,15 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
         private readonly List<HakedisKesintisi> _kesintiler = new();
         public IReadOnlyCollection<HakedisKesintisi> Kesintiler => _kesintiler.AsReadOnly();
 
+        private readonly List<HakedisOnayKaydi> _onayKayitlari = new();
+        public IReadOnlyCollection<HakedisOnayKaydi> OnayKayitlari => _onayKayitlari.AsReadOnly();
+
+        private readonly List<HakedisFiyatFarki> _fiyatFarklari = new();
+        public IReadOnlyCollection<HakedisFiyatFarki> FiyatFarklari => _fiyatFarklari.AsReadOnly();
+
+        private readonly List<MetrajSatiri> _metrajSatirlari = new();
+        public IReadOnlyCollection<MetrajSatiri> MetrajSatirlari => _metrajSatirlari.AsReadOnly();
+
         #region Hesaplanan tutarlar
 
         /// <summary>
@@ -61,13 +88,33 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
             OncekiKumulatifIsTutari: _kalemler.Sum(k => k.OncekiTutar),
             KumulatifIsTutari: _kalemler.Sum(k => k.KumulatifTutar),
             IlkSozlesmeBedeli: IlkSozlesmeBedeli,
-            GuncelSozlesmeBedeli: null,
+            GuncelSozlesmeBedeli: GuncelSozlesmeBedeli,
             OncekiGecikmeGunu: OncekiGecikmeGunu,
             BuDonemGecikmeGunu: GecikmeGunu,
-            ElleKesintiler: _kesintiler.Select(k => new ElleKesinti(k.Tur, k.Aciklama, k.Tutar)).ToList());
+            ElleKesintiler: _kesintiler.Select(k => new ElleKesinti(k.Tur, k.Aciklama, k.Tutar)).ToList(),
+            FiyatFarkiTutari: FiyatFarkiVar ? FiyatFarkiTutari : null,
+            OncekiFiyatFarki: OncekiFiyatFarki);
 
         /// <summary>Hakediş icmali (tüm tutarlar ve rapor satırları).</summary>
-        public HakedisIcmali Icmal => HakedisHesaplayici.Hesapla(HesapGirdisi);
+        public HakedisIcmali Icmal
+        {
+            get
+            {
+                var icmal = HakedisHesaplayici.Hesapla(HesapGirdisi);
+                return FiyatFarkiBekliyor
+                    ? icmal with
+                    {
+                        Uyarilar = [.. icmal.Uyarilar, "Bu dönemin fiyat farkı hesaplanmadı: gerekli endekslerin tamamı girilmemiş. " +
+                            "Endeksler girilince sonraki taslak hakedişte ayrıca hesaplanır."]
+                    }
+                    : icmal;
+            }
+        }
+
+        public decimal FiyatFarkiTutari => _fiyatFarklari.Sum(f => f.Tutar);
+
+        /// <summary>Bu dönemde iş var ama kendi dönemine ait fiyat farkı satırı yok (endeks eksik).</summary>
+        public bool FiyatFarkiBekliyor => FiyatFarkiVar && BuDonemIsTutari != 0 && _fiyatFarklari.All(f => f.KaynakDonemNo != DonemNo);
 
         /// <summary>Bu dönem yapılan işin bedeli (KDV hariç brüt).</summary>
         public decimal BuDonemIsTutari => _kalemler.Sum(k => k.BuDonemTutari);
@@ -132,11 +179,15 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
                 DonemBitis = donemBitis,
                 Durum = HakedisDurumu.Taslak,
                 HesapProfili = sozlesme.HesapProfili.Kopyala(),
-                IlkSozlesmeBedeli = sozlesme.SozlesmeBedeli,
+                IlkSozlesmeBedeli = sozlesme.IlkSozlesmeBedeli,
+                GuncelSozlesmeBedeli = sozlesme.SozlesmeBedeli,
+                FiyatFarkiVar = sozlesme.FiyatFarki is not null,
+                OncekiFiyatFarki = oncekiHakedis is null ? 0 : oncekiHakedis.OncekiFiyatFarki + oncekiHakedis.FiyatFarkiTutari,
+                OnayAsamalari = [.. sozlesme.OnayAsamalari],
                 OncekiGecikmeGunu = oncekiHakedis is null ? 0 : oncekiHakedis.OncekiGecikmeGunu + oncekiHakedis.GecikmeGunu
             };
 
-            foreach (var sk in sozlesme.Kalemler)
+            foreach (var sk in sozlesme.Kalemler.Where(k => k.Miktar > 0 || oncekiHakedis?.Kalemler.Any(o => o.SozlesmeKalemiId == k.Id) == true))
             {
                 var oncekiKumulatif = oncekiHakedis?.Kalemler
                     .FirstOrDefault(k => k.SozlesmeKalemiId == sk.Id)?.KumulatifMiktar ?? 0m;
@@ -148,12 +199,63 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
             return hakedis;
         }
 
+        /// <summary>Onaylanan iş değişikliğini taslak hakedişe yansıtır: miktarları yeniler, yeni pozları ekler.</summary>
+        public void SozlesmeyiYansit(Sozlesme sozlesme)
+        {
+            DuzenlenebilirOlmali();
+            GuncelSozlesmeBedeli = sozlesme.SozlesmeBedeli;
+            foreach (var sk in sozlesme.Kalemler)
+            {
+                if (_kalemler.FirstOrDefault(k => k.SozlesmeKalemiId == sk.Id) is { } kalem)
+                    kalem.SozlesmeMiktariYenile(sk.Miktar);
+                else if (sk.Miktar > 0)
+                    _kalemler.Add(new HakedisKalemi(Id, sk.Id, sk.PozNo, sk.Tanim, sk.Birim, sk.BirimFiyat, sk.Miktar, 0));
+            }
+        }
+
+        /// <summary>
+        /// Kalemin bu dönemki metraj cetvelini verilen satırlarla değiştirir ve miktarı satırların toplamına eşitler.
+        /// Boş liste metrajı kaldırır; kalem "bu dönem iş yok" durumuna döner.
+        /// </summary>
+        public void MetrajKaydet(Guid hakedisKalemiId, IReadOnlyList<MetrajGirdisi> satirlar)
+        {
+            DuzenlenebilirOlmali();
+            var kalem = KalemBul(hakedisKalemiId);
+            var yeni = satirlar.Select((s, i) => new MetrajSatiri(Id, hakedisKalemiId, i + 1, s)).ToList();
+            kalem.KumulatifMiktarBelirle(kalem.OncekiKumulatifMiktar + yeni.Sum(s => s.Miktar));
+            _metrajSatirlari.RemoveAll(s => s.HakedisKalemiId == hakedisKalemiId);
+            _metrajSatirlari.AddRange(yeni);
+        }
+
+        /// <summary>Fiyat farkı satırlarını yeniler. Miktar her değiştiğinde ve onaya gönderilirken yeniden hesaplanır.</summary>
+        public void FiyatFarklariniBelirle(IEnumerable<FiyatFarkiSatiri> satirlar)
+        {
+            DuzenlenebilirOlmali();
+            _fiyatFarklari.Clear();
+            _fiyatFarklari.AddRange(satirlar.Select(s => new HakedisFiyatFarki(Id, s.Tur, s.KaynakDonemNo, s.Dilim)));
+        }
+
+        /// <summary>
+        /// Bu hakedişin kesin fiyat farkı kendisinde veya (endeks sonradan yayımlandıysa) sonraki bir hakedişte
+        /// hesaplanmış mı? Geçici hesap kesin sayılmaz.
+        /// </summary>
+        public bool FiyatFarkiKesinlesti(IEnumerable<Hakedis> sonrakiler) =>
+            _fiyatFarklari.Any(f => f.Tur == FiyatFarkiSatirTuru.Kesin) ||
+            sonrakiler.Any(h => h._fiyatFarklari.Any(f => f.Tur == FiyatFarkiSatirTuru.SonradanHesaplanan && f.KaynakDonemNo == DonemNo));
+
+        /// <summary>Taslak değilse hata verir; hakedişe bağlı ama ayrı tutulan kayıtlar (ek dosyalar) için.</summary>
+        public void TaslakOlmali() => DuzenlenebilirOlmali();
+
+        private HakedisKalemi KalemBul(Guid id) => _kalemler.FirstOrDefault(k => k.Id == id)
+            ?? throw new DomainException("Hakediş kalemi bulunamadı.", DomainErrorCodes.KayitBulunamadi);
+
         /// <summary>Bir kalemin kümülatif (başlangıçtan bugüne toplam) miktarını girer.</summary>
         public void KumulatifMiktarGir(Guid hakedisKalemiId, decimal kumulatifMiktar)
         {
             DuzenlenebilirOlmali();
-            var kalem = _kalemler.FirstOrDefault(k => k.Id == hakedisKalemiId)
-                ?? throw new DomainException("Hakediş kalemi bulunamadı.", DomainErrorCodes.KayitBulunamadi);
+            var kalem = KalemBul(hakedisKalemiId);
+            if (_metrajSatirlari.Any(s => s.HakedisKalemiId == hakedisKalemiId))
+                throw new DomainException($"{kalem.PozNo} miktarı metraj cetvelinden gelir.", DomainErrorCodes.MetrajliKalem);
 
             kalem.KumulatifMiktarBelirle(kumulatifMiktar);
         }
@@ -189,20 +291,27 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
             _kesintiler.Remove(kesinti);
         }
 
-        public void OnayaGonder()
+        public void OnayaGonder(Onaylayan? kim = null)
         {
             DurumOlmali(HakedisDurumu.Taslak);
 
-            if (_kalemler.All(k => k.BuDonemMiktari == 0) && _kesintiler.Count == 0 && GecikmeGunu == 0)
+            if (_kalemler.All(k => k.BuDonemMiktari == 0) && _kesintiler.Count == 0 && GecikmeGunu == 0 && FiyatFarkiTutari == 0)
                 throw new DomainException("Bu dönem hiç imalat veya kesinti girilmemiş.", DomainErrorCodes.HakedisBos);
 
             Durum = HakedisDurumu.Onayda;
             RedNotu = null;
+            TamamlananAsamaSayisi = 0;
+            KayitEkle(OnayIslemi.OnayaGonderildi, null, kim, null);
         }
 
-        public void Onayla()
+        /// <summary>Bekleyen aşamayı onaylar; son aşamaysa hakedişi kesinleştirip kilitler.</summary>
+        public void Onayla(Onaylayan? kim = null)
         {
             DurumOlmali(HakedisDurumu.Onayda);
+            var asama = AsamaYetkisiOlmali(kim);
+
+            KayitEkle(OnayIslemi.Onaylandi, asama, kim, null);
+            if (++TamamlananAsamaSayisi < OnayAsamalari.Count) return;
 
             Durum = HakedisDurumu.Onaylandi;
             OnaylanmaTarihi = DateTime.UtcNow;
@@ -211,15 +320,29 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
         }
 
         /// <summary>Onaydaki hakedişi düzeltilmesi için taslağa geri gönderir.</summary>
-        public void Reddet(string redNotu)
+        public void Reddet(string redNotu, Onaylayan? kim = null)
         {
             DurumOlmali(HakedisDurumu.Onayda);
+            var asama = AsamaYetkisiOlmali(kim);
             if (string.IsNullOrWhiteSpace(redNotu))
                 throw new DomainException("Red gerekçesi yazılmalıdır.", DomainErrorCodes.GecersizDeger);
 
             Durum = HakedisDurumu.Taslak;
             RedNotu = redNotu.Trim();
+            TamamlananAsamaSayisi = 0;
+            KayitEkle(OnayIslemi.Reddedildi, asama, kim, RedNotu);
         }
+
+        private OnayAsamasi AsamaYetkisiOlmali(Onaylayan? kim)
+        {
+            var asama = BekleyenAsama!.Value;
+            if (!(kim ?? Onaylayan.Sistem).Asamalar.Contains(asama))
+                throw new ForbiddenOperationException($"Hakediş '{asama}' onayı bekliyor.", DomainErrorCodes.OnayYetkisiYok);
+            return asama;
+        }
+
+        private void KayitEkle(OnayIslemi islem, OnayAsamasi? asama, Onaylayan? kim, string? not) =>
+            _onayKayitlari.Add(new HakedisOnayKaydi(Id, _onayKayitlari.Count + 1, islem, asama, kim ?? Onaylayan.Sistem, not));
 
         private void DuzenlenebilirOlmali()
         {

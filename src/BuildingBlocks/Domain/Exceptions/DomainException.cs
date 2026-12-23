@@ -1,5 +1,8 @@
 namespace BuildingBlocks.Domain.Exceptions
 {
+    /// <summary>İşlem kuralı değil yetki eksik: istemci 403 alır.</summary>
+    public class ForbiddenOperationException(string message, string errorCode) : DomainException(message, errorCode);
+
     public class DomainException : Exception
     {
         /// <summary>

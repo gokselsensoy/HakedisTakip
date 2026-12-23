@@ -1,7 +1,9 @@
 using BuildingBlocks.Infrastructure.Outbox;
+using BuildingBlocks.Infrastructure.Persistence;
 using Hangfire;
 using Microsoft.Extensions.Options;
 using Modules.ProgressPayment.Infrastructure.Persistence;
+using Modules.Takeoff.Persistence;
 using WebApi.Demo;
 
 namespace WebApi.Startup
@@ -14,7 +16,8 @@ namespace WebApi.Startup
         {
             var jobs = services.GetRequiredService<IRecurringJobManager>();
 
-            jobs.AddOrUpdate<OutboxJob>("outbox-progress-payment", job => job.RunAsync(CancellationToken.None), "*/15 * * * * *");
+            jobs.AddOrUpdate<OutboxJob<ProgressPaymentDbContext>>("outbox-progress-payment", job => job.RunAsync(CancellationToken.None), "*/15 * * * * *");
+            jobs.AddOrUpdate<OutboxJob<TakeoffDbContext>>("outbox-takeoff", job => job.RunAsync(CancellationToken.None), "*/15 * * * * *");
 
             var demo = services.GetRequiredService<IOptions<DemoOptions>>().Value;
             if (demo is { Enabled: true, NightlyReset: true })
@@ -26,7 +29,7 @@ namespace WebApi.Startup
     }
 
     [AutomaticRetry(Attempts = 0)] // tekrar deneme outbox satırında tutulur
-    public class OutboxJob(OutboxProcessor<ProgressPaymentDbContext> processor)
+    public class OutboxJob<TContext>(OutboxProcessor<TContext> processor) where TContext : ModuleDbContext
     {
         public Task RunAsync(CancellationToken cancellationToken) => processor.ProcessAsync(cancellationToken);
     }

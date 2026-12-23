@@ -1,26 +1,39 @@
 import {
   IconBuildingSkyscraper,
+  IconChartLine,
   IconChevronLeft,
   IconChevronRight,
+  IconCube,
   IconFileInvoice,
+  IconHistory,
   IconListDetails,
   IconLogout,
   IconMenu2,
+  IconUserCog,
   IconUsersGroup,
 } from '@tabler/icons-react'
+import { Select } from '@mantine/core'
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useCikis } from '../api/hooks'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useCikis, useFirmaDegistir } from '../api/hooks'
+import type { Yetki } from '../api/types'
 import { rolEtiketi } from '../lib/format'
 import { useKullanici } from '../lib/oturum'
 import { Logo } from './Logo'
 
 const DARALT_ANAHTARI = 'hk.sidebar.daraltilmis'
 
-const bolumler = [
+const bolumler: {
+  baslik: string
+  ogeler: { yol: string; etiket: string; ikon: typeof IconMenu2; ekYollar: string[]; yetki?: Yetki }[]
+}[] = [
   {
     baslik: 'Hakediş',
     ogeler: [{ yol: '/sozlesmeler', etiket: 'Sözleşmeler', ikon: IconFileInvoice, ekYollar: ['/hakedisler'] }],
+  },
+  {
+    baslik: 'Metraj',
+    ogeler: [{ yol: '/modeller', etiket: 'Modeller', ikon: IconCube, ekYollar: ['/esleme'] }],
   },
   {
     baslik: 'Tanımlar',
@@ -28,6 +41,14 @@ const bolumler = [
       { yol: '/projeler', etiket: 'Projeler', ikon: IconBuildingSkyscraper, ekYollar: [] },
       { yol: '/taseronlar', etiket: 'Taşeronlar', ikon: IconUsersGroup, ekYollar: [] },
       { yol: '/birim-fiyatlar', etiket: 'Birim fiyatlar', ikon: IconListDetails, ekYollar: [] },
+      { yol: '/endeksler', etiket: 'Endeksler', ikon: IconChartLine, ekYollar: [] },
+    ],
+  },
+  {
+    baslik: 'Yönetim',
+    ogeler: [
+      { yol: '/kullanicilar', etiket: 'Kullanıcılar', ikon: IconUserCog, ekYollar: [], yetki: 'ManageUsers' },
+      { yol: '/denetim', etiket: 'İşlem kaydı', ikon: IconHistory, ekYollar: [], yetki: 'ViewAudit' },
     ],
   },
 ]
@@ -39,6 +60,11 @@ export function Layout() {
   const { pathname } = useLocation()
   const kullanici = useKullanici()
   const cikis = useCikis()
+  const firmaDegistir = useFirmaDegistir()
+  const navigate = useNavigate()
+  const gorunenBolumler = bolumler
+    .map((b) => ({ ...b, ogeler: b.ogeler.filter((o) => !o.yetki || kullanici.permissions.includes(o.yetki)) }))
+    .filter((b) => b.ogeler.length)
   const basHarfler = kullanici.fullName.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toLocaleUpperCase('tr')
 
   const daraltDegistir = () => {
@@ -57,7 +83,7 @@ export function Layout() {
         </div>
 
         <nav className="hk-nav">
-          {bolumler.map((bolum) => (
+          {gorunenBolumler.map((bolum) => (
             <div className="hk-nav-section" key={bolum.baslik}>
               <span className="hk-nav-title">{bolum.baslik}</span>
               {bolum.ogeler.map(({ yol, etiket, ikon: Ikon, ekYollar }) => (
@@ -79,6 +105,19 @@ export function Layout() {
           ))}
         </nav>
 
+        {kullanici.companies.length > 1 && !daraltilmis && (
+          <Select
+            m="sm"
+            size="xs"
+            aria-label="Firma değiştir"
+            allowDeselect={false}
+            data={kullanici.companies.map((f) => ({ value: f.id, label: f.name }))}
+            value={kullanici.companyId}
+            disabled={firmaDegistir.isPending}
+            // Açık kayıt diğer firmada bulunmaz; listeye dönülür.
+            onChange={(id) => id && id !== kullanici.companyId && firmaDegistir.mutate(id, { onSuccess: () => navigate('/sozlesmeler') })}
+          />
+        )}
         <div className="hk-sidebar-foot">
           <div className="hk-user">
             <span className="hk-avatar">{basHarfler}</span>

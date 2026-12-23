@@ -25,8 +25,10 @@ public class AppUser : IdentityUser<Guid>
 {
     public const int FullNameMaxLength = 150;
 
-    /// <summary>Kullanıcı tek bir firmaya bağlıdır.</summary>
-    public Guid TenantId { get; init; }
+    /// <summary>
+    /// Etkin (son çalışılan) firma. Yetki vermez; yetkiyi bu firmadaki <see cref="Membership"/> kaydı verir.
+    /// </summary>
+    public Guid TenantId { get; set; }
     public Tenant Tenant { get; private set; } = null!;
     public string FullName { get; set; } = null!;
 }

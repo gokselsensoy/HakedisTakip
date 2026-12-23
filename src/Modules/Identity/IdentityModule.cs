@@ -12,6 +12,8 @@ using Modules.Identity.Features;
 using Modules.Identity.Persistence;
 using System.Security.Claims;
 
+using BuildingBlocks.Infrastructure.Services;
+
 namespace Modules.Identity;
 
 public class IdentityModuleOptions
@@ -61,6 +63,19 @@ public static class IdentityModule
             options.SlidingExpiration = true;
         });
 
+        // Rolü değişen veya firmadan çıkarılan kullanıcının eski yetkisi en fazla bu kadar sürer (varsayılan 30 dakika).
+        services.Configure<SecurityStampValidatorOptions>(options =>
+        {
+            options.ValidationInterval = TimeSpan.FromMinutes(1);
+            // Oturum açıldığı firmada kalır: kullanıcı başka bir cihazda firma değiştirirse bu oturum sessizce o firmaya geçmez.
+            // Eski rolü korumak güvenlidir, çünkü rol değişikliği ve üyelikten çıkarma damgayı değiştirip oturumu düşürür.
+            options.OnRefreshingPrincipal = context =>
+            {
+                context.NewPrincipal = context.CurrentPrincipal;
+                return Task.CompletedTask;
+            };
+        });
+
         services.AddAuthorization(options =>
         {
             // Güvenli varsayılan: [Authorize] konması unutulan endpoint herkese açık kalmaz.
@@ -75,13 +90,21 @@ public static class IdentityModule
 }
 
 internal class TenantClaimsPrincipalFactory(
-    UserManager<AppUser> userManager, RoleManager<IdentityRole<Guid>> roleManager, IOptions<IdentityOptions> options)
-    : UserClaimsPrincipalFactory<AppUser, IdentityRole<Guid>>(userManager, roleManager, options)
+    AppIdentityDbContext context, UserManager<AppUser> userManager, IOptions<IdentityOptions> options)
+    : UserClaimsPrincipalFactory<AppUser>(userManager, options)
 {
     protected override async Task<ClaimsIdentity> GenerateClaimsAsync(AppUser user)
     {
         var identity = await base.GenerateClaimsAsync(user);
-        identity.AddClaim(new Claim(CurrentTenant.ClaimType, user.TenantId.ToString()));
+        identity.AddClaim(new Claim(CurrentUserService.FullNameClaim, user.FullName));
+        // Üyeliği kalmamış kullanıcı firmasız ve rolsüz bir oturum alır: hiçbir veriyi göremez.
+        var membership = await context.Memberships.AsNoTracking()
+            .FirstOrDefaultAsync(m => m.UserId == user.Id && m.TenantId == user.TenantId);
+        if (membership is not null)
+        {
+            identity.AddClaim(new Claim(CurrentTenant.ClaimType, membership.TenantId.ToString()));
+            identity.AddClaim(new Claim(ClaimTypes.Role, membership.Role));
+        }
         return identity;
     }
 }

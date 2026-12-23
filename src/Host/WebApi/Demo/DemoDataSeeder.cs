@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Services;
 using BuildingBlocks.Application.Tenancy;
 using MediatR;
 using Microsoft.Extensions.Options;
@@ -19,6 +20,13 @@ using Modules.ProgressPayment.Application.Features.Taseronlar.Commands.CreateTas
 using Modules.ProgressPayment.Domain.Enums;
 using Modules.ProgressPayment.Domain.ValueObjects;
 using Modules.Projects.Features;
+using Modules.ProgressPayment.Application.Features.Endeksler;
+using Modules.ProgressPayment.Application.Features.Hakedisler.Commands;
+using Modules.ProgressPayment.Application.Features.IsDegisiklikleri;
+using Modules.ProgressPayment.Application.Features.Sozlesmeler.Commands;
+using Modules.ProgressPayment.Application.Features.Sozlesmeler.Queries.GetSozlesmeById;
+using Modules.ProgressPayment.Domain.Entities.Hakedisler;
+using Modules.Takeoff.Features;
 
 namespace WebApi.Demo
 {
@@ -31,6 +39,7 @@ namespace WebApi.Demo
         ICurrentTenant currentTenant,
         DemoUsers demoUsers,
         IEnumerable<ITenantDataCleaner> cleaners,
+        IFileStorage files,
         ILogger<DemoDataSeeder> logger)
     {
         public static async Task InitializeAsync(IServiceProvider services, CancellationToken cancellationToken = default)
@@ -76,7 +85,7 @@ namespace WebApi.Demo
             // Özel taşeron sözleşmesi: 1. hakediş onaylı, 2. hakediş taslak.
             var ozel = await Sozlesme(konut, kaba, "TS-2026-001", "Kaba inşaat işleri", new(2026, 1, 5),
                 HesapProfili.Ozel(AliciTuru.BelirlenmisAlici),
-                [("15.150.1006", 1200), ("15.160.1003", 140), ("15.180.1003", 6500)], ocakFiyatlari, ct);
+                [("15.150.1006", 1200), ("15.160.1003", 140), ("15.180.1003", 6500)], ocakFiyatlari, null, ct);
             var ozel1 = await Hakedis(ozel, new(2026, 1, 5), new(2026, 1, 31), 0.20m, ct);
             await sender.Send(new AddHakedisKesintisiCommand
             {
@@ -84,19 +93,77 @@ namespace WebApi.Demo
                 Aciklama = "Ana yükleniciden alınan bağ teli", Tutar = 18_500
             }, ct);
             await Onayla(ozel1, ct);
-            await Hakedis(ozel, new(2026, 2, 1), new(2026, 2, 28), 0.45m, ct);
+            var ozel2 = await Hakedis(ozel, new(2026, 2, 1), new(2026, 2, 28), 0.45m, ct);
+            await MetrajEkle(ozel2, ct);
 
-            // Kamu yapım işi: avans, gecikme cezası, stopaj ve damga vergisi görünür; onay bekliyor.
+            // Projede olmayan istinat duvarı için iş artışı; onay bekleyen taslak.
+            await sender.Send(new CreateIsDegisikligiCommand(ozel, new(2026, 2, 20), "Kuzey cephe istinat duvarı projeye eklendi",
+                [new("15.150.1006", null, null, 85, null), new("15.160.1003", null, null, 7.5m, null)]), ct);
+
+            // Kamu yapım işi: avans, gecikme cezası, stopaj, damga vergisi, fiyat farkı; dört aşamalı onayın ikincisinde bekliyor.
+            await sender.Send(new KaydetEndekslerCommand(TemsiliEndeksler()), ct);
             var kamu = await Sozlesme(okul, ince, "KY-2026-014", "Ortaokul yapım işi", new(2026, 2, 2),
                 HesapProfili.Kamu(avansTutari: 1_500_000, gunlukGecikmeCezasiOrani: 0.0006m, gecikmeCezasiTavanOrani: 0.15m),
-                [("15.150.1005", 900), ("15.160.1004", 95), ("15.220.1012", 3800), ("15.275.1101", 7200)], ocakFiyatlari, ct);
+                [("15.150.1005", 900), ("15.160.1004", 95), ("15.220.1012", 3800), ("15.275.1101", 7200)], ocakFiyatlari, FiyatFarkiliAyarlar, ct);
             var kamu1 = await Hakedis(kamu, new(2026, 2, 2), new(2026, 2, 28), 0.30m, ct);
             await sender.Send(new GirGecikmeGunuCommand { HakedisId = kamu1, Gun = 4 }, ct);
             await sender.Send(new OnayaGonderHakedisCommand(kamu1), ct);
+            await sender.Send(new OnaylaHakedisCommand(kamu1), ct);
+
+            await ModelEkle(konut, ct);
+        }
+
+        /// <summary>İki revizyonlu örnek bina. Revizyon farkını ve onayı ziyaretçi kendisi dener; dosyaları arka plan servisi okur.</summary>
+        private async Task ModelEkle(Guid proje, CancellationToken ct)
+        {
+            await sender.Send(new AddStarterRulesCommand(), ct);
+            var model = await sender.Send(new CreateModelCommand(proje, "Statik ve mimari model"), ct);
+            foreach (var rev in new[] { "A", "B" })
+            {
+                await using var ifc = typeof(DemoDataSeeder).Assembly.GetManifestResourceStream($"bina_rev{rev}.ifc")!;
+                var dosya = await files.SaveAsync(WellKnownTenants.Demo, ifc, ct);
+                await sender.Send(new AddRevisionCommand(model, $"Rev {rev}", $"bina_rev{rev}.ifc", dosya.Key, dosya.Size, dosya.Sha256), ct);
+            }
+        }
+
+        /// <summary>Endeks değerleri gerçek TÜİK verisi değildir; kodları da bunu söyler.</summary>
+        private static List<EndeksSatiri> TemsiliEndeksler()
+        {
+            (string Kod, decimal Ilk, decimal AylikArtis)[] endeksler =
+                [("TEMSILI-TUFE", 3500, 1.022m), ("TEMSILI-CIMENTO", 5200, 1.018m), ("TEMSILI-CELIK", 4100, 1.027m), ("TEMSILI-YIUFE", 4600, 1.02m)];
+            return endeksler.SelectMany(e => Enumerable.Range(0, 2).Select(ay =>
+                new EndeksSatiri(e.Kod, new DateOnly(2026, 1, 1).AddMonths(ay), Math.Round(ay == 0 ? e.Ilk : e.Ilk * e.AylikArtis, 2)))).ToList();
+        }
+
+        private async Task FiyatFarkiliAyarlar(Guid sozlesme, CancellationToken ct)
+        {
+            await sender.Send(new BelirleFiyatFarkiCommand(sozlesme, new FiyatFarkiAyariDto(new(2026, 1, 1), 0.90m,
+            [
+                new(GirdiGrubu.Iscilik, "TEMSILI-TUFE", 0.30m), new(GirdiGrubu.Mineral, "TEMSILI-CIMENTO", 0.30m),
+                new(GirdiGrubu.DemirCelik, "TEMSILI-CELIK", 0.20m), new(GirdiGrubu.DigerMalzeme, "TEMSILI-YIUFE", 0.20m)
+            ])), ct);
+            var bedel = (await sender.Send(new GetSozlesmeByIdQuery(sozlesme), ct)).SozlesmeBedeli;
+            await sender.Send(new BelirleIsProgramiCommand(sozlesme, Enumerable.Range(0, 5)
+                .Select(ay => new IsProgramiAyiDto(new DateOnly(2026, 2, 1).AddMonths(ay), Math.Round(bedel / 5, 2))).ToList()), ct);
+            await sender.Send(new BelirleOnayAsamalariCommand(sozlesme, Enum.GetValues<OnayAsamasi>().ToList()), ct);
+        }
+
+        /// <summary>İlk kalemin bu dönem miktarını metraj cetveliyle girer.</summary>
+        private async Task MetrajEkle(Guid hakedis, CancellationToken ct)
+        {
+            var beton = (await sender.Send(new GetHakedisByIdQuery(hakedis), ct)).Kalemler.Single(k => k.PozNo == "15.150.1006");
+            MetrajGirdisi Satir(string aciklama, decimal adet, decimal en, decimal boy, decimal yukseklik, bool minha = false) =>
+                new(aciklama, adet, en, boy, yukseklik, minha, MetrajKaynagi.Elle, null);
+            await sender.Send(new KaydetMetrajCommand(hakedis, beton.Id,
+            [
+                Satir("1. kat döşemesi", 1, 24, 36, 0.15m), Satir("1. kat kolonları", 32, 0.5m, 0.6m, 2.85m),
+                Satir("1. kat perdeleri", 6, 0.3m, 5.2m, 2.85m), Satir("Merdiven boşluğu", 1, 3.2m, 5.4m, 0.15m, minha: true)
+            ]), ct);
         }
 
         private async Task<Guid> Sozlesme(Guid proje, Guid taseron, string no, string konu, DateOnly tarih, HesapProfili profil,
-            (string Poz, decimal Miktar)[] kalemler, IReadOnlyList<PriceRow> fiyatlar, CancellationToken ct)
+            (string Poz, decimal Miktar)[] kalemler, IReadOnlyList<PriceRow> fiyatlar,
+            Func<Guid, CancellationToken, Task>? ayarla, CancellationToken ct)
         {
             var id = await sender.Send(new CreateSozlesmeCommand(proje, taseron, no, konu, tarih, profil.ToDto()), ct);
             foreach (var (poz, miktar) in kalemler)
@@ -108,6 +175,7 @@ namespace WebApi.Demo
                     Miktar = miktar, BirimFiyat = fiyat.UnitPrice
                 }, ct);
             }
+            if (ayarla is not null) await ayarla(id, ct);
             await sender.Send(new AktiflestirSozlesmeCommand(id), ct);
             return id;
         }

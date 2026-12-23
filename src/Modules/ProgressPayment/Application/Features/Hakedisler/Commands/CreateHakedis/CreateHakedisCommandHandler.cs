@@ -1,3 +1,5 @@
+using BuildingBlocks.Application.Services;
+using Modules.ProgressPayment.Application.Services;
 using BuildingBlocks.Application.Exceptions;
 using Modules.ProgressPayment.Domain.Entities.Hakedisler;
 using Modules.ProgressPayment.Domain.Entities.Sozlesmeler;
@@ -12,15 +14,18 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Commands.Creat
         private readonly ISozlesmeRepository _sozlesmeRepository;
         private readonly IHakedisRepository _hakedisRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly FiyatFarkiServisi _fiyatFarki;
 
         public CreateHakedisCommandHandler(
             ISozlesmeRepository sozlesmeRepository,
             IHakedisRepository hakedisRepository,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            FiyatFarkiServisi fiyatFarki)
         {
             _sozlesmeRepository = sozlesmeRepository;
             _hakedisRepository = hakedisRepository;
             _unitOfWork = unitOfWork;
+            _fiyatFarki = fiyatFarki;
         }
 
         public async Task<Guid> Handle(CreateHakedisCommand request, CancellationToken cancellationToken)
@@ -34,6 +39,7 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Commands.Creat
             // Aynı anda iki istek gelirse (SozlesmeId, DonemNo) unique index ikincisini reddeder.
             var hakedis = Hakedis.Olustur(sozlesme, oncekiHakedis, request.DonemBaslangic, request.DonemBitis);
 
+            await _fiyatFarki.HesaplaAsync(hakedis, cancellationToken); // önceki dönemlerin bekleyen farkları
             _hakedisRepository.Add(hakedis);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return hakedis.Id;

@@ -4,6 +4,7 @@ using Modules.ProgressPayment.Application.Features.Hakedisler.Mappings;
 using Modules.ProgressPayment.Application.Features.Hakedisler.Queries.GetHakedisler;
 using BuildingBlocks.Application.Pagination;
 using Modules.ProgressPayment.Domain.Common;
+using Modules.ProgressPayment.Domain.Enums;
 using Modules.ProgressPayment.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Modules.Projects.Contracts;
@@ -30,10 +31,32 @@ namespace Modules.ProgressPayment.Infrastructure.Persistence.QueryRepositories
             var hakedis = await _context.Hakedisler.AsNoTracking()
                 .Include(h => h.Kalemler)
                 .Include(h => h.Kesintiler)
+                .Include(h => h.OnayKayitlari)
+                .Include(h => h.FiyatFarklari)
+                .Include(h => h.MetrajSatirlari)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(h => h.Id == id, cancellationToken);
+            if (hakedis is null)
+                return null;
+            var dosyalar = await _context.EkDosyalar.AsNoTracking()
+                .Where(d => d.HakedisId == id).OrderBy(d => d.CreatedAt).ToListAsync(cancellationToken);
 
-            return hakedis?.ToDto();
+            var onceki = await (
+                    from h in _context.Hakedisler.AsNoTracking()
+                    where h.SozlesmeId == hakedis.SozlesmeId && h.DonemNo < hakedis.DonemNo
+                    from m in h.MetrajSatirlari
+                    where m.Kaynak == MetrajKaynagi.Ifc && m.KaynakRef != null
+                    from k in h.Kalemler
+                    where k.Id == m.HakedisKalemiId
+                    select new { k.PozNo, Satir = m })
+                .ToListAsync(cancellationToken);
+
+            return hakedis.ToDto() with
+            {
+                EkDosyalar = dosyalar.Select(d => d.ToDto()).ToList(),
+                OncekiModelMetraji = onceki.GroupBy(o => (o.PozNo, o.Satir.KaynakRef))
+                    .Select(g => new OncekiModelMetrajiDto(g.Key.PozNo, g.Key.KaynakRef!, g.Sum(o => o.Satir.Miktar))).ToList()
+            };
         }
 
         public async Task<HakedisRaporVerisiDto?> GetRaporVerisiAsync(Guid id, CancellationToken cancellationToken = default)
@@ -81,6 +104,7 @@ namespace Modules.ProgressPayment.Infrastructure.Persistence.QueryRepositories
                 .Take(request.PageSize)
                 .Include(h => h.Kalemler)
                 .Include(h => h.Kesintiler)
+                .Include(h => h.FiyatFarklari)
                 .AsSplitQuery()
                 .ToListAsync(cancellationToken);
 

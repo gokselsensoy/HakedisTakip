@@ -13,11 +13,15 @@ namespace Modules.ProgressPayment.Domain.Entities.Sozlesmeler
         public string PozNo { get; private set; } = null!;
         public string Tanim { get; private set; } = null!;
         public string Birim { get; private set; } = null!;
-        /// <summary>Sözleşmede öngörülen toplam miktar.</summary>
+        /// <summary>Sözleşmenin ilk halindeki miktar; iş değişikliğiyle eklenen pozda 0.</summary>
+        public decimal IlkMiktar { get; private set; }
+        /// <summary>Onaylı iş değişiklikleri dahil güncel miktar.</summary>
         public decimal Miktar { get; private set; }
         public decimal BirimFiyat { get; private set; }
 
         public decimal Tutar => ParaHesabi.Yuvarla(Miktar * BirimFiyat);
+
+        public decimal IlkTutar => ParaHesabi.Yuvarla(IlkMiktar * BirimFiyat);
 
         private SozlesmeKalemi() { }
 
@@ -41,7 +45,18 @@ namespace Modules.ProgressPayment.Domain.Entities.Sozlesmeler
             Tanim = tanim.Trim();
             Birim = birim.Trim();
             Miktar = miktar;
+            IlkMiktar = miktar;
             BirimFiyat = birimFiyat;
+        }
+
+        /// <summary>İş değişikliğiyle eklenen kalem: ilk sözleşmede olmadığı için ilk miktarı sıfırdır.</summary>
+        internal void SonradanEklendi() => IlkMiktar = 0;
+
+        internal void MiktarDegistir(decimal fark)
+        {
+            if (Miktar + fark < 0)
+                throw new DomainException("İş eksilişi sözleşme miktarını aşamaz.", DomainErrorCodes.GecersizDeger);
+            Miktar += fark;
         }
     }
 }

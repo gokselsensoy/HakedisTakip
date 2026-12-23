@@ -9,7 +9,14 @@ namespace Modules.ProgressPayment.Application.Features.Sozlesmeler.DTOs
         string Birim,
         decimal Miktar,
         decimal BirimFiyat,
-        decimal Tutar);
+        decimal Tutar,
+        decimal IlkMiktar);
+
+    public record YeniKalemDto(string PozNo, string Tanim, string Birim, decimal Miktar, decimal BirimFiyat);
+
+    public record FiyatFarkiBileseniDto(GirdiGrubu Grup, string EndeksKodu, decimal Agirlik);
+    public record FiyatFarkiAyariDto(DateOnly TemelAy, decimal BKatsayisi, List<FiyatFarkiBileseniDto> Bilesenler);
+    public record IsProgramiAyiDto(DateOnly Ay, decimal Tutar);
 
     public record SozlesmeDto(
         Guid Id,
@@ -22,7 +29,12 @@ namespace Modules.ProgressPayment.Application.Features.Sozlesmeler.DTOs
         SozlesmeDurumu Durum,
         HesapProfiliDto Profil,
         decimal SozlesmeBedeli,
-        List<SozlesmeKalemiDto> Kalemler);
+        List<SozlesmeKalemiDto> Kalemler,
+        decimal IlkSozlesmeBedeli,
+        decimal IsArtisiOrani,
+        FiyatFarkiAyariDto? FiyatFarki,
+        List<IsProgramiAyiDto> IsProgrami,
+        List<OnayAsamasi> OnayAsamalari);
 
     public record SozlesmeListeDto(
         Guid Id,

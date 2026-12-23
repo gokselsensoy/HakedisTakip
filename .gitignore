@@ -424,3 +424,7 @@ ornek-raporlar/
 spikes/C-ifc-goruntuleyici/public/web-ifc/
 spikes/C-ifc-goruntuleyici/public/fragments-worker.mjs
 spikes/C-ifc-goruntuleyici/public/ornek/
+
+# Python (workers/, datasets/)
+.pytest_cache/
+.venv/

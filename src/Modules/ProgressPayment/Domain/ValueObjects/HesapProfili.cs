@@ -49,6 +49,12 @@ namespace Modules.ProgressPayment.Domain.ValueObjects
         /// <summary>Toplam gecikme cezasının ilk sözleşme bedeline oranla tavanı. 0 ise tavan yok.</summary>
         public decimal GecikmeCezasiTavanOrani { get; private set; }
 
+        /// <summary>Fiyat farkından kesilen teminat. Kamu: 0.06; özelde 0.</summary>
+        public decimal FiyatFarkiTeminatOrani { get; private set; }
+
+        /// <summary>İş artışının ilk sözleşme bedeline oranla sınırı. Kamu birim fiyat: 0.20; 0 ise sınır yok.</summary>
+        public decimal IsArtisiLimitOrani { get; private set; }
+
         private HesapProfili() { } // EF Core
 
         public HesapProfili(
@@ -64,7 +70,9 @@ namespace Modules.ProgressPayment.Domain.ValueObjects
             decimal avansTutari = 0,
             decimal avansMahsupKatsayisi = MevzuatVarsayilanlari.AvansMahsupKatsayisi,
             decimal gunlukGecikmeCezasiOrani = 0,
-            decimal gecikmeCezasiTavanOrani = 0)
+            decimal gecikmeCezasiTavanOrani = 0,
+            decimal fiyatFarkiTeminatOrani = 0,
+            decimal isArtisiLimitOrani = 0)
         {
             if (!Enum.IsDefined(mod)) throw Hata("Hesap modu geçersiz.");
             if (!Enum.IsDefined(aliciTuru)) throw Hata("Alıcı türü geçersiz.");
@@ -75,6 +83,8 @@ namespace Modules.ProgressPayment.Domain.ValueObjects
             OranKontrol(teminatOrani, "Teminat oranı");
             OranKontrol(gunlukGecikmeCezasiOrani, "Günlük gecikme cezası oranı");
             OranKontrol(gecikmeCezasiTavanOrani, "Gecikme cezası tavanı");
+            OranKontrol(fiyatFarkiTeminatOrani, "Fiyat farkı teminat oranı");
+            OranKontrol(isArtisiLimitOrani, "İş artışı sınırı");
             if (tevkifatEsigiKdvDahil < 0) throw Hata("Tevkifat eşiği negatif olamaz.");
             if (avansTutari < 0) throw Hata("Avans tutarı negatif olamaz.");
             if (avansMahsupKatsayisi < 1 || avansMahsupKatsayisi > 5) throw Hata("Avans mahsup katsayısı 1 ile 5 arasında olmalıdır.");
@@ -92,6 +102,8 @@ namespace Modules.ProgressPayment.Domain.ValueObjects
             AvansMahsupKatsayisi = avansMahsupKatsayisi;
             GunlukGecikmeCezasiOrani = gunlukGecikmeCezasiOrani;
             GecikmeCezasiTavanOrani = gecikmeCezasiTavanOrani;
+            FiyatFarkiTeminatOrani = fiyatFarkiTeminatOrani;
+            IsArtisiLimitOrani = isArtisiLimitOrani;
         }
 
         /// <summary>
@@ -119,7 +131,8 @@ namespace Modules.ProgressPayment.Domain.ValueObjects
             new(HesapModu.Kamu, MevzuatVarsayilanlari.KdvOrani, AliciTuru.BelirlenmisAlici, MevzuatVarsayilanlari.YapimIsiTevkifatOrani,
                 MevzuatVarsayilanlari.YapimIsiTevkifatKodu, MevzuatVarsayilanlari.TevkifatEsigiKdvDahil,
                 stopajOrani, MevzuatVarsayilanlari.KamuDamgaVergisiOrani, MevzuatVarsayilanlari.KamuTeminatOrani,
-                avansTutari, MevzuatVarsayilanlari.AvansMahsupKatsayisi, gunlukGecikmeCezasiOrani, gecikmeCezasiTavanOrani);
+                avansTutari, MevzuatVarsayilanlari.AvansMahsupKatsayisi, gunlukGecikmeCezasiOrani, gecikmeCezasiTavanOrani,
+                MevzuatVarsayilanlari.KamuFiyatFarkiTeminatOrani, MevzuatVarsayilanlari.KamuIsArtisiLimitOrani);
 
         /// <summary>
         /// Faz 1 öncesi sözleşme modelinden (yalnız teminat, KDV ve tevkifat oranı) dönüşüm. Eski davranış
@@ -152,6 +165,8 @@ namespace Modules.ProgressPayment.Domain.ValueObjects
             yield return AvansMahsupKatsayisi;
             yield return GunlukGecikmeCezasiOrani;
             yield return GecikmeCezasiTavanOrani;
+            yield return FiyatFarkiTeminatOrani;
+            yield return IsArtisiLimitOrani;
         }
     }
 }

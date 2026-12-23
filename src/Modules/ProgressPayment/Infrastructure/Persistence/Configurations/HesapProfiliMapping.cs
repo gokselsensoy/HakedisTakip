@@ -25,6 +25,8 @@ namespace Modules.ProgressPayment.Infrastructure.Persistence.Configurations
             o.Property(x => x.AvansMahsupKatsayisi).HasColumnName("AvansMahsupKatsayisi").HasPrecision(4, 2).IsRequired();
             o.Property(x => x.GunlukGecikmeCezasiOrani).HasColumnName("GunlukGecikmeCezasiOrani").HasPrecision(7, 6).IsRequired();
             o.Property(x => x.GecikmeCezasiTavanOrani).HasColumnName("GecikmeCezasiTavanOrani").HasPrecision(5, 4).IsRequired();
+            o.Property(x => x.FiyatFarkiTeminatOrani).HasColumnName("FiyatFarkiTeminatOrani").HasPrecision(5, 4).IsRequired();
+            o.Property(x => x.IsArtisiLimitOrani).HasColumnName("IsArtisiLimitOrani").HasPrecision(5, 4).IsRequired();
         }
     }
 }

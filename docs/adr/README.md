@@ -12,3 +12,4 @@ Her önemli teknik karar bağlamı, seçenekleri ve sonuçlarıyla burada tutulu
 | [006](006-ifc-eleman-eslemesi.md) | Revizyonlar arası eleman eşlemesi: GlobalId + yedek eşleme | Kabul |
 | [007](007-para-yuvarlama.md) | Para yuvarlama: kuruşa, sıfırdan uzağa; yayılan tutarlarda kümülatif fark | Kabul |
 | [008](008-moduler-yapi-uygulama.md) | Modüler yapının uygulanışı: kimlik, outbox, dağıtım | Kabul |
+| [009](009-modelden-metraj-uygulama.md) | Modelden metrajın uygulanışı: okuma sırası, isteğe bağlı geometri, hakedişe geçiş | Kabul |

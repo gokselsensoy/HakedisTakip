@@ -1,0 +1,2979 @@
+{
+ "schema": "IFC4",
+ "elements": [
+  {
+   "globalId": "0$sgCWMoPR$g9IdbICHtX9",
+   "volume": 21.714,
+   "surfaceArea": 296.96,
+   "sideArea": 2.31,
+   "topArea": 144.76,
+   "bottomArea": 144.76,
+   "formworkArea": 131.63,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    -0.2,
+    2.85
+   ],
+   "max": [
+    15.2,
+    9.2,
+    3.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "07grSmbx9N6eMuMdIiWS$D",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    8.8,
+    6.0
+   ],
+   "max": [
+    0.2,
+    9.2,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "08AweKLFfOQvpj9Lj00oxK",
+   "volume": 0.144,
+   "surfaceArea": 4.032,
+   "sideArea": 1.8,
+   "topArea": 0.12,
+   "bottomArea": 0.12,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    6.75,
+    8.96,
+    0.9
+   ],
+   "max": [
+    8.25,
+    9.04,
+    2.1
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "097XCfjInG1PfLmke8TzWo",
+   "volume": 2.3,
+   "surfaceArea": 25.84,
+   "sideArea": 11.5,
+   "topArea": 0.92,
+   "bottomArea": 0.92,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    8.9,
+    6.0
+   ],
+   "max": [
+    14.8,
+    9.1,
+    8.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0I2jqj90LMihkiR8MqJPtx",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.21,
+   "openingAreas": [],
+   "min": [
+    9.8,
+    4.3,
+    6.0
+   ],
+   "max": [
+    10.2,
+    4.7,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0IMwF7IBbPVwTLVA_2Rt4B",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    5.2,
+    8.875,
+    2.5
+   ],
+   "max": [
+    9.8,
+    9.125,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0IS888H4jGEQEPxjb4_sFA",
+   "volume": 1.94,
+   "surfaceArea": 23.32,
+   "sideArea": 9.7,
+   "topArea": 1.22,
+   "bottomArea": 1.22,
+   "formworkArea": null,
+   "openingAreas": [
+    1.8
+   ],
+   "min": [
+    5.2,
+    -0.1,
+    0.0
+   ],
+   "max": [
+    9.8,
+    0.1,
+    2.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0J$rkp12rJax2Iy1IH$QPj",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    -0.125,
+    8.5
+   ],
+   "max": [
+    14.8,
+    0.125,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0J10UroDTMCQkjxJM7IMCR",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    5.2,
+    -0.125,
+    8.5
+   ],
+   "max": [
+    9.8,
+    0.125,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0NUnOg41zLRANKa9AGRdoI",
+   "volume": 2.3,
+   "surfaceArea": 25.84,
+   "sideArea": 11.5,
+   "topArea": 0.92,
+   "bottomArea": 0.92,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    8.9,
+    3.0
+   ],
+   "max": [
+    14.8,
+    9.1,
+    5.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0OVzSgpnbM_fSwXUJ6pV5z",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    9.2,
+    -0.8,
+    -0.5
+   ],
+   "max": [
+    10.8,
+    0.8,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0PZe9FyR9SXv4kg04fFlkM",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    14.8,
+    4.3,
+    6.0
+   ],
+   "max": [
+    15.2,
+    4.7,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0USmndfr1Myfs9ZtzN_fl6",
+   "volume": 0.144,
+   "surfaceArea": 4.032,
+   "sideArea": 1.8,
+   "topArea": 0.12,
+   "bottomArea": 0.12,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    1.75,
+    -0.04,
+    3.9
+   ],
+   "max": [
+    3.25,
+    0.04,
+    5.1
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0V32Oj2qbVrgHtVsZEhLqN",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    14.875,
+    0.2,
+    8.5
+   ],
+   "max": [
+    15.125,
+    4.3,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0W5DfXjwHQ9hafgJ229sLM",
+   "volume": 0.144,
+   "surfaceArea": 4.032,
+   "sideArea": 1.8,
+   "topArea": 0.12,
+   "bottomArea": 0.12,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    6.75,
+    -0.04,
+    6.9
+   ],
+   "max": [
+    8.25,
+    0.04,
+    8.1
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0YrIzvr61QP9xFp_r0MNXa",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    9.875,
+    4.7,
+    8.5
+   ],
+   "max": [
+    10.125,
+    8.8,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0_YJtpkjrKTBmeI7CV_PnU",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    8.8,
+    3.0
+   ],
+   "max": [
+    0.2,
+    9.2,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0_scnZo0XP6g01H47tSAnl",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    14.9,
+    4.7,
+    0.0
+   ],
+   "max": [
+    15.1,
+    8.8,
+    2.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0bzE8JkM1Nte9wvruDGWqJ",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    -0.1,
+    0.2,
+    0.0
+   ],
+   "max": [
+    0.1,
+    4.3,
+    2.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0c8i_oWxLN08CcxFifBIVx",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    4.8,
+    8.8,
+    3.0
+   ],
+   "max": [
+    5.2,
+    9.2,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0f8xInnj1UmOXVTCkTIih5",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    -0.125,
+    4.7,
+    5.5
+   ],
+   "max": [
+    0.125,
+    8.8,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0iWmpRXKvLvAM6itcBAtjS",
+   "volume": 2.3,
+   "surfaceArea": 25.84,
+   "sideArea": 11.5,
+   "topArea": 0.92,
+   "bottomArea": 0.92,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    8.9,
+    0.0
+   ],
+   "max": [
+    14.8,
+    9.1,
+    2.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0j0zZiuaHN6OZUhKeinsIc",
+   "volume": 1.94,
+   "surfaceArea": 23.32,
+   "sideArea": 9.7,
+   "topArea": 1.22,
+   "bottomArea": 1.22,
+   "formworkArea": null,
+   "openingAreas": [
+    1.8
+   ],
+   "min": [
+    5.2,
+    -0.1,
+    3.0
+   ],
+   "max": [
+    9.8,
+    0.1,
+    5.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0jv2RWagDK1RGSnSU$gL0R",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    -0.8,
+    -0.8,
+    -0.5
+   ],
+   "max": [
+    0.8,
+    0.8,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0kwGP$ej5R1vW0m733IMiF",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    9.875,
+    0.2,
+    8.5
+   ],
+   "max": [
+    10.125,
+    4.3,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0lnqX$O9bNZAdqStGIqSUX",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    14.8,
+    8.8,
+    6.0
+   ],
+   "max": [
+    15.2,
+    9.2,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0lpVUON21OBeI0_GskNXD5",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    -0.125,
+    5.5
+   ],
+   "max": [
+    14.8,
+    0.125,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0ndwrfzcPLwRg_J$Gvg_Cq",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    9.8,
+    8.8,
+    0.0
+   ],
+   "max": [
+    10.2,
+    9.2,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0np4VCFgbVmReRLoXNfCEG",
+   "volume": 2.3,
+   "surfaceArea": 25.84,
+   "sideArea": 11.5,
+   "topArea": 0.92,
+   "bottomArea": 0.92,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    8.9,
+    6.0
+   ],
+   "max": [
+    4.8,
+    9.1,
+    8.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0pvb5mpDjHcQRqSLXi8ula",
+   "volume": 1.94,
+   "surfaceArea": 23.32,
+   "sideArea": 9.7,
+   "topArea": 1.22,
+   "bottomArea": 1.22,
+   "formworkArea": null,
+   "openingAreas": [
+    1.8
+   ],
+   "min": [
+    5.2,
+    8.9,
+    6.0
+   ],
+   "max": [
+    9.8,
+    9.1,
+    8.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0qN7394lfSTvNbFZyNFgC0",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    5.2,
+    4.375,
+    8.5
+   ],
+   "max": [
+    9.8,
+    4.625,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0rOFSSyjDN8P3bMwdZylqd",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    14.875,
+    4.7,
+    2.5
+   ],
+   "max": [
+    15.125,
+    8.8,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0u3NBlLA5R3xawJxCeObHk",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    4.3,
+    0.0
+   ],
+   "max": [
+    0.2,
+    4.7,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0uFfnye$XG6O6hm2EIPA0c",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    9.875,
+    0.2,
+    2.5
+   ],
+   "max": [
+    10.125,
+    4.3,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0uUh0uCQrI7vBHYxdkBgqT",
+   "volume": 0.35,
+   "surfaceArea": 4.975,
+   "sideArea": 1.4,
+   "topArea": 1.0,
+   "bottomArea": 1.0,
+   "formworkArea": 3.8,
+   "openingAreas": [],
+   "min": [
+    4.875,
+    4.8,
+    2.5
+   ],
+   "max": [
+    5.125,
+    8.8,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0udDReTgfOVBzIG75Jgbas",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    14.8,
+    -0.2,
+    3.0
+   ],
+   "max": [
+    15.2,
+    0.2,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0vzcgu7iDG0RLRRIJlBLvO",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    -0.125,
+    0.2,
+    2.5
+   ],
+   "max": [
+    0.125,
+    4.3,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0wKIqh6oDIffkBcfSNxq2O",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    -0.125,
+    4.7,
+    2.5
+   ],
+   "max": [
+    0.125,
+    8.8,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "0xIi$AKgzO5Ai6xKEk5KaH",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    9.8,
+    8.8,
+    6.0
+   ],
+   "max": [
+    10.2,
+    9.2,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "10_GY_YX1GSg2kz1lLG1qA",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    5.2,
+    -0.125,
+    2.5
+   ],
+   "max": [
+    9.8,
+    0.125,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "12BRvZGhLGxBHYYMvAhlm4",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    4.375,
+    5.5
+   ],
+   "max": [
+    4.8,
+    4.625,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "13RM7Kl1PV$wGlPmQKn0WN",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.21,
+   "openingAreas": [],
+   "min": [
+    4.8,
+    4.3,
+    3.0
+   ],
+   "max": [
+    5.2,
+    4.7,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "15d6bPDJ1MagA8WfadYn0$",
+   "volume": 1.94,
+   "surfaceArea": 23.32,
+   "sideArea": 9.7,
+   "topArea": 1.22,
+   "bottomArea": 1.22,
+   "formworkArea": null,
+   "openingAreas": [
+    1.8
+   ],
+   "min": [
+    5.2,
+    8.9,
+    3.0
+   ],
+   "max": [
+    9.8,
+    9.1,
+    5.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "15pdIp_YrO4O_3YCv0w$S0",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    4.8,
+    8.8,
+    6.0
+   ],
+   "max": [
+    5.2,
+    9.2,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "16kBiyLSjV7ve8W4OzSGTp",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    8.8,
+    0.0
+   ],
+   "max": [
+    0.2,
+    9.2,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "188Jh6LbnN9uCsDvtMOMj7",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    9.2,
+    3.7,
+    -0.5
+   ],
+   "max": [
+    10.8,
+    5.3,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1CxLhhIXjM8gh4sviLmpSK",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    9.875,
+    4.7,
+    5.5
+   ],
+   "max": [
+    10.125,
+    8.8,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1FrE1ulufO_BupdovHAfki",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    14.875,
+    4.7,
+    5.5
+   ],
+   "max": [
+    15.125,
+    8.8,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1KRIv0SyfPJeI04dhcXulm",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    4.875,
+    4.7,
+    8.5
+   ],
+   "max": [
+    5.125,
+    8.8,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1LOlS5p49QvgoBRVGZQWjM",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    -0.2,
+    0.0
+   ],
+   "max": [
+    0.2,
+    0.2,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1N$NZFOqTGARv7I_hm$Wqi",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    -0.8,
+    3.7,
+    -0.5
+   ],
+   "max": [
+    0.8,
+    5.3,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1R1cavcJPLmw23QDoLtUXB",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    4.8,
+    8.8,
+    0.0
+   ],
+   "max": [
+    5.2,
+    9.2,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1TakgP$bTR2RGkylD2mZP1",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    14.875,
+    4.7,
+    8.5
+   ],
+   "max": [
+    15.125,
+    8.8,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1TiNmfjAjRUxvPCPmc_mjh",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    5.2,
+    4.375,
+    5.5
+   ],
+   "max": [
+    9.8,
+    4.625,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1VFAfFDuzTVxRqjwdYE2bF",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    14.2,
+    -0.8,
+    -0.5
+   ],
+   "max": [
+    15.8,
+    0.8,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1Vpg0e$YbMAex0ME1MTkb8",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    14.2,
+    8.2,
+    -0.5
+   ],
+   "max": [
+    15.8,
+    9.8,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1_9ISMERXVjeZZfrkKioBE",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    9.875,
+    4.7,
+    2.5
+   ],
+   "max": [
+    10.125,
+    8.8,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1_iWQgS79Hm9XDsdbQA1M7",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    9.8,
+    -0.2,
+    0.0
+   ],
+   "max": [
+    10.2,
+    0.2,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1ae1rvYr5Vtfx7LvqJ_Ii2",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    -0.125,
+    5.5
+   ],
+   "max": [
+    4.8,
+    0.125,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1jfQ0yEufHNfsvTD0SC3c1",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    -0.125,
+    0.2,
+    8.5
+   ],
+   "max": [
+    0.125,
+    4.3,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1lGFuU_s1U9e5VGpwfhjLZ",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    4.2,
+    3.7,
+    -0.5
+   ],
+   "max": [
+    5.8,
+    5.3,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1ldczx$2DQ2wRbiq9ns3QM",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    -0.125,
+    8.5
+   ],
+   "max": [
+    4.8,
+    0.125,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1meSoaw3DOWhbt5$y9Hwjq",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    4.875,
+    0.2,
+    8.5
+   ],
+   "max": [
+    5.125,
+    4.3,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1oT75owoDQ_wbEkxXlWp9G",
+   "volume": 0.39375,
+   "surfaceArea": 5.575,
+   "sideArea": 1.575,
+   "topArea": 1.125,
+   "bottomArea": 1.125,
+   "formworkArea": 4.275,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    4.375,
+    2.5
+   ],
+   "max": [
+    4.7,
+    4.625,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1p6_hEgvPOzvWcoSHB$lr1",
+   "volume": 2.3,
+   "surfaceArea": 25.84,
+   "sideArea": 11.5,
+   "topArea": 0.92,
+   "bottomArea": 0.92,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    -0.1,
+    0.0
+   ],
+   "max": [
+    4.8,
+    0.1,
+    2.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1t6w3LmSbGQw_LkVbNIf_N",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    14.9,
+    0.2,
+    3.0
+   ],
+   "max": [
+    15.1,
+    4.3,
+    5.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "1vexmIcnPHkOmvauJ29uoY",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    4.8,
+    -0.2,
+    6.0
+   ],
+   "max": [
+    5.2,
+    0.2,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2$xM9z$_LUW9vtk6UVOOnT",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    4.375,
+    8.5
+   ],
+   "max": [
+    4.8,
+    4.625,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "21te2uCEDRcBO6IStOC1j$",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.21,
+   "openingAreas": [],
+   "min": [
+    9.8,
+    4.3,
+    3.0
+   ],
+   "max": [
+    10.2,
+    4.7,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "231P5ObyvL3ePWCYRi03kJ",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    4.3,
+    3.0
+   ],
+   "max": [
+    0.2,
+    4.7,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "25ZY5O3a1UawtXvgJXOVLs",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    14.8,
+    8.8,
+    0.0
+   ],
+   "max": [
+    15.2,
+    9.2,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "25do5Gdo9Huv0cy1EwXtjZ",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    14.875,
+    0.2,
+    5.5
+   ],
+   "max": [
+    15.125,
+    4.3,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2C7dK7jcLHvAU4ouHOMnKc",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    -0.1,
+    4.7,
+    3.0
+   ],
+   "max": [
+    0.1,
+    8.8,
+    5.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2DAo40GYrL0xxduQ$cedce",
+   "volume": 2.3,
+   "surfaceArea": 25.84,
+   "sideArea": 11.5,
+   "topArea": 0.92,
+   "bottomArea": 0.92,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    -0.1,
+    3.0
+   ],
+   "max": [
+    14.8,
+    0.1,
+    5.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2EFVVOsnLKzwWuKUgWW22w",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    9.8,
+    -0.2,
+    3.0
+   ],
+   "max": [
+    10.2,
+    0.2,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2FYiPIE3XK0gUc2$jvdBJJ",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    4.8,
+    -0.2,
+    3.0
+   ],
+   "max": [
+    5.2,
+    0.2,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2HF04xS2XMsPr4sRaPUSMa",
+   "volume": 1.026,
+   "surfaceArea": 7.56,
+   "sideArea": 1.71,
+   "topArea": 0.36,
+   "bottomArea": 0.36,
+   "formworkArea": 6.49,
+   "openingAreas": [],
+   "min": [
+    4.7,
+    4.2,
+    0.0
+   ],
+   "max": [
+    5.3,
+    4.8,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2HkblMnjTG_veJ9BRcXoWq",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    14.9,
+    4.7,
+    6.0
+   ],
+   "max": [
+    15.1,
+    8.8,
+    8.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2JKRYMEH9NVhQjylXS2zre",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    5.2,
+    -0.125,
+    5.5
+   ],
+   "max": [
+    9.8,
+    0.125,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2LwGuoR9TTCeHQwVtEjzZL",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    4.375,
+    8.5
+   ],
+   "max": [
+    14.8,
+    4.625,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2OeRt1nvPLrOXXeKn6LYdK",
+   "volume": 0.144,
+   "surfaceArea": 4.032,
+   "sideArea": 1.8,
+   "topArea": 0.12,
+   "bottomArea": 0.12,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    6.75,
+    8.96,
+    6.9
+   ],
+   "max": [
+    8.25,
+    9.04,
+    8.1
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2QMX87KyjGWeHe2kB4X5j$",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    14.9,
+    0.2,
+    0.0
+   ],
+   "max": [
+    15.1,
+    4.3,
+    2.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2QQiw7$IHS09CvucX5W3I8",
+   "volume": 21.714,
+   "surfaceArea": 296.96,
+   "sideArea": 2.31,
+   "topArea": 144.76,
+   "bottomArea": 144.76,
+   "formworkArea": 131.73,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    -0.2,
+    5.85
+   ],
+   "max": [
+    15.2,
+    9.2,
+    6.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2S$De3BVfPWeSz0nIsVEEj",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    -0.1,
+    4.7,
+    6.0
+   ],
+   "max": [
+    0.1,
+    8.8,
+    8.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2TEh5KOcvSyeucZ03zaaSR",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    -0.8,
+    8.2,
+    -0.5
+   ],
+   "max": [
+    0.8,
+    9.8,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2TptOvGbPRQeVZnRthj8PE",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    14.9,
+    4.7,
+    3.0
+   ],
+   "max": [
+    15.1,
+    8.8,
+    5.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2bGskz3LPNCQMKNZPR7PED",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    -0.125,
+    2.5
+   ],
+   "max": [
+    4.8,
+    0.125,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2fjmmvNNzN9B1cKxJCU7Qe",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.21,
+   "openingAreas": [],
+   "min": [
+    9.8,
+    4.3,
+    0.0
+   ],
+   "max": [
+    10.2,
+    4.7,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2hW2PEBl9HQwqxvqvJxlPA",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    9.875,
+    0.2,
+    5.5
+   ],
+   "max": [
+    10.125,
+    4.3,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2hd9ov5kXI$QsjjZsLx27a",
+   "volume": 0.144,
+   "surfaceArea": 4.032,
+   "sideArea": 1.8,
+   "topArea": 0.12,
+   "bottomArea": 0.12,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    6.75,
+    -0.04,
+    0.9
+   ],
+   "max": [
+    8.25,
+    0.04,
+    2.1
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2l8juWNYnJqeRw4PD$6T1J",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    14.9,
+    0.2,
+    6.0
+   ],
+   "max": [
+    15.1,
+    4.3,
+    8.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2m2g0Lc3fMKe4s0HO9Vz$m",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    8.875,
+    2.5
+   ],
+   "max": [
+    4.8,
+    9.125,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2nZrwDJu9I98RDPFXs5loR",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    14.8,
+    -0.2,
+    0.0
+   ],
+   "max": [
+    15.2,
+    0.2,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2qc1SWYL9LHfa0UJedRlen",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    8.875,
+    2.5
+   ],
+   "max": [
+    14.8,
+    9.125,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2rJa2zjoTIlgYzSQt32f2y",
+   "volume": 0.35,
+   "surfaceArea": 4.975,
+   "sideArea": 1.4,
+   "topArea": 1.0,
+   "bottomArea": 1.0,
+   "formworkArea": 3.8,
+   "openingAreas": [],
+   "min": [
+    4.875,
+    0.2,
+    2.5
+   ],
+   "max": [
+    5.125,
+    4.2,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2riwWiK2rMdu9k7L$AJz2i",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    4.375,
+    2.5
+   ],
+   "max": [
+    14.8,
+    4.625,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2tKZlLguvNaBxyGWLlGuln",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    9.2,
+    8.2,
+    -0.5
+   ],
+   "max": [
+    10.8,
+    9.8,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2tYt5eqoDP2hEZohhKSbRA",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    -0.1,
+    0.2,
+    6.0
+   ],
+   "max": [
+    0.1,
+    4.3,
+    8.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2tuCoora9VYhxq2Dzcxz99",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    14.2,
+    3.7,
+    -0.5
+   ],
+   "max": [
+    15.8,
+    5.3,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2wt7P3PAjGUwDBiJ$P3Axy",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    8.875,
+    5.5
+   ],
+   "max": [
+    14.8,
+    9.125,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "2xTP5npCrRyhNcqXVmgsTd",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    9.8,
+    8.8,
+    3.0
+   ],
+   "max": [
+    10.2,
+    9.2,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "30HcegiMnQRRVRp9fh_KSX",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    14.875,
+    0.2,
+    2.5
+   ],
+   "max": [
+    15.125,
+    4.3,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "31UrgiAZ1Qf9g0ozrQ2_T0",
+   "volume": 2.3,
+   "surfaceArea": 25.84,
+   "sideArea": 11.5,
+   "topArea": 0.92,
+   "bottomArea": 0.92,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    -0.1,
+    6.0
+   ],
+   "max": [
+    14.8,
+    0.1,
+    8.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "322np3uYjHX8W0KfYUkPLd",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    14.8,
+    8.8,
+    3.0
+   ],
+   "max": [
+    15.2,
+    9.2,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "35QKmJgCjONeIQ5L8tT4Q4",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    -0.125,
+    2.5
+   ],
+   "max": [
+    14.8,
+    0.125,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "35TnmVS2DPwht92sI0xBIP",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    4.875,
+    4.7,
+    5.5
+   ],
+   "max": [
+    5.125,
+    8.8,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3AKfbrtzrNcOASdQ1mon3K",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    4.875,
+    0.2,
+    5.5
+   ],
+   "max": [
+    5.125,
+    4.3,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3IBv6_P8LVteNICz1YHXSb",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    4.375,
+    5.5
+   ],
+   "max": [
+    14.8,
+    4.625,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3Jc$u7fOzLWRU1e$3BF2cz",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    14.8,
+    -0.2,
+    6.0
+   ],
+   "max": [
+    15.2,
+    0.2,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3LtPx_ZXTQ8gZjiWRYap6R",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    9.8,
+    -0.2,
+    6.0
+   ],
+   "max": [
+    10.2,
+    0.2,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3OJ0fhoaDTqRS_F5HMtmcS",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    4.2,
+    -0.8,
+    -0.5
+   ],
+   "max": [
+    5.8,
+    0.8,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3RHmhqdqfRMuS7eMWcmhtg",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    14.8,
+    4.3,
+    0.0
+   ],
+   "max": [
+    15.2,
+    4.7,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3WZHv3DjHUDQNCqg5JZ_tU",
+   "volume": 1.28,
+   "surfaceArea": 8.32,
+   "sideArea": 0.8,
+   "topArea": 2.56,
+   "bottomArea": 2.56,
+   "formworkArea": 3.2,
+   "openingAreas": [],
+   "min": [
+    4.2,
+    8.2,
+    -0.5
+   ],
+   "max": [
+    5.8,
+    9.8,
+    0.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3_yujoa6fIVgVsDyZiCmYW",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.21,
+   "openingAreas": [],
+   "min": [
+    4.8,
+    4.3,
+    6.0
+   ],
+   "max": [
+    5.2,
+    4.7,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3aUefasPfHKP4zAtKJIa6f",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    5.2,
+    8.875,
+    5.5
+   ],
+   "max": [
+    9.8,
+    9.125,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3ag5_XiH5VOObIoTZtCxHT",
+   "volume": 0.144,
+   "surfaceArea": 4.032,
+   "sideArea": 1.8,
+   "topArea": 0.12,
+   "bottomArea": 0.12,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    6.75,
+    8.96,
+    3.9
+   ],
+   "max": [
+    8.25,
+    9.04,
+    5.1
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3bAF$F32bUDhweqwxfsX3r",
+   "volume": 0.39375,
+   "surfaceArea": 5.575,
+   "sideArea": 1.575,
+   "topArea": 1.125,
+   "bottomArea": 1.125,
+   "formworkArea": 4.275,
+   "openingAreas": [],
+   "min": [
+    5.3,
+    4.375,
+    2.5
+   ],
+   "max": [
+    9.8,
+    4.625,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3bX7UD8erUMOszbXMDMQ9_",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    -0.125,
+    0.2,
+    5.5
+   ],
+   "max": [
+    0.125,
+    4.3,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3bhswosvvKTQR8wHaUyxk1",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    4.3,
+    6.0
+   ],
+   "max": [
+    0.2,
+    4.7,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3d3En0QVjJH9XPQlSHXb_8",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    -0.1,
+    0.2,
+    3.0
+   ],
+   "max": [
+    0.1,
+    4.3,
+    5.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3g35pL3I5TkP3WdTLosjSh",
+   "volume": 0.144,
+   "surfaceArea": 4.032,
+   "sideArea": 1.8,
+   "topArea": 0.12,
+   "bottomArea": 0.12,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    6.75,
+    -0.04,
+    3.9
+   ],
+   "max": [
+    8.25,
+    0.04,
+    5.1
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3iLxvRN1fLJ9Mfbw$GmABs",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    10.2,
+    8.875,
+    8.5
+   ],
+   "max": [
+    14.8,
+    9.125,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3j4Fkt15XGsgk__jMo4NJ2",
+   "volume": 21.714,
+   "surfaceArea": 296.96,
+   "sideArea": 2.31,
+   "topArea": 144.76,
+   "bottomArea": 144.76,
+   "formworkArea": 131.73,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    -0.2,
+    8.85
+   ],
+   "max": [
+    15.2,
+    9.2,
+    9.0
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3jFrpOkfjRz8TRlWdbV5Ax",
+   "volume": 1.94,
+   "surfaceArea": 23.32,
+   "sideArea": 9.7,
+   "topArea": 1.22,
+   "bottomArea": 1.22,
+   "formworkArea": null,
+   "openingAreas": [
+    1.8
+   ],
+   "min": [
+    0.2,
+    -0.1,
+    3.0
+   ],
+   "max": [
+    4.8,
+    0.1,
+    5.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3jSUEYrCvQRAzvXh_PST2V",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    -0.2,
+    6.0
+   ],
+   "max": [
+    0.2,
+    0.2,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3k6AgYq6jUXflQkED7X3aX",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    8.875,
+    8.5
+   ],
+   "max": [
+    4.8,
+    9.125,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3nAWzkutrOlAbnvzJvR0b7",
+   "volume": 2.05,
+   "surfaceArea": 23.14,
+   "sideArea": 10.25,
+   "topArea": 0.82,
+   "bottomArea": 0.82,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    -0.1,
+    4.7,
+    0.0
+   ],
+   "max": [
+    0.1,
+    8.8,
+    2.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3oVsC7Yw5N39eSXkxWxZ2Y",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.385,
+   "openingAreas": [],
+   "min": [
+    -0.2,
+    -0.2,
+    3.0
+   ],
+   "max": [
+    0.2,
+    0.2,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3o_jBBo3zJLgaIkaUFQ9Q4",
+   "volume": 1.94,
+   "surfaceArea": 23.32,
+   "sideArea": 9.7,
+   "topArea": 1.22,
+   "bottomArea": 1.22,
+   "formworkArea": null,
+   "openingAreas": [
+    1.8
+   ],
+   "min": [
+    5.2,
+    -0.1,
+    6.0
+   ],
+   "max": [
+    9.8,
+    0.1,
+    8.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3ocqpy_qrTjxWejUpJe298",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    14.8,
+    4.3,
+    3.0
+   ],
+   "max": [
+    15.2,
+    4.7,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3ue6dTeR9KEAyTMn6BEXPY",
+   "volume": 2.3,
+   "surfaceArea": 25.84,
+   "sideArea": 11.5,
+   "topArea": 0.92,
+   "bottomArea": 0.92,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    -0.1,
+    6.0
+   ],
+   "max": [
+    4.8,
+    0.1,
+    8.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3v3bz60v1R1xgxCsb9DjJ2",
+   "volume": 2.3,
+   "surfaceArea": 25.84,
+   "sideArea": 11.5,
+   "topArea": 0.92,
+   "bottomArea": 0.92,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    8.9,
+    0.0
+   ],
+   "max": [
+    4.8,
+    9.1,
+    2.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3vNZBmuh1QQgVjqFSxMNoO",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    8.875,
+    5.5
+   ],
+   "max": [
+    4.8,
+    9.125,
+    5.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3vbGemIJXVdeo_vrzrdOw9",
+   "volume": 1.94,
+   "surfaceArea": 23.32,
+   "sideArea": 9.7,
+   "topArea": 1.22,
+   "bottomArea": 1.22,
+   "formworkArea": null,
+   "openingAreas": [
+    1.8
+   ],
+   "min": [
+    5.2,
+    8.9,
+    0.0
+   ],
+   "max": [
+    9.8,
+    9.1,
+    2.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3wCO4kAEnMKQIX9lo8sugn",
+   "volume": 0.456,
+   "surfaceArea": 4.88,
+   "sideArea": 1.14,
+   "topArea": 0.16,
+   "bottomArea": 0.16,
+   "formworkArea": 4.2975,
+   "openingAreas": [],
+   "min": [
+    4.8,
+    -0.2,
+    0.0
+   ],
+   "max": [
+    5.2,
+    0.2,
+    2.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3wfUwharvSCg2u_VYwqhlY",
+   "volume": 0.4025,
+   "surfaceArea": 5.695,
+   "sideArea": 1.61,
+   "topArea": 1.15,
+   "bottomArea": 1.15,
+   "formworkArea": 4.37,
+   "openingAreas": [],
+   "min": [
+    5.2,
+    8.875,
+    8.5
+   ],
+   "max": [
+    9.8,
+    9.125,
+    8.85
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3yIP1zb6XGQxWWUZ$jfhX3",
+   "volume": 2.3,
+   "surfaceArea": 25.84,
+   "sideArea": 11.5,
+   "topArea": 0.92,
+   "bottomArea": 0.92,
+   "formworkArea": null,
+   "openingAreas": [],
+   "min": [
+    0.2,
+    8.9,
+    3.0
+   ],
+   "max": [
+    4.8,
+    9.1,
+    5.5
+   ],
+   "isClosed": true
+  },
+  {
+   "globalId": "3zNNIF5hfV09q9KUfGG3to",
+   "volume": 0.35875,
+   "surfaceArea": 5.095,
+   "sideArea": 1.435,
+   "topArea": 1.025,
+   "bottomArea": 1.025,
+   "formworkArea": 3.895,
+   "openingAreas": [],
+   "min": [
+    -0.125,
+    4.7,
+    8.5
+   ],
+   "max": [
+    0.125,
+    8.8,
+    8.85
+   ],
+   "isClosed": true
+  }
+ ],
+ "readiness": {
+  "score": 100,
+  "checks": [
+   {
+    "name": "Kat ataması",
+    "description": "Her eleman bir kata bağlı olmalı",
+    "applicable": 131,
+    "passed": 131,
+    "failed": []
+   },
+   {
+    "name": "Malzeme",
+    "description": "Her elemanın malzemesi yazılı olmalı",
+    "applicable": 131,
+    "passed": 131,
+    "failed": []
+   },
+   {
+    "name": "Beton sınıfı",
+    "description": "Betonarme elemanlarda Pset_ConcreteElementGeneral.StrengthClass dolu olmalı",
+    "applicable": 102,
+    "passed": 102,
+    "failed": []
+   },
+   {
+    "name": "Hacim: IFCCOLUMN",
+    "description": "Qto_ColumnBaseQuantities.NetVolume dolu olmalı",
+    "applicable": 36,
+    "passed": 36,
+    "failed": []
+   },
+   {
+    "name": "Hacim: IFCBEAM",
+    "description": "Qto_BeamBaseQuantities.NetVolume dolu olmalı",
+    "applicable": 51,
+    "passed": 51,
+    "failed": []
+   },
+   {
+    "name": "Hacim: IFCSLAB",
+    "description": "Qto_SlabBaseQuantities.NetVolume dolu olmalı",
+    "applicable": 3,
+    "passed": 3,
+    "failed": []
+   },
+   {
+    "name": "Hacim: IFCFOOTING",
+    "description": "Qto_FootingBaseQuantities.NetVolume dolu olmalı",
+    "applicable": 12,
+    "passed": 12,
+    "failed": []
+   },
+   {
+    "name": "Hacim: IFCWALL",
+    "description": "Qto_WallBaseQuantities.NetVolume dolu olmalı",
+    "applicable": 29,
+    "passed": 29,
+    "failed": []
+   }
+  ]
+ },
+ "milliseconds": 0
+}

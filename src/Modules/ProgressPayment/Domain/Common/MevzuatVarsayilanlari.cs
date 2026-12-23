@@ -40,6 +40,15 @@ namespace Modules.ProgressPayment.Domain.Common
         /// <summary>Avans mahsup oranı = avans oranı × bu katsayı (%20 avans → %30 mahsup).</summary>
         public const decimal AvansMahsupKatsayisi = 1.5m;
 
+        /// <summary>Kamuda fiyat farkı tutarından kesilen ek kesin teminat.</summary>
+        public const decimal KamuFiyatFarkiTeminatOrani = 0.06m;
+
+        /// <summary>Birim fiyatlı kamu işinde sözleşme bedeline göre iş artışı sınırı (anahtar teslimde %10).</summary>
+        public const decimal KamuIsArtisiLimitOrani = 0.20m;
+
+        /// <summary>Fiyat farkı formülündeki sabit katsayı B (Esaslar md. 5/2-c).</summary>
+        public const decimal FiyatFarkiBKatsayisi = 0.90m;
+
         /// <summary>Kamu ödemelerinde SGK borcu sorgusu sınırı (15.11.2026 sonrası ilanlar).</summary>
         public const decimal KamuSgkBorcSiniri = 50_000m;
 

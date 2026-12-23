@@ -21,7 +21,7 @@ import { DateInput } from '@mantine/dates'
 import { useForm } from '@mantine/form'
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
-import { IconCheck, IconInfoCircle, IconPlus, IconTrash } from '@tabler/icons-react'
+import { IconCheck, IconFileImport, IconInfoCircle, IconPlus, IconTrash } from '@tabler/icons-react'
 import dayjs from 'dayjs'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -35,9 +35,12 @@ import {
   useSozlesmeKalemiSil,
 } from '../api/hooks'
 import type { HakedisListe, Sozlesme } from '../api/types'
+import { IsDegisiklikleri } from '../components/IsDegisiklikleri'
+import { KalemDosyasiModal } from '../components/KalemDosyasiModal'
+import { SozlesmeAyarlari } from '../components/SozlesmeAyarlari'
 import { BosDurum, HakedisDurumRozeti, OzetKarti, SayfaBasligi, SorguDurumu, SozlesmeDurumRozeti } from '../components/Ortak'
 import { basariBildir } from '../lib/bildirim'
-import { formatMiktar, formatOran, formatPara, formatTarih } from '../lib/format'
+import { asamaEtiketi, formatMiktar, formatOran, formatPara, formatTarih } from '../lib/format'
 import { useYetki } from '../lib/oturum'
 
 export function SozlesmeDetayPage() {
@@ -125,14 +128,18 @@ function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
       </SimpleGrid>
 
       <Stack gap="lg">
+        <SozlesmeAyarlari sozlesme={s} />
         <KalemlerBolumu sozlesme={s} />
         {taslak ? (
-          <Alert icon={<IconInfoCircle />} color="gold.7" radius="md">
+          <Alert icon={<IconInfoCircle />} color="gold" radius="md">
             İş kalemlerini (poz, birim fiyat, miktar) ekledikten sonra sözleşmeyi aktifleştirin. Hakediş sadece aktif
             sözleşmelere yapılabilir.
           </Alert>
         ) : (
-          <HakedislerBolumu sozlesme={s} />
+          <>
+            <HakedislerBolumu sozlesme={s} />
+            <IsDegisiklikleri sozlesme={s} />
+          </>
         )}
       </Stack>
     </>
@@ -170,6 +177,7 @@ function KalemlerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
   const ekle = useSozlesmeKalemiEkle(s.id)
   const sil = useSozlesmeKalemiSil(s.id)
   const taslak = useYetki('ManageContracts') && s.durum === 'Taslak'
+  const [dosyaAcik, dosya] = useDisclosure()
 
   const form = useForm<KalemFormu>({
     initialValues: { pozNo: '', tanim: '', birim: '', miktar: '', birimFiyat: '' },
@@ -192,9 +200,17 @@ function KalemlerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
 
   return (
     <Paper withBorder p="md">
-      <Title order={4} className="hk-section-title" mb="sm">
-        İş kalemleri (birim fiyat cetveli)
-      </Title>
+      <Group justify="space-between" mb="sm">
+        <Title order={4} className="hk-section-title">
+          İş kalemleri (birim fiyat cetveli)
+        </Title>
+        {taslak && (
+          <Button variant="light" leftSection={<IconFileImport size={16} />} onClick={dosya.open}>
+            Excel’den al
+          </Button>
+        )}
+      </Group>
+      {dosyaAcik && <KalemDosyasiModal sozlesmeId={s.id} onKapat={dosya.close} />}
       {s.kalemler.length ? (
         <Table>
           <Table.Thead>
@@ -214,7 +230,14 @@ function KalemlerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
                 <Table.Td fw={600}>{k.pozNo}</Table.Td>
                 <Table.Td>{k.tanim}</Table.Td>
                 <Table.Td>{k.birim}</Table.Td>
-                <Table.Td ta="right">{formatMiktar(k.miktar)}</Table.Td>
+                <Table.Td ta="right">
+                  {formatMiktar(k.miktar)}
+                  {k.miktar !== k.ilkMiktar && (
+                    <Text size="xs" c="dimmed">
+                      ilk: {formatMiktar(k.ilkMiktar)}
+                    </Text>
+                  )}
+                </Table.Td>
                 <Table.Td ta="right">{formatPara(k.birimFiyat)}</Table.Td>
                 <Table.Td ta="right">{formatPara(k.tutar)}</Table.Td>
                 {taslak && (
@@ -335,6 +358,11 @@ function HakedislerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
                   </Table.Td>
                   <Table.Td>
                     <HakedisDurumRozeti durum={h.durum} />
+                    {h.bekleyenAsama && (
+                      <Text size="xs" c="dimmed">
+                        {asamaEtiketi[h.bekleyenAsama]}
+                      </Text>
+                    )}
                   </Table.Td>
                   <Table.Td ta="right">{formatPara(h.buDonemIsTutari)}</Table.Td>
                   <Table.Td ta="right" fw={600}>

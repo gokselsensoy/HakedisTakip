@@ -1,19 +1,31 @@
 import { Alert, Button, Center, Loader, Stack } from '@mantine/core'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { ApiError } from './api/client'
 import { useOturum } from './api/hooks'
 import { Layout } from './components/Layout'
 import { OturumContext } from './lib/oturum'
 import { BirimFiyatlarPage } from './pages/BirimFiyatlarPage'
+import { DavetPage } from './pages/DavetPage'
+import { DenetimPage } from './pages/DenetimPage'
+import { EndekslerPage } from './pages/EndekslerPage'
+import { EslemePage } from './pages/EslemePage'
 import { GirisPage } from './pages/GirisPage'
 import { HakedisDetayPage } from './pages/HakedisDetayPage'
+import { KullanicilarPage } from './pages/KullanicilarPage'
+import { ModellerPage } from './pages/ModellerPage'
+import { ModelMetrajPage } from './pages/ModelMetrajPage'
 import { ProjelerPage } from './pages/ProjelerPage'
+import { RevizyonFarkiPage } from './pages/RevizyonFarkiPage'
 import { SozlesmeDetayPage } from './pages/SozlesmeDetayPage'
 import { SozlesmelerPage } from './pages/SozlesmelerPage'
 import { TaseronlarPage } from './pages/TaseronlarPage'
 
 export default function App() {
   const oturum = useOturum()
+  const { pathname } = useLocation()
+
+  // Davet, oturum açık olsun olmasın aynı sayfadan kabul edilir.
+  if (pathname === '/davet') return <DavetPage />
 
   if (oturum.isPending)
     return (
@@ -44,6 +56,13 @@ export default function App() {
           <Route path="projeler" element={<ProjelerPage />} />
           <Route path="taseronlar" element={<TaseronlarPage />} />
           <Route path="birim-fiyatlar" element={<BirimFiyatlarPage />} />
+          <Route path="modeller" element={<ModellerPage />} />
+          <Route path="modeller/:id" element={<ModelMetrajPage />} />
+          <Route path="modeller/:id/fark" element={<RevizyonFarkiPage />} />
+          <Route path="esleme" element={<EslemePage />} />
+          <Route path="endeksler" element={<EndekslerPage />} />
+          {oturum.data.permissions.includes('ManageUsers') && <Route path="kullanicilar" element={<KullanicilarPage />} />}
+          {oturum.data.permissions.includes('ViewAudit') && <Route path="denetim" element={<DenetimPage />} />}
           <Route path="sozlesmeler" element={<SozlesmelerPage />} />
           <Route path="sozlesmeler/:id" element={<SozlesmeDetayPage />} />
           <Route path="hakedisler/:id" element={<HakedisDetayPage />} />

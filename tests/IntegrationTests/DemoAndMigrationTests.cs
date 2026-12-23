@@ -7,6 +7,7 @@ using Modules.Catalog.Persistence;
 using Modules.Identity.Persistence;
 using Modules.ProgressPayment.Infrastructure.Persistence;
 using Modules.Projects.Persistence;
+using Modules.Takeoff.Persistence;
 using WebApi.Demo;
 
 namespace IntegrationTests;
@@ -28,6 +29,7 @@ public class DemoAndMigrationTests(PlatformFixture platform)
         Assert.Equal(2, (await demo.GetAsync("/api/projects")).GetProperty("totalCount").GetInt32());
         Assert.Equal(2, (await demo.GetAsync("/api/sozlesmeler")).GetProperty("totalCount").GetInt32());
         Assert.Equal(30, (await demo.GetAsync("/api/catalog/prices?date=2026-03-01")).GetProperty("totalCount").GetInt32());
+        Assert.Equal(2, (await demo.GetAsync("/api/takeoff/models"))[0].GetProperty("revisions").GetArrayLength());
         Assert.Equal(1, (await other.GetAsync("/api/sozlesmeler")).GetProperty("totalCount").GetInt32());
     }
 
@@ -71,6 +73,7 @@ public class DemoAndMigrationTests(PlatformFixture platform)
     [InlineData(typeof(ProgressPaymentDbContext))]
     [InlineData(typeof(ProjectsDbContext))]
     [InlineData(typeof(CatalogDbContext))]
+    [InlineData(typeof(TakeoffDbContext))]
     [InlineData(typeof(AppIdentityDbContext))]
     public void Model_ile_migrationlar_ayni(Type contextType)
     {

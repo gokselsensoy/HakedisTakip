@@ -10,6 +10,8 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/ src/
+# Demo modelleri WebApi'nin içine gömülür.
+COPY datasets/ifc/ datasets/ifc/
 RUN dotnet publish src/Host/WebApi/WebApi.csproj -c Release -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
@@ -17,8 +19,9 @@ WORKDIR /app
 COPY --from=build /app ./
 COPY --from=web /web/dist ./wwwroot
 # Oturum anahtarları burada durur; volume bağlanmazsa her dağıtımda herkesin oturumu kapanır.
-RUN mkdir /keys && chown $APP_UID /keys
-ENV DataProtection__KeysPath=/keys
+# /files: yüklenen ekler ve IFC modelleri; o da kalıcı volume ister.
+RUN mkdir /keys /files && chown $APP_UID /keys /files
+ENV DataProtection__KeysPath=/keys FileStorage__Path=/files
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "WebApi.dll"]

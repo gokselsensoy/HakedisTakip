@@ -1,3 +1,5 @@
+using BuildingBlocks.Application.Services;
+using Modules.ProgressPayment.Application.Services;
 using BuildingBlocks.Application.Exceptions;
 using Modules.ProgressPayment.Domain.Entities.Hakedisler;
 using Modules.ProgressPayment.Domain.Repositories;
@@ -10,11 +12,13 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Commands.GirKu
     {
         private readonly IHakedisRepository _hakedisRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly FiyatFarkiServisi _fiyatFarki;
 
-        public GirKumulatifMiktarlarCommandHandler(IHakedisRepository hakedisRepository, IUnitOfWork unitOfWork)
+        public GirKumulatifMiktarlarCommandHandler(IHakedisRepository hakedisRepository, IUnitOfWork unitOfWork, FiyatFarkiServisi fiyatFarki)
         {
             _hakedisRepository = hakedisRepository;
             _unitOfWork = unitOfWork;
+            _fiyatFarki = fiyatFarki;
         }
 
         public async Task<Unit> Handle(GirKumulatifMiktarlarCommand request, CancellationToken cancellationToken)
@@ -24,6 +28,7 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Commands.GirKu
 
             foreach (var kalem in request.Kalemler)
                 hakedis.KumulatifMiktarGir(kalem.HakedisKalemiId, kalem.KumulatifMiktar);
+            await _fiyatFarki.HesaplaAsync(hakedis, cancellationToken);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return Unit.Value;

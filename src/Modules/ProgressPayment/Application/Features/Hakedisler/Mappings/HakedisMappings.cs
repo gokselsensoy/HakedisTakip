@@ -1,5 +1,6 @@
 using Modules.ProgressPayment.Application.Features.Hakedisler.DTOs;
 using Modules.ProgressPayment.Application.Features.Sozlesmeler.DTOs;
+using Modules.ProgressPayment.Domain.Entities.Dosyalar;
 using Modules.ProgressPayment.Domain.Entities.Hakedisler;
 using Modules.ProgressPayment.Domain.Hesaplama;
 
@@ -46,6 +47,7 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Mappings
             i.GecikmeCezasi,
             i.ToplamKesinti,
             i.NetOdenecekTutar,
+            i.FiyatFarkiTutari,
             i.Satirlar.Select(x => new IcmalSatiriDto(x.Kod, x.Aciklama, x.Tutar, x.Tur)).ToList(),
             i.Uyarilar.ToList());
 
@@ -63,7 +65,20 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Mappings
             h.HesapProfili.ToDto(),
             h.Icmal.ToDto(),
             h.Kalemler.OrderBy(k => k.PozNo).Select(k => k.ToDto()).ToList(),
-            h.Kesintiler.Select(k => k.ToDto()).ToList());
+            h.Kesintiler.Select(k => k.ToDto()).ToList(),
+            h.IlkSozlesmeBedeli,
+            h.GuncelSozlesmeBedeli ?? h.IlkSozlesmeBedeli,
+            h.FiyatFarkiVar,
+            h.FiyatFarkiBekliyor,
+            h.FiyatFarklari.OrderBy(f => f.KaynakDonemNo).ThenBy(f => f.Tur).ThenBy(f => f.PlanAyi)
+                .Select(f => new FiyatFarkiSatiriDto(f.Tur, f.KaynakDonemNo, f.PlanAyi, f.EndeksAyi, f.IsTutari, f.DusulenAvans, f.Pn, f.Tutar)).ToList(),
+            h.OnayAsamalari.ToList(),
+            h.BekleyenAsama,
+            h.OnayKayitlari.OrderBy(k => k.Sira).Select(k => new OnayKaydiDto(k.Sira, k.Islem, k.Asama, k.KullaniciAdi, k.Tarih, k.Not)).ToList(),
+            h.MetrajSatirlari.OrderBy(m => m.Sira).Select(m => new MetrajSatiriDto(
+                m.HakedisKalemiId, m.Sira, m.Aciklama, m.Adet, m.En, m.Boy, m.Yukseklik, m.Minha, m.Miktar, m.Kaynak, m.KaynakRef)).ToList());
+
+        public static EkDosyaDto ToDto(this EkDosya d) => new(d.Id, d.HakedisKalemiId, d.KesintiId, d.Tur, d.Ad, d.Boyut, d.Sha256, d.CreatedAt);
 
         public static HakedisListeDto ToListeDto(this Hakedis h) => new(
             h.Id,
@@ -74,6 +89,7 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Mappings
             h.Durum,
             h.BuDonemIsTutari,
             h.NetOdenecekTutar,
-            h.OnaylanmaTarihi);
+            h.OnaylanmaTarihi,
+            h.BekleyenAsama);
     }
 }

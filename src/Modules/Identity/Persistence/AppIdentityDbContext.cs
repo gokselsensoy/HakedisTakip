@@ -12,6 +12,8 @@ public class AppIdentityDbContext(DbContextOptions<AppIdentityDbContext> options
     public const string SchemaName = "identity";
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
+    public DbSet<Membership> Memberships => Set<Membership>();
+    public DbSet<Invitation> Invitations => Set<Invitation>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -32,6 +34,27 @@ public class AppIdentityDbContext(DbContextOptions<AppIdentityDbContext> options
             u.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
         });
 
+        builder.Entity<Membership>(m =>
+        {
+            m.ToTable("Memberships");
+            m.HasKey(x => new { x.UserId, x.TenantId });
+            m.Property(x => x.Role).HasMaxLength(50);
+            m.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            m.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Invitation>(i =>
+        {
+            i.ToTable("Invitations");
+            i.Property(x => x.Id).ValueGeneratedNever();
+            i.Property(x => x.Email).HasMaxLength(256);
+            i.Property(x => x.Role).HasMaxLength(50);
+            i.Property(x => x.TokenHash).HasMaxLength(64).IsFixedLength();
+            i.HasIndex(x => x.TokenHash).IsUnique();
+            i.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Rol tabloları Identity altyapısından gelir; rol artık üyelikte tutulduğu için kullanılmaz.
         builder.Entity<IdentityRole<Guid>>(r =>
         {
             r.ToTable("Roles");

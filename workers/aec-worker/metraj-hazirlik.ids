@@ -1,0 +1,172 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://standards.buildingsmart.org/IDS http://standards.buildingsmart.org/IDS/1.0/ids.xsd">
+    <info>
+        <title>Metraj Hazırlık</title>
+        <version>1.0</version>
+        <description>Modelden poz metrajı çıkarılabilmesi için gereken en az bilgi</description>
+        <purpose>Metraj</purpose>
+    </info>
+    <specifications>
+        <specification name="Kat ataması" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Her eleman bir kata bağlı olmalı">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="IFCCOLUMN" />
+                            <xs:enumeration value="IFCBEAM" />
+                            <xs:enumeration value="IFCSLAB" />
+                            <xs:enumeration value="IFCFOOTING" />
+                            <xs:enumeration value="IFCWALL" />
+                        </xs:restriction>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <partOf relation="IFCRELCONTAINEDINSPATIALSTRUCTURE" cardinality="required">
+                    <entity>
+                        <name>
+                            <simpleValue>IFCBUILDINGSTOREY</simpleValue>
+                        </name>
+                    </entity>
+                </partOf>
+            </requirements>
+        </specification>
+        <specification name="Malzeme" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Her elemanın malzemesi yazılı olmalı">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="IFCCOLUMN" />
+                            <xs:enumeration value="IFCBEAM" />
+                            <xs:enumeration value="IFCSLAB" />
+                            <xs:enumeration value="IFCFOOTING" />
+                            <xs:enumeration value="IFCWALL" />
+                        </xs:restriction>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <material cardinality="required" />
+            </requirements>
+        </specification>
+        <specification name="Beton sınıfı" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Betonarme elemanlarda Pset_ConcreteElementGeneral.StrengthClass dolu olmalı">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="IFCCOLUMN" />
+                            <xs:enumeration value="IFCBEAM" />
+                            <xs:enumeration value="IFCSLAB" />
+                            <xs:enumeration value="IFCFOOTING" />
+                        </xs:restriction>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ConcreteElementGeneral</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>StrengthClass</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Hacim: IFCCOLUMN" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Qto_ColumnBaseQuantities.NetVolume dolu olmalı">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCCOLUMN</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_ColumnBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Hacim: IFCBEAM" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Qto_BeamBaseQuantities.NetVolume dolu olmalı">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCBEAM</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_BeamBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Hacim: IFCSLAB" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Qto_SlabBaseQuantities.NetVolume dolu olmalı">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSLAB</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_SlabBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Hacim: IFCFOOTING" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Qto_FootingBaseQuantities.NetVolume dolu olmalı">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCFOOTING</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_FootingBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Hacim: IFCWALL" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Qto_WallBaseQuantities.NetVolume dolu olmalı">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCWALL</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_WallBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+    </specifications>
+</ids>

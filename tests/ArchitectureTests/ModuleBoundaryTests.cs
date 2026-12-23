@@ -3,6 +3,7 @@ using BuildingBlocks.Infrastructure.Persistence;
 using Modules.Catalog.Persistence;
 using Modules.ProgressPayment.Infrastructure.Persistence;
 using Modules.Projects.Persistence;
+using Modules.Takeoff.Persistence;
 using NetArchTest.Rules;
 using System.Reflection;
 using System.Xml.Linq;
@@ -16,7 +17,7 @@ public class ModuleBoundaryTests
     private static readonly string ModulesDir = Path.Combine(Src, "Modules");
 
     private static readonly Type[] ModuleContexts =
-        [typeof(ProgressPaymentDbContext), typeof(ProjectsDbContext), typeof(CatalogDbContext)];
+        [typeof(ProgressPaymentDbContext), typeof(ProjectsDbContext), typeof(CatalogDbContext), typeof(TakeoffDbContext)];
 
     /// <summary>
     /// Proje dosyaları okunur; kullanılmayan bir referans bile yakalanır (derlenmiş kodda görünmezdi).
@@ -69,7 +70,8 @@ public class ModuleBoundaryTests
             .SelectMany(t => t.Assembly.GetTypes())
             .Where(t => t is { IsAbstract: false } && t.IsAssignableTo(typeof(IAggregateRoot)))
             .ToList();
-        Assert.Equal(5, aggregates.Count); // Proje, Taşeron, Sözleşme, Hakediş, Birim fiyat listesi
+        // Proje, Taşeron, Sözleşme, Hakediş, İş değişikliği, Endeks, Ek dosya, Birim fiyat listesi, Ölçü profili, Model, Revizyon, Eşleme kuralı, Eşleşme kararı
+        Assert.Equal(13, aggregates.Count);
         Assert.All(aggregates, t => Assert.True(t.IsAssignableTo(typeof(ITenantEntity)), t.Name));
     }
 

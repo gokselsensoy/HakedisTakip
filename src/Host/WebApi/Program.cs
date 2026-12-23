@@ -19,6 +19,8 @@ using Modules.Identity.Features;
 using Modules.ProgressPayment.Contracts;
 using Modules.ProgressPayment.Infrastructure;
 using Modules.Projects;
+using Modules.Takeoff;
+using Modules.Takeoff.Contracts;
 using Serilog;
 using System.Globalization;
 using System.Net;
@@ -56,7 +58,9 @@ try
     builder.Services.AddProjectsModule(configuration);
     builder.Services.AddCatalogModule(configuration);
     builder.Services.AddProgressPaymentModule(configuration);
-    builder.Services.AddSingleton(new IntegrationEventRegistry(typeof(PaymentApprovedIntegrationEvent).Assembly));
+    builder.Services.AddTakeoffModule(configuration);
+    builder.Services.AddSingleton(new IntegrationEventRegistry(
+        typeof(PaymentApprovedIntegrationEvent).Assembly, typeof(TakeoffRevisionApprovedIntegrationEvent).Assembly));
 
     builder.Services.AddMediatR(mediatr =>
     {
@@ -64,6 +68,7 @@ try
             typeof(Program).Assembly,
             typeof(ProjectsModule).Assembly,
             typeof(CatalogModule).Assembly,
+            typeof(TakeoffModule).Assembly,
             ProgressPaymentModule.ApplicationAssembly);
         mediatr.AddOpenBehavior(typeof(PerformanceLoggingPipelineBehaviour<,>));
         mediatr.AddOpenBehavior(typeof(CachingPipelineBehaviour<,>));
@@ -84,11 +89,12 @@ try
             .UseRecommendedSerializerSettings()
             .UsePostgreSqlStorage(c => c.UseNpgsqlConnection(configuration.GetConnectionString("HangfireConnection"))));
         builder.Services.AddHangfireServer();
-        builder.Services.AddScoped<OutboxJob>();
+        builder.Services.AddScoped(typeof(OutboxJob<>));
     }
 
     builder.Services.Configure<DemoOptions>(configuration.GetSection(DemoOptions.Section));
     builder.Services.AddScoped<DemoDataSeeder>();
+    DemoGeometry.Decorate(builder.Services);
 
     // --- DİL ---
     // ResourcesPath VERİLMEMELİ: SharedResource zaten WebApi.Resources ad alanında; verilirse hiçbir çeviri bulunamaz.
@@ -140,6 +146,7 @@ try
         .AddApplicationPart(typeof(ProjectsModule).Assembly)
         .AddApplicationPart(typeof(CatalogModule).Assembly)
         .AddApplicationPart(typeof(ProgressPaymentModule).Assembly)
+        .AddApplicationPart(typeof(TakeoffModule).Assembly)
         .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen(options =>

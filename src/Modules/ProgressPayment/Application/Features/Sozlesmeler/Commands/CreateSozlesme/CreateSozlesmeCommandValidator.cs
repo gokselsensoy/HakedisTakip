@@ -27,6 +27,8 @@ namespace Modules.ProgressPayment.Application.Features.Sozlesmeler.Commands.Crea
                 p.RuleFor(x => x.AvansMahsupKatsayisi).InclusiveBetween(1, 5);
                 p.RuleFor(x => x.GunlukGecikmeCezasiOrani).InclusiveBetween(0, 1);
                 p.RuleFor(x => x.GecikmeCezasiTavanOrani).InclusiveBetween(0, 1);
+                p.RuleFor(x => x.FiyatFarkiTeminatOrani).InclusiveBetween(0, 1);
+                p.RuleFor(x => x.IsArtisiLimitOrani).InclusiveBetween(0, 1);
             }).When(x => x.Profil is not null);
         }
     }

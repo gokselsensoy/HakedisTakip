@@ -22,6 +22,20 @@ namespace Modules.ProgressPayment.Domain.Exceptions
         public const string AvansMahsubuOtomatik = "AVANS_MAHSUBU_OTOMATIK";
         public const string GecikmeCezasiTanimsiz = "GECIKME_CEZASI_TANIMSIZ";
 
+        public const string OnayYetkisiYok = "ONAY_YETKISI_YOK";
+        public const string EkDosyaSiniri = "EK_DOSYA_SINIRI";
+        public const string MetrajliKalem = "METRAJLI_KALEM";
+        public const string MetrajSatiriGecersiz = "METRAJ_SATIRI_GECERSIZ";
+
+        // Fiyat farkı ve iş değişikliği
+        public const string FiyatFarkiKatsayiToplami = "FIYAT_FARKI_KATSAYI_TOPLAMI";
+        public const string IsArtisiLimiti = "IS_ARTISI_LIMITI";
+        public const string IsDegisikligiKilitli = "IS_DEGISIKLIGI_KILITLI";
+        public const string IsDegisikligiBos = "IS_DEGISIKLIGI_BOS";
+        public const string YeniPozFiyatiYok = "YENI_POZ_FIYATI_YOK";
+        public const string PozFiyatiUyusmuyor = "POZ_FIYATI_UYUSMUYOR";
+        public const string EksilisYapilanIsiAsiyor = "EKSILIS_YAPILAN_ISI_ASIYOR";
+
         // Genel
         public const string GecersizDeger = "GECERSIZ_DEGER";
         public const string KayitBulunamadi = "KAYIT_BULUNAMADI";

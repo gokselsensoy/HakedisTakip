@@ -29,6 +29,8 @@ export interface HesapProfili {
   avansMahsupKatsayisi: number
   gunlukGecikmeCezasiOrani: number
   gecikmeCezasiTavanOrani: number
+  fiyatFarkiTeminatOrani: number
+  isArtisiLimitOrani: number
 }
 export type RaporFormati = 'Excel' | 'Pdf'
 
@@ -54,7 +56,16 @@ export interface Proje {
 }
 
 export type Rol = 'Admin' | 'ProjectManager' | 'TechnicalOffice' | 'Site' | 'Finance'
-export type Yetki = 'ManageContracts' | 'EditPayments' | 'EnterQuantities' | 'EditDeductions' | 'ApprovePayments'
+export type Yetki =
+  | 'ManageContracts'
+  | 'EditPayments'
+  | 'EnterQuantities'
+  | 'EditDeductions'
+  | 'ApprovePayments'
+  | 'ApproveChanges'
+  | 'AttachFiles'
+  | 'ViewAudit'
+  | 'ManageUsers'
 
 export interface Kullanici {
   id: string
@@ -64,6 +75,151 @@ export interface Kullanici {
   companyName: string
   isDemo: boolean
   permissions: Yetki[]
+  companyId: string
+  companies: { id: string; name: string; role: Rol }[]
+}
+
+export interface Uyeler {
+  members: { userId: string; fullName: string; email: string; role: Rol }[]
+  invitations: { id: string; email: string; role: Rol; expiresAt: string }[]
+}
+
+export interface DavetBilgisi {
+  companyName: string
+  email: string
+  role: Rol
+  hasAccount: boolean
+}
+
+export interface DenetimKaydi {
+  sira: number
+  zaman: string
+  kullaniciAdi: string
+  islem: string
+  kayitId: string | null
+  veri: string
+  hash: string
+}
+
+export type OnayAsamasi = 'Saha' | 'TeknikOfis' | 'ProjeMuduru' | 'Finans'
+export type OnayIslemi = 'OnayaGonderildi' | 'Onaylandi' | 'Reddedildi'
+export type GirdiGrubu =
+  | 'Iscilik'
+  | 'Mineral'
+  | 'DemirCelik'
+  | 'Akaryakit'
+  | 'DigerYakit'
+  | 'Ahsap'
+  | 'DigerMalzeme'
+  | 'Makine'
+export type FiyatFarkiSatirTuru = 'Kesin' | 'Gecici' | 'SonradanHesaplanan' | 'GeciciMahsubu'
+export type MetrajKaynagi = 'Elle' | 'Excel' | 'Ifc'
+export type EkDosyaTuru = 'Atasman' | 'Tutanak' | 'Diger'
+
+export interface FiyatFarkiAyari {
+  temelAy: Tarih
+  bKatsayisi: number
+  bilesenler: { grup: GirdiGrubu; endeksKodu: string; agirlik: number }[]
+}
+
+export interface IsProgramiAyi {
+  ay: Tarih
+  tutar: number
+}
+
+export interface Endeks {
+  id: string
+  kod: string
+  ay: Tarih
+  deger: number
+}
+
+export interface FiyatFarkiSatiri {
+  tur: FiyatFarkiSatirTuru
+  kaynakDonemNo: number
+  planAyi: Tarih
+  endeksAyi: Tarih
+  isTutari: number
+  dusulenAvans: number
+  pn: number
+  tutar: number
+}
+
+export interface OnayKaydi {
+  sira: number
+  islem: OnayIslemi
+  asama: OnayAsamasi | null
+  kullaniciAdi: string
+  tarih: string
+  not: string | null
+}
+
+export interface MetrajGirdisi {
+  aciklama: string
+  adet: number
+  en: number | null
+  boy: number | null
+  yukseklik: number | null
+  minha: boolean
+  kaynak: MetrajKaynagi
+  kaynakRef: string | null
+}
+
+export interface MetrajSatiri extends MetrajGirdisi {
+  hakedisKalemiId: string
+  sira: number
+  miktar: number
+}
+
+export interface EkDosya {
+  id: string
+  hakedisKalemiId: string | null
+  kesintiId: string | null
+  tur: EkDosyaTuru
+  ad: string
+  boyut: number
+  sha256: string
+  tarih: string
+}
+
+export interface IsDegisikligiSatiri {
+  pozNo: string
+  tanim: string
+  birim: string
+  miktarFarki: number
+  birimFiyat: number
+  tutar: number
+  yeniPoz: boolean
+}
+
+export interface IsDegisikligi {
+  id: string
+  no: number
+  tarih: Tarih
+  gerekce: string
+  durum: 'Taslak' | 'Onaylandi'
+  kaynakRef: string | null
+  netTutar: number
+  sonrakiBedel: number | null
+  sonrakiArtisOrani: number | null
+  limitAsiliyor: boolean
+  ekTeminatTutari: number
+  satirlar: IsDegisikligiSatiri[]
+}
+
+export interface KalemOnizleme {
+  basliklar: string[]
+  eslesme: Record<string, string | null>
+  satirlar: {
+    satirNo: number
+    pozNo: string
+    tanim: string
+    birim: string
+    miktar: number | null
+    birimFiyat: number | null
+    hata: string | null
+  }[]
+  hataliSatirSayisi: number
 }
 
 export interface FiyatListesi {
@@ -99,6 +255,7 @@ export interface SozlesmeKalemi {
   miktar: number
   birimFiyat: number
   tutar: number
+  ilkMiktar: number
 }
 
 export interface SozlesmeListe {
@@ -124,6 +281,11 @@ export interface Sozlesme {
   profil: HesapProfili
   sozlesmeBedeli: number
   kalemler: SozlesmeKalemi[]
+  ilkSozlesmeBedeli: number
+  isArtisiOrani: number
+  fiyatFarki: FiyatFarkiAyari | null
+  isProgrami: IsProgramiAyi[]
+  onayAsamalari: OnayAsamasi[]
 }
 
 export interface HakedisListe {
@@ -136,6 +298,7 @@ export interface HakedisListe {
   buDonemIsTutari: number
   netOdenecekTutar: number
   onaylanmaTarihi: string | null
+  bekleyenAsama: OnayAsamasi | null
 }
 
 export interface HakedisKalemi {
@@ -186,6 +349,7 @@ export interface HakedisIcmali {
   gecikmeCezasi: number
   toplamKesinti: number
   netOdenecekTutar: number
+  fiyatFarkiTutari: number
   satirlar: IcmalSatiri[]
   uyarilar: string[]
 }
@@ -205,4 +369,148 @@ export interface Hakedis {
   icmal: HakedisIcmali
   kalemler: HakedisKalemi[]
   kesintiler: HakedisKesintisi[]
+  ilkSozlesmeBedeli: number
+  guncelSozlesmeBedeli: number
+  fiyatFarkiVar: boolean
+  fiyatFarkiBekliyor: boolean
+  fiyatFarklari: FiyatFarkiSatiri[]
+  onayAsamalari: OnayAsamasi[]
+  bekleyenAsama: OnayAsamasi | null
+  onayKayitlari: OnayKaydi[]
+  metrajSatirlari: MetrajSatiri[]
+  ekDosyalar: EkDosya[]
+  /** Önceki dönemlerde modelden alınmış miktarlar. */
+  oncekiModelMetraji: { pozNo: string; globalId: string; miktar: number }[]
+}
+
+// ---------------------------------------------------------------- Modelden metraj (takeoff modülü)
+
+export type RevizyonDurumu = 'Queued' | 'Reading' | 'Ready' | 'Failed'
+export type GeometriDurumu = 'NotRun' | 'Done' | 'NotConfigured' | 'Failed'
+export type OlcuTemeli = 'Volume' | 'SideArea' | 'PlanArea' | 'FormworkArea' | 'Length' | 'Count' | 'RebarWeight'
+
+export interface HazirlikKurali {
+  name: string
+  description: string
+  applicable: number
+  passed: number
+  failed: string[]
+}
+
+export interface Revizyon {
+  id: string
+  number: number
+  label: string
+  fileName: string
+  size: number
+  sha256: string
+  createdAt: string
+  status: RevizyonDurumu
+  error: string | null
+  ifcSchema: string | null
+  elementCount: number
+  geometryStatus: GeometriDurumu
+  geometryError: string | null
+  readiness: { score: number | null; checks: HazirlikKurali[] } | null
+  approval: { contractId: string; baseRevisionId: string | null; priceDate: Tarih; approvedAt: string } | null
+}
+
+export interface IfcModeli {
+  id: string
+  projectId: string
+  projectName: string
+  name: string
+  revisions: Revizyon[]
+}
+
+export interface MetrajKalemi {
+  pozCode: string
+  basis: OlcuTemeli
+  unit: string
+  quantity: number
+  source: 'Model' | 'Geometry' | 'Ratio'
+}
+
+export interface ModelElemani {
+  globalId: string
+  ifcClass: string
+  predefinedType: string | null
+  name: string | null
+  typeName: string
+  storey: string | null
+  materials: string | null
+  concreteClass: string | null
+  layer: 'None' | 'Classification' | 'Rule' | 'Type' | 'Excluded'
+  lines: MetrajKalemi[]
+  issues: { kind: 'MissingQuantity' | 'UnitMismatch' | 'MissingPrice' | 'Deviation' | 'OpenGeometry'; message: string }[]
+}
+
+export interface PozToplami {
+  pozCode: string
+  description: string | null
+  unit: string
+  quantity: number
+  unitPrice: number | null
+  amount: number | null
+}
+
+export interface OlcuKurallari {
+  name: string
+  source: string | null
+  isVerified: boolean
+  wallOpeningThreshold: number
+  deductFormworkContact: boolean
+  deviationTolerancePercent: number
+  rebar: { footing: number; column: number; beam: number; slab: number; wall: number; other: number }
+}
+
+export interface ModelMetraji {
+  revision: Revizyon
+  priceDate: Tarih
+  measurementRules: OlcuKurallari
+  totals: PozToplami[]
+  totalAmount: number
+  elements: ModelElemani[]
+  unmapped: { ifcClass: string; typeName: string; count: number }[]
+}
+
+export type DegisiklikTuru = 'Added' | 'Deleted' | 'Changed' | 'Affected'
+export type FarkElemani = Pick<ModelElemani, 'globalId' | 'name' | 'typeName' | 'ifcClass' | 'storey'>
+
+export interface RevizyonFarki {
+  base: Revizyon
+  target: Revizyon
+  priceDate: Tarih
+  pozs: {
+    pozCode: string
+    description: string | null
+    unit: string
+    baseQuantity: number
+    targetQuantity: number
+    quantityChange: number
+    unitPrice: number | null
+    amountChange: number | null
+  }[]
+  totalAmountChange: number
+  changes: { kind: DegisiklikTuru; base: FarkElemani | null; target: FarkElemani | null; differences: string[]; matchedByUser: boolean; amountChange: number }[]
+  unchangedCount: number
+  candidates: { base: FarkElemani; target: FarkElemani; overlap: number }[]
+  decisions: { baseGlobalId: string; targetGlobalId: string; isSame: boolean }[]
+}
+
+export interface EslemeKurali {
+  id: string
+  ifcClass: string | null
+  predefinedType: string | null
+  materialContains: string | null
+  concreteClass: string | null
+  typeName: string | null
+  pozCode: string | null
+  basis: OlcuTemeli
+  factor: number
+}
+
+export interface OnayliMetraj {
+  revision: string
+  lines: { pozCode: string; unit: string; globalId: string; element: string; storey: string | null; quantity: number }[]
 }

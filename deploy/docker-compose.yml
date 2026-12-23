@@ -14,9 +14,20 @@ services:
       Demo__Enabled: "true"
       Demo__NightlyReset: "true"
       Identity__DemoLoginEnabled: "true"
+      AecWorker__Url: http://aec-worker:8000
     volumes:
       - keys:/keys
+      - files:/files
     # Bilerek port açılmaz: uygulamaya yalnız Caddy üzerinden ulaşılır.
+
+  # IFC geometrisi. Kapalıysa uygulama çalışmaya devam eder, yalnız kalıp alanı ve çapraz kontrol hesaplanmaz.
+  aec-worker:
+    image: ${WORKER_IMAGE:?imaj adresi gerekli}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 2g
+    # Port açılmaz: yalnız uygulama çağırır.
 
   db:
     image: postgres:16-alpine
@@ -45,6 +56,7 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - ./backups:/backups
+      - files:/files:ro
     entrypoint:
       - /bin/sh
       - -c
@@ -52,6 +64,8 @@ services:
         while true; do
           f=/backups/hakedis-$$(date +%u).dump
           pg_dump -Fc -f "$$f.tmp" hakedis && mv "$$f.tmp" "$$f"
+          t=/backups/dosyalar-$$(date +%u).tar.gz
+          tar -czf "$$t.tmp" -C /files . && mv "$$t.tmp" "$$t"
           sleep 86400
         done
 
@@ -69,4 +83,5 @@ services:
 volumes:
   db:
   keys:
+  files:
   caddy:

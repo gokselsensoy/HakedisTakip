@@ -39,7 +39,8 @@ public class DemoUsers(AppIdentityDbContext context, UserManager<AppUser> userMa
                 UserName = EmailFor(role), Email = EmailFor(role)
             };
             Ensure(await userManager.CreateAsync(user));
-            Ensure(await userManager.AddToRoleAsync(user, role));
+            context.Memberships.Add(new Membership(user.Id, WellKnownTenants.Demo, role));
+            await context.SaveChangesAsync(cancellationToken);
         }
     }
 

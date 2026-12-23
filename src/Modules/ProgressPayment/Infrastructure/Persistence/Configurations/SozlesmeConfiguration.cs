@@ -15,6 +15,17 @@ namespace Modules.ProgressPayment.Infrastructure.Persistence.Configurations
             builder.Property(s => s.Konu).IsRequired().HasMaxLength(500);
             builder.Property(s => s.Durum).HasConversion<string>().HasMaxLength(20);
             builder.Ignore(s => s.SozlesmeBedeli);
+            builder.Ignore(s => s.IlkSozlesmeBedeli);
+            builder.Ignore(s => s.IsArtisiOrani);
+            OnayAsamalariMapping.Map(builder.Property(s => s.OnayAsamalari));
+
+            // Fiyat farkı hükümleri ve iş programı yalnız sözleşmeyle birlikte okunur ve yazılır; ayrı tablo gerekmez.
+            builder.OwnsOne(s => s.FiyatFarki, f =>
+            {
+                f.ToJson("FiyatFarki");
+                f.OwnsMany(x => x.Bilesenler);
+            });
+            builder.OwnsMany(s => s.IsProgrami, p => p.ToJson("IsProgrami"));
 
             builder.OwnsOne(s => s.HesapProfili, HesapProfiliMapping.Map);
 
@@ -42,7 +53,9 @@ namespace Modules.ProgressPayment.Infrastructure.Persistence.Configurations
             builder.Property(k => k.Birim).IsRequired().HasMaxLength(20);
             builder.Property(k => k.Miktar).HasPrecision(18, 3);
             builder.Property(k => k.BirimFiyat).HasPrecision(18, 2);
+            builder.Property(k => k.IlkMiktar).HasPrecision(18, 3);
             builder.Ignore(k => k.Tutar);
+            builder.Ignore(k => k.IlkTutar);
 
             builder.HasIndex(k => new { k.SozlesmeId, k.PozNo }).IsUnique();
         }

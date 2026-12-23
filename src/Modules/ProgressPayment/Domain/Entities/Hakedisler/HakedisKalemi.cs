@@ -67,6 +67,9 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
             KumulatifMiktar = oncekiKumulatifMiktar;
         }
 
+        /// <summary>Onaylanan iş değişikliğinden sonra taslak hakedişteki sözleşme miktarını yeniler.</summary>
+        internal void SozlesmeMiktariYenile(decimal miktar) => SozlesmeMiktari = miktar;
+
         internal void KumulatifMiktarBelirle(decimal kumulatifMiktar)
         {
             if (kumulatifMiktar < 0)
@@ -75,7 +78,7 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
             // Kümülatif miktarın öncekinden az girilmesine izin verilir: önceki dönemlerdeki
             // fazla ölçümlerin düzeltilmesi hakedişte bu şekilde yapılır (bu dönem miktarı eksi çıkar).
 
-            // İş artışı (sözleşme miktarını aşan imalat) MVP kapsamında yok; ayrı onay süreci gerektirir.
+            // Sözleşme miktarını aşan imalat önce onaylı bir iş değişikliği (IsDegisikligi) gerektirir.
             if (kumulatifMiktar > SozlesmeMiktari)
                 throw new DomainException(
                     $"{PozNo} pozunda kümülatif miktar ({kumulatifMiktar}) sözleşme miktarını ({SozlesmeMiktari}) aşamaz.",

@@ -7,8 +7,8 @@ using static Modules.ProgressPayment.Infrastructure.Reports.HakedisRaporMetinler
 namespace Modules.ProgressPayment.Infrastructure.Reports
 {
     /// <summary>
-    /// Hakediş raporunu iki sayfalı Excel dosyası olarak üretir:
-    /// "İcmal" (genel bilgiler, tutar özeti, imzalar) ve "Yapılan İşler" (poz bazında metraj/tutar listesi).
+    /// Hakediş raporunu Excel dosyası olarak üretir: "İcmal" (genel bilgiler, tutar özeti, imzalar),
+    /// "Yapılan İşler" (poz bazında miktar/tutar listesi) ve varsa metraj, fiyat farkı, onay sayfaları.
     /// Tutarlar formül değil değer olarak yazılır: her rakam domain'deki tek hesaplama kuralından gelir.
     /// </summary>
     internal sealed class HakedisExcelRaporuOlusturucu : IHakedisRaporuOlusturucu
@@ -32,6 +32,8 @@ namespace Modules.ProgressPayment.Infrastructure.Reports
 
             IcmalSayfasi(workbook.AddWorksheet("İcmal"), veri);
             YapilanIslerSayfasi(workbook.AddWorksheet("Yapılan İşler"), veri);
+            foreach (var tablo in EkTablolar(veri))
+                EkTabloSayfasi(workbook.AddWorksheet(tablo.Baslik), tablo, veri);
 
             using var stream = new MemoryStream();
             workbook.SaveAs(stream);
@@ -242,6 +244,44 @@ namespace Modules.ProgressPayment.Infrastructure.Reports
             altBilgi.AddText(XLHFPredefinedText.PageNumber, XLHFOccurrence.AllPages);
             altBilgi.AddText(" / ");
             altBilgi.AddText(XLHFPredefinedText.NumberOfPages, XLHFOccurrence.AllPages);
+        }
+
+        // ---------------------------------------------------------------- Metraj, fiyat farkı, onay
+
+        private static void EkTabloSayfasi(IXLWorksheet ws, EkTablo tablo, HakedisRaporVerisiDto veri)
+        {
+            var sutunSayisi = tablo.Sutunlar.Count;
+            var baslik = ws.Range(1, 1, 1, sutunSayisi).Merge();
+            baslik.Value = $"{tablo.Baslik.ToUpper(Tr)}  •  {veri.SozlesmeNo}  •  {veri.Hakedis.DonemNo}. Hakediş";
+            baslik.Style.Font.SetBold().Font.SetFontSize(14).Font.SetFontColor(Lacivert);
+
+            for (var i = 0; i < sutunSayisi; i++)
+            {
+                var sutun = tablo.Sutunlar[i];
+                ws.Column(i + 1).Width = sutun.Genislik;
+                ws.Cell(3, i + 1).Value = sutun.Baslik;
+                for (var r = 0; r < tablo.Satirlar.Count; r++)
+                {
+                    var hucre = ws.Cell(4 + r, i + 1);
+                    if (tablo.Satirlar[r][i] is decimal sayi) hucre.Value = sayi;
+                    else hucre.Value = tablo.Satirlar[r][i] as string ?? "";
+                    hucre.Style.NumberFormat.Format = sutun.Tur switch
+                    {
+                        Hucre.Para => ParaFormati,
+                        Hucre.Miktar => "#,##0.00##",
+                        Hucre.Katsayi => "0.000000",
+                        _ => "@"
+                    };
+                    hucre.Style.Alignment.SetWrapText();
+                }
+            }
+            ws.Range(3, 1, 3, sutunSayisi).Style.Font.SetBold().Font.SetFontColor(XLColor.White).Fill.SetBackgroundColor(Lacivert);
+            Kenarlik(ws.Range(3, 1, 3 + tablo.Satirlar.Count, sutunSayisi));
+            ws.SheetView.FreezeRows(3);
+            ws.PageSetup.PaperSize = XLPaperSize.A4Paper;
+            ws.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+            ws.PageSetup.FitToPages(1, 0);
+            ws.PageSetup.SetRowsToRepeatAtTop(3, 3);
         }
 
         // ---------------------------------------------------------------- Yardımcılar

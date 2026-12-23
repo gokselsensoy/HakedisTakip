@@ -30,6 +30,7 @@ import {
   IconFileTypePdf,
   IconLock,
   IconPlus,
+  IconRulerMeasure,
   IconSend,
   IconTrash,
   IconX,
@@ -49,10 +50,14 @@ import {
   useSozlesme,
 } from '../api/hooks'
 import type { Hakedis, HakedisKesintiTuru, RaporFormati, Sozlesme } from '../api/types'
+import { EkDosyalar } from '../components/EkDosyalar'
+import { FiyatFarkiBolumu } from '../components/FiyatFarkiBolumu'
+import { MetrajModal } from '../components/MetrajModal'
+import { OnayZinciri } from '../components/OnayZinciri'
 import { BosDurum, HakedisDurumRozeti, OzetKarti, SayfaBasligi, SorguDurumu } from '../components/Ortak'
 import { basariBildir, hataBildir } from '../lib/bildirim'
-import { formatMiktar, formatPara, formatTarih, formatYuzde, kesintiTuruEtiketi, yuvarla } from '../lib/format'
-import { useYetki } from '../lib/oturum'
+import { asamaEtiketi, formatMiktar, formatPara, formatTarih, formatYuzde, kesintiTuruEtiketi, rolunAsamasi, yuvarla } from '../lib/format'
+import { useKullanici, useYetki } from '../lib/oturum'
 
 export function HakedisDetayPage() {
   const { id = '' } = useParams()
@@ -118,12 +123,13 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
           </Alert>
         )}
         {h.durum === 'Onayda' && (
-          <Alert color="gold.7" radius="md" icon={<IconSend />}>
-            Hakediş onay bekliyor. Onaylanırsa kilitlenir; reddedilirse gerekçesiyle taslağa döner.
+          <Alert color="gold" radius="md" icon={<IconSend />}>
+            {h.bekleyenAsama && asamaEtiketi[h.bekleyenAsama]} onayı bekleniyor. Son aşama da onaylayınca hakediş kilitlenir; reddedilirse
+            gerekçesiyle taslağa döner.
           </Alert>
         )}
         {h.durum === 'Onaylandi' && (
-          <Alert color="olive.6" radius="md" icon={<IconLock />}>
+          <Alert color="olive" radius="md" icon={<IconLock />}>
             {formatTarih(h.onaylanmaTarihi)} tarihinde onaylandı. Onaylı hakediş değiştirilemez; bir sonraki hakediş
             miktarlarını bundan devralır.
           </Alert>
@@ -131,7 +137,7 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
 
         <Ozet hakedis={h} />
         {h.icmal.uyarilar.length > 0 && (
-          <Alert color="gold.7" radius="md" icon={<IconAlertTriangle />} title="Hesap notları">
+          <Alert color="gold" radius="md" icon={<IconAlertTriangle />} title="Hesap notları">
             <Stack gap={4}>
               {h.icmal.uyarilar.map((u) => (
                 <Text key={u} size="sm">
@@ -154,6 +160,11 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
           <Kesintiler hakedis={h} duzenlenebilir={kesintiGirebilir} />
           <Icmal hakedis={h} />
         </SimpleGrid>
+        {h.fiyatFarkiVar && <FiyatFarkiBolumu hakedis={h} />}
+        <SimpleGrid cols={{ base: 1, lg: 2 }}>
+          <OnayZinciri hakedis={h} />
+          <EkDosyalar hakedis={h} />
+        </SimpleGrid>
       </Stack>
     </>
   )
@@ -163,7 +174,10 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
 
 function Aksiyonlar({ hakedis: h, kaydedilmemis }: { hakedis: Hakedis; kaydedilmemis: boolean }) {
   const gonderebilir = useYetki('EditPayments')
-  const onaylayabilir = useYetki('ApprovePayments')
+  const kullanici = useKullanici()
+  const onaylayabilir =
+    useYetki('ApprovePayments') && (kullanici.role === 'Admin' || (!!h.bekleyenAsama && rolunAsamasi[kullanici.role] === h.bekleyenAsama))
+  const sonAsama = h.bekleyenAsama === h.onayAsamalari[h.onayAsamalari.length - 1]
   const onayaGonder = useOnayaGonder(h.id)
   const onayla = useOnayla(h.id)
   const reddet = useReddet(h.id)
@@ -185,7 +199,10 @@ function Aksiyonlar({ hakedis: h, kaydedilmemis }: { hakedis: Hakedis; kaydedilm
       title: `${h.donemNo}. hakediş onaylansın mı?`,
       children: (
         <Text size="sm">
-          Onaylanan hakediş kilitlenir ve ödemeye esas olur. Net ödenecek tutar: <b>{formatPara(h.icmal.netOdenecekTutar)}</b>
+          {sonAsama
+            ? 'Bu son onaydır: hakediş kilitlenir ve ödemeye esas olur.'
+            : `${h.bekleyenAsama ? asamaEtiketi[h.bekleyenAsama] : ''} onayı verilir ve hakediş sonraki aşamaya geçer.`}{' '}
+          Net ödenecek tutar: <b>{formatPara(h.icmal.netOdenecekTutar)}</b>
         </Text>
       ),
       labels: { confirm: 'Onayla', cancel: 'Vazgeç' },
@@ -282,7 +299,7 @@ function ReddetFormu({ onGonder }: { onGonder: (not: string) => void }) {
 function Ozet({ hakedis: h }: { hakedis: Hakedis }) {
   const o = h.icmal
   return (
-    <SimpleGrid cols={{ base: 2, xl: 4 }}>
+    <SimpleGrid cols={{ base: 1, xs: 2, xl: 4 }}>
       <OzetKarti etiket="Bu dönem iş tutarı" deger={formatPara(o.buDonemIsTutari)} alt={`Kümülatif: ${formatPara(o.kumulatifIsTutari)}`} />
       <OzetKarti etiket="Tahakkuk (iş + KDV)" deger={formatPara(o.tahakkukTutari)} alt={`KDV: ${formatPara(o.kdvTutari)}`} />
       <OzetKarti
@@ -312,6 +329,9 @@ function KalemlerTablosu({
   degisenler: { hakedisKalemiId: string; kumulatifMiktar: number }[]
 }) {
   const kaydet = useMiktarlariKaydet(h.id)
+  const [metrajKalemi, setMetrajKalemi] = useState<string | null>(null)
+  const metrajAdedi = (id: string) => h.metrajSatirlari.filter((m) => m.hakedisKalemiId === id).length
+  const acikKalem = h.kalemler.find((k) => k.id === metrajKalemi)
 
   // Kaydedilmemiş girişlerle anlık önizleme (asıl hesap kayıttan sonra sunucuda yapılır).
   const satirlar = useMemo(
@@ -406,7 +426,7 @@ function KalemlerTablosu({
                 </Table.Td>
                 <Table.Td ta="right">{formatMiktar(k.oncekiKumulatifMiktar)}</Table.Td>
                 <Table.Td ta="right">
-                  {duzenlenebilir ? (
+                  {duzenlenebilir && !metrajAdedi(k.id) ? (
                     <NumberInput
                       size="xs"
                       miw={110}
@@ -427,6 +447,17 @@ function KalemlerTablosu({
                     <Text fw={600} size="sm">
                       {formatMiktar(k.kumulatif)} {k.birim}
                     </Text>
+                  )}
+                  {(duzenlenebilir || metrajAdedi(k.id) > 0) && (
+                    <Button
+                      size="compact-xs"
+                      variant="subtle"
+                      leftSection={<IconRulerMeasure size={12} />}
+                      disabled={degisenler.length > 0}
+                      onClick={() => setMetrajKalemi(k.id)}
+                    >
+                      Metraj{metrajAdedi(k.id) > 0 && ` (${metrajAdedi(k.id)})`}
+                    </Button>
                   )}
                 </Table.Td>
                 <Table.Td ta="right" className="hk-donem" c={k.buDonem < 0 ? 'red' : undefined}>
@@ -458,6 +489,7 @@ function KalemlerTablosu({
           </Table.Tfoot>
         </Table>
       </Table.ScrollContainer>
+      {acikKalem && <MetrajModal hakedis={h} kalem={acikKalem} duzenlenebilir={duzenlenebilir} onKapat={() => setMetrajKalemi(null)} />}
     </Paper>
   )
 }

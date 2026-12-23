@@ -7,6 +7,11 @@ using Modules.ProgressPayment.Domain.Entities.Hakedisler;
 using Modules.ProgressPayment.Domain.Entities.Sozlesmeler;
 using Modules.ProgressPayment.Domain.Entities.Taseronlar;
 
+using Modules.ProgressPayment.Domain.Entities.Dosyalar;
+using Modules.ProgressPayment.Domain.Entities.Endeksler;
+using Modules.ProgressPayment.Domain.Entities.IsDegisiklikleri;
+using Modules.ProgressPayment.Infrastructure.Persistence.Denetim;
+
 namespace Modules.ProgressPayment.Infrastructure.Persistence
 {
     public class ProgressPaymentDbContext(
@@ -19,5 +24,18 @@ namespace Modules.ProgressPayment.Infrastructure.Persistence
         public DbSet<Taseron> Taseronlar => Set<Taseron>();
         public DbSet<Sozlesme> Sozlesmeler => Set<Sozlesme>();
         public DbSet<Hakedis> Hakedisler => Set<Hakedis>();
+        public DbSet<EndeksDegeri> Endeksler => Set<EndeksDegeri>();
+        public DbSet<IsDegisikligi> IsDegisiklikleri => Set<IsDegisikligi>();
+        public DbSet<EkDosya> EkDosyalar => Set<EkDosya>();
+
+        /// <summary>Yalnız eklenir; UPDATE ve DELETE veritabanı trigger'ıyla engellenir.</summary>
+        public DbSet<DenetimKaydi> DenetimKayitlari => Set<DenetimKaydi>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            // DenetimKaydi bir Entity değildir (bileşik anahtar), taban sınıf filtre eklemez.
+            modelBuilder.Entity<DenetimKaydi>().HasQueryFilter(QueryFilters.Tenant, k => k.TenantId == CurrentTenantId);
+        }
     }
 }

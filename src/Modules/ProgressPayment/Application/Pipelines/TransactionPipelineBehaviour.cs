@@ -11,13 +11,16 @@ namespace Modules.ProgressPayment.Application.Pipelines
     {
         private readonly ILogger<TransactionPipelineBehaviour<TRequest, TResponse>> _logger;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IDenetimKaydedici _denetim;
 
         public TransactionPipelineBehaviour(
             ILogger<TransactionPipelineBehaviour<TRequest, TResponse>> logger,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            IDenetimKaydedici denetim)
         {
             _logger = logger;
             _unitOfWork = unitOfWork;
+            _denetim = denetim;
         }
 
         public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
@@ -50,6 +53,7 @@ namespace Modules.ProgressPayment.Application.Pipelines
 
                 var response = await next();
 
+                await _denetim.KaydetAsync(request, response, cancellationToken);
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
                 _logger.LogInformation("Transaction Onaylandı (Commit): {RequestName}", requestName);
 

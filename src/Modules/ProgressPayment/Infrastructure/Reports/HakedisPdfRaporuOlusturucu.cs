@@ -43,6 +43,18 @@ namespace Modules.ProgressPayment.Infrastructure.Reports
                         SayfaAyarlari(page, PageSizes.A4.Landscape(), veri);
                         page.Content().Element(c => YapilanIslerIcerigi(c, veri));
                     });
+                    var ekTablolar = EkTablolar(veri).ToList();
+                    if (ekTablolar.Count > 0)
+                        document.Page(page =>
+                        {
+                            SayfaAyarlari(page, PageSizes.A4.Landscape(), veri);
+                            page.Content().Column(col =>
+                            {
+                                col.Spacing(16);
+                                foreach (var tablo in ekTablolar)
+                                    col.Item().Element(c => EkTabloIcerigi(c, tablo));
+                            });
+                        });
                 })
                 .WithMetadata(new DocumentMetadata
                 {
@@ -250,6 +262,38 @@ namespace Modules.ProgressPayment.Infrastructure.Reports
                 });
             });
         }
+
+        // ---------------------------------------------------------------- Metraj, fiyat farkı, onay
+
+        private static void EkTabloIcerigi(IContainer container, EkTablo tablo) => container.Column(col =>
+        {
+            col.Item().PaddingBottom(6).Text(tablo.Baslik.ToUpper(Tr)).FontSize(12).Bold().FontColor(Lacivert);
+            col.Item().DefaultTextStyle(x => x.FontSize(7.5f)).Table(t =>
+            {
+                t.ColumnsDefinition(d =>
+                {
+                    foreach (var sutun in tablo.Sutunlar) d.RelativeColumn(sutun.Genislik);
+                });
+                t.Header(b =>
+                {
+                    foreach (var sutun in tablo.Sutunlar) b.Cell().Element(BaslikHucresi).Text(sutun.Baslik);
+                });
+                foreach (var satir in tablo.Satirlar)
+                    for (var i = 0; i < satir.Length; i++)
+                    {
+                        var hucre = t.Cell().Element(c => Hucre(c));
+                        if (satir[i] is decimal sayi)
+                            hucre.AlignRight().Text(tablo.Sutunlar[i].Tur switch
+                            {
+                                Reports.Hucre.Para => Sayi(sayi),
+                                Reports.Hucre.Katsayi => sayi.ToString("0.000000", Tr),
+                                _ => sayi.ToString("#,##0.####", Tr)
+                            });
+                        else
+                            hucre.Text(satir[i] as string ?? "");
+                    }
+            });
+        });
 
         // ---------------------------------------------------------------- Yardımcılar
 

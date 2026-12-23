@@ -17,18 +17,20 @@ namespace Modules.ProgressPayment.Application.Features.Sozlesmeler.DTOs
         decimal AvansTutari,
         decimal AvansMahsupKatsayisi,
         decimal GunlukGecikmeCezasiOrani,
-        decimal GecikmeCezasiTavanOrani);
+        decimal GecikmeCezasiTavanOrani,
+        decimal FiyatFarkiTeminatOrani = 0,
+        decimal IsArtisiLimitOrani = 0);
 
     public static class HesapProfiliMappings
     {
         public static HesapProfiliDto ToDto(this HesapProfili p) => new(
             p.Mod, p.KdvOrani, p.AliciTuru, p.KdvTevkifatOrani, p.TevkifatKodu, p.TevkifatEsigiKdvDahil,
             p.StopajOrani, p.DamgaVergisiOrani, p.TeminatOrani, p.AvansTutari, p.AvansMahsupKatsayisi,
-            p.GunlukGecikmeCezasiOrani, p.GecikmeCezasiTavanOrani);
+            p.GunlukGecikmeCezasiOrani, p.GecikmeCezasiTavanOrani, p.FiyatFarkiTeminatOrani, p.IsArtisiLimitOrani);
 
         public static HesapProfili ToDomain(this HesapProfiliDto d) => new(
             d.Mod, d.KdvOrani, d.AliciTuru, d.KdvTevkifatOrani, d.TevkifatKodu, d.TevkifatEsigiKdvDahil,
             d.StopajOrani, d.DamgaVergisiOrani, d.TeminatOrani, d.AvansTutari, d.AvansMahsupKatsayisi,
-            d.GunlukGecikmeCezasiOrani, d.GecikmeCezasiTavanOrani);
+            d.GunlukGecikmeCezasiOrani, d.GecikmeCezasiTavanOrani, d.FiyatFarkiTeminatOrani, d.IsArtisiLimitOrani);
     }
 }

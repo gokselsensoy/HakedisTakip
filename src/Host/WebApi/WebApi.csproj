@@ -25,7 +25,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Modules\Catalog\Modules.Catalog.csproj" />
+    <ProjectReference Include="..\..\Modules\Catalog\Module\Modules.Catalog.csproj" />
+    <ProjectReference Include="..\..\Modules\Takeoff\Module\Modules.Takeoff.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\Modules.Identity.csproj" />
     <ProjectReference Include="..\..\Modules\Projects\Module\Modules.Projects.csproj" />
     <ProjectReference Include="..\..\Modules\ProgressPayment\Infrastructure\Modules.ProgressPayment.Infrastructure.csproj" />
@@ -33,6 +34,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Demo\*.csv" />
+    <EmbeddedResource Include="..\..\..\datasets\ifc\bina_rev*.*" LogicalName="%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="IntegrationTests" />
   </ItemGroup>
 

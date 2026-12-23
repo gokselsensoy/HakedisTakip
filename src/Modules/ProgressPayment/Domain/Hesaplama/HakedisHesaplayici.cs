@@ -16,6 +16,8 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
     /// <param name="KumulatifIsTutari">Bu hakediş dahil toplam iş tutarı (KDV hariç).</param>
     /// <param name="IlkSozlesmeBedeli">İlk sözleşme bedeli (KDV hariç). Avans mahsup oranı ve gecikme cezası buna göre.</param>
     /// <param name="GuncelSozlesmeBedeli">İş artışı/fiyat farkı dahil güncel bedel (KDV hariç). Tevkifat eşiği buna göre. Boşsa ilk bedel.</param>
+    /// <param name="FiyatFarkiTutari">Bu hakedişte ödenecek (eksi ise kesilecek) fiyat farkı. Sözleşmede fiyat farkı yoksa null.</param>
+    /// <param name="OncekiFiyatFarki">Önceki hakedişlerde ödenen fiyat farkı; yalnız tevkifat eşiği izlemesinde kullanılır.</param>
     /// <param name="OncekiGecikmeGunu">Önceki hakedişlerde cezalandırılmış toplam gecikme günü.</param>
     /// <param name="BuDonemGecikmeGunu">Bu dönemde cezalandırılacak gecikme günü.</param>
     public record HakedisHesapGirdisi(
@@ -26,7 +28,9 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
         decimal? GuncelSozlesmeBedeli = null,
         int OncekiGecikmeGunu = 0,
         int BuDonemGecikmeGunu = 0,
-        IReadOnlyList<ElleKesinti>? ElleKesintiler = null);
+        IReadOnlyList<ElleKesinti>? ElleKesintiler = null,
+        decimal? FiyatFarkiTutari = null,
+        decimal OncekiFiyatFarki = 0);
 
     public enum IcmalSatirTuru
     {
@@ -59,6 +63,8 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
         decimal ElleKesintilerToplami,
         decimal ToplamKesinti,
         decimal NetOdenecekTutar,
+        decimal FiyatFarkiTutari,
+        decimal FiyatFarkiTeminati,
         IReadOnlyList<IcmalSatiri> Satirlar,
         IReadOnlyList<string> Uyarilar);
 
@@ -67,7 +73,8 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
     ///
     /// Sıra (kamu hakediş raporu düzeni):
     ///   C = kümülatif iş − önceki iş        (bu hakediş iş tutarı, KDV hariç)
-    ///   D = C × KDV                          E = C + D (tahakkuk)
+    ///   F = fiyat farkı (sözleşmede varsa)   G = C + F (yoksa G = C)
+    ///   D = G × KDV                          E = G + D (tahakkuk)
     ///   Kesintiler: stopaj, damga vergisi, tevkif edilen KDV, SGK ve vergi borcu, avans mahsubu,
     ///               gecikme cezası, teminat, diğer elle kesintiler
     ///   Ödenecek = E − Σ kesinti
@@ -93,11 +100,13 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
             var kumulatif = R(g.KumulatifIsTutari);
             var onceki = R(g.OncekiKumulatifIsTutari);
             var c = kumulatif - onceki;
-            var pozitifC = Math.Max(c, 0);
+            var f = R(g.FiyatFarkiTutari ?? 0);
+            var matrah = c + f;
+            var pozitifMatrah = Math.Max(matrah, 0);
 
             // 1) KDV ve tevkifat
-            var kdv = R(c * p.KdvOrani);
-            var guncelBedel = g.GuncelSozlesmeBedeli ?? g.IlkSozlesmeBedeli;
+            var kdv = R(matrah * p.KdvOrani);
+            var guncelBedel = (g.GuncelSozlesmeBedeli ?? g.IlkSozlesmeBedeli) + R(g.OncekiFiyatFarki) + f;
             var guncelBedelKdvDahil = R(guncelBedel * (1 + p.KdvOrani));
             var tevkifatUygulanir = p.KdvTevkifatOrani > 0 &&
                 (p.AliciTuru == AliciTuru.BelirlenmisAlici || guncelBedelKdvDahil >= p.TevkifatEsigiKdvDahil);
@@ -106,12 +115,13 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
                 uyarilar.Add($"KDV tevkifatı uygulanmadı: KDV dahil sözleşme bedeli ({guncelBedelKdvDahil:N2}) " +
                              $"eşiğin ({p.TevkifatEsigiKdvDahil:N2}) altında. Bedel iş artışıyla eşiği geçerse geçtiği hakedişten itibaren uygulanır.");
 
-            // 2) Stopaj ve damga vergisi: matrah bu hakedişin KDV hariç iş tutarı (eksi hakedişte kesinti yok)
-            var stopaj = R(pozitifC * p.StopajOrani);
-            var damga = R(pozitifC * p.DamgaVergisiOrani);
+            // 2) Stopaj ve damga vergisi: matrah bu hakedişin KDV hariç tutarı, fiyat farkı dahil (eksi hakedişte kesinti yok)
+            var stopaj = R(pozitifMatrah * p.StopajOrani);
+            var damga = R(pozitifMatrah * p.DamgaVergisiOrani);
 
             // 3) Teminat: düzeltme hakedişinde (C < 0) eksi çıkar, yani kesilmiş teminat iade edilir
             var teminat = R(c * p.TeminatOrani);
+            var fiyatFarkiTeminati = R(f * p.FiyatFarkiTeminatOrani);
 
             // 4) Avans mahsubu: kümülatif mahsup = min(kümülatif iş × mahsup oranı, avans)
             decimal avansMahsubu = 0, avansKalan = 0;
@@ -147,8 +157,8 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
             var vergiBorcu = Topla(HakedisKesintiTuru.VergiBorcuMahsubu);
             var elleToplam = elle.Sum(k => R(k.Tutar));
 
-            var tahakkuk = c + kdv;
-            var toplamKesinti = stopaj + damga + tevkifat + avansMahsubu + gecikmeCezasi + teminat + elleToplam;
+            var tahakkuk = matrah + kdv;
+            var toplamKesinti = stopaj + damga + tevkifat + avansMahsubu + gecikmeCezasi + teminat + fiyatFarkiTeminati + elleToplam;
             var net = tahakkuk - toplamKesinti;
 
             if (p.Mod == HesapModu.Kamu)
@@ -158,19 +168,26 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
                 uyarilar.Add("Kesintiler tahakkuku aşıyor; ödenecek tutar eksi.");
 
             // Satırlar
+            var fiyatFarkiVar = g.FiyatFarkiTutari is not null;
+            var m = fiyatFarkiVar ? "G" : "C"; // vergi matrahının satır kodu
             var s = new List<IcmalSatiri>
             {
                 new("A", "Kümülatif iş tutarı (bu hakediş dahil)", kumulatif, IcmalSatirTuru.Tutar),
                 new("B", "Önceki hakedişlerin iş tutarı", onceki, IcmalSatirTuru.Tutar),
-                new("C", "Bu hakediş iş tutarı (A − B)", c, IcmalSatirTuru.AraToplam),
-                new("D", $"KDV ({Yuzde(p.KdvOrani)})", kdv, IcmalSatirTuru.Tutar),
-                new("E", "Tahakkuk tutarı (C + D)", tahakkuk, IcmalSatirTuru.AraToplam)
+                new("C", "Bu hakediş iş tutarı (A − B)", c, IcmalSatirTuru.AraToplam)
             };
+            if (fiyatFarkiVar)
+            {
+                s.Add(new("F", "Fiyat farkı", f, IcmalSatirTuru.Tutar));
+                s.Add(new("G", "Fiyat farkı dahil tutar (C + F)", matrah, IcmalSatirTuru.AraToplam));
+            }
+            s.Add(new("D", $"KDV ({Yuzde(p.KdvOrani)})", kdv, IcmalSatirTuru.Tutar));
+            s.Add(new("E", $"Tahakkuk tutarı ({m} + D)", tahakkuk, IcmalSatirTuru.AraToplam));
             var no = 0;
             void Kesinti(string aciklama, decimal tutar) => s.Add(new($"K{++no}", aciklama, tutar, IcmalSatirTuru.Kesinti));
 
-            if (p.StopajOrani > 0) Kesinti($"Gelir/kurumlar vergisi stopajı (C × {Yuzde(p.StopajOrani)})", stopaj);
-            if (p.DamgaVergisiOrani > 0) Kesinti($"Damga vergisi (C × binde {(p.DamgaVergisiOrani * 1000).ToString("0.##", Tr)})", damga);
+            if (p.StopajOrani > 0) Kesinti($"Gelir/kurumlar vergisi stopajı ({m} × {Yuzde(p.StopajOrani)})", stopaj);
+            if (p.DamgaVergisiOrani > 0) Kesinti($"Damga vergisi ({m} × binde {(p.DamgaVergisiOrani * 1000).ToString("0.##", Tr)})", damga);
             if (p.KdvTevkifatOrani > 0)
                 Kesinti(tevkifatUygulanir
                     ? $"KDV tevkifatı (D × {Kesir(p.KdvTevkifatOrani)}, kod {p.TevkifatKodu})"
@@ -180,6 +197,7 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
             if (p.AvansTutari > 0) Kesinti($"Avans mahsubu (kalan bakiye {avansKalan.ToString("N2", Tr)})", avansMahsubu);
             if (gecikmeCezasi != 0) Kesinti($"Gecikme cezası ({g.BuDonemGecikmeGunu} gün)", gecikmeCezasi);
             if (p.TeminatOrani > 0) Kesinti($"Teminat kesintisi (C × {Yuzde(p.TeminatOrani)})", teminat);
+            if (fiyatFarkiVar && p.FiyatFarkiTeminatOrani > 0) Kesinti($"Fiyat farkı teminatı (F × {Yuzde(p.FiyatFarkiTeminatOrani)})", fiyatFarkiTeminati);
             foreach (var k in elle.Where(k => k.Tur is not (HakedisKesintiTuru.SgkBorcuMahsubu or HakedisKesintiTuru.VergiBorcuMahsubu)))
                 Kesinti($"{KesintiAdi(k.Tur)}: {k.Aciklama}", R(k.Tutar));
 
@@ -189,7 +207,7 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
                 s.Add(new("i", "Bilgi: yükleniciye ödenen KDV (D − tevkifat); tevkif edilen KDV'yi alıcı beyan eder", kdv - tevkifat, IcmalSatirTuru.Bilgi));
 
             return new HakedisIcmali(kumulatif, onceki, c, kdv, tahakkuk, tevkifatUygulanir, tevkifat, kdv - tevkifat,
-                stopaj, damga, teminat, avansMahsubu, avansKalan, gecikmeCezasi, elleToplam, toplamKesinti, net, s, uyarilar);
+                stopaj, damga, teminat, avansMahsubu, avansKalan, gecikmeCezasi, elleToplam, toplamKesinti, net, f, fiyatFarkiTeminati, s, uyarilar);
         }
 
         private static readonly System.Globalization.CultureInfo Tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");

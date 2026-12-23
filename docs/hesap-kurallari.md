@@ -27,8 +27,9 @@ Kod içinde sabit oran yok. Her oran sözleşmenin `HesapProfili`'nde saklanır 
 
 ```
 C  = kümülatif iş tutarı − önceki iş tutarı            (KDV hariç)
-D  = C × KDV oranı
-E  = C + D                                             (tahakkuk)
+F  = fiyat farkı                                       (yoksa 0, eksi olabilir)
+D  = (C + F) × KDV oranı
+E  = C + F + D                                           (tahakkuk)
 K  = stopaj + damga + tevkifat + SGK borcu + vergi borcu
      + avans mahsubu + gecikme cezası + teminat + diğer elle kesintiler
 N  = E − K                                             (ödenecek)
@@ -40,7 +41,7 @@ Satır sırası kamu hakediş raporu düzenini izler ([hakedis.org](https://www.
 
 ### 1. KDV tevkifatı — İkincil (eşik: Açık)
 - Belirlenmiş alıcıda (kamu idareleri vb.) tutardan bağımsız 4/10.
-- Diğer KDV mükelleflerinde yalnız **KDV dahil sözleşme bedeli ≥ 5.000.000 TL** ise. İş artışı ya da fiyat farkıyla eşik sonradan aşılırsa, aşıldığı hakedişten itibaren uygulanır (motor girdisinde `GuncelSozlesmeBedeli`; iş artışı Faz 3'te bağlanacak).
+- Diğer KDV mükelleflerinde yalnız **KDV dahil sözleşme bedeli ≥ 5.000.000 TL** ise. İş artışı ya da fiyat farkıyla eşik sonradan aşılırsa, aşıldığı hakedişten itibaren uygulanır. Güncel bedel = ilk bedel + onaylı iş değişiklikleri + ödenen fiyat farkları.
 - Tevkif edilen KDV ile yükleniciye ödenen KDV ayrı gösterilir. e-Fatura kodu 601 saklanır.
 - Taşeron zincirinde her halka kendi sözleşmesine göre karar verir.
 - Kaynaklar: [Andersen](https://tr.andersen.com/tr/images/pdf/2021-30-kdv-tevk%C4%B1fat-uygulamas%C4%B1-deg%C4%B1s%C4%B1kl%C4%B1kler%C4%B1.pdf), [Orka](https://orka.com.tr/tevkifat-siniri-nedir-2026-tevkifat-siniri-kac-tl/), [muhasebetr](https://www.muhasebetr.com/mobil/sorucevap/haber_oku.php?haber_id=4349).
@@ -55,7 +56,7 @@ Satır sırası kamu hakediş raporu düzenini izler ([hakedis.org](https://www.
 - Testler: G06, G07, G15, G16.
 
 ### 3. Teminat kesintisi — İkincil
-- Kamu: kesin teminat (%6) sözleşmede ayrıca verilir. Ara hakedişlerden %3 kesilir. Fiyat farkının %6'sı Faz 3'te (fiyat farkı modülüyle) eklenecek.
+- Kamu: kesin teminat (%6) sözleşmede ayrıca verilir. Ara hakedişlerden %3 kesilir. Fiyat farkının %6'sı ayrı satırda kesilir (oran sözleşmede değiştirilebilir).
 - Özel: sözleşmedeki retention oranı (genelde %5–10).
 - Düzeltme hakedişinde (C < 0) teminat eksi çıkar, yani iade edilir. Teminat iadesi ve defteri Faz 6'da.
 - Kaynaklar: [hakedis.org teminat](https://www.hakedis.org/yapim-islerinde-teminat-ve-teminat-iadeleri/), [Konstra](https://www.konstraerp.com/blog/taseron-hakedisi-nasil-hazirlanir).
@@ -89,12 +90,42 @@ Satır sırası kamu hakediş raporu düzenini izler ([hakedis.org](https://www.
 - Kaynaklar: [muhasebetr 2026/23](https://www.muhasebetr.com/mobil/mevzuat/mevzuat_oku.php?mevzuat_id=7261), [hukukcularevi vergi](https://hukukcularevi.com/vergi-borcu-yuzunden-hakedis-kesildi-borcu-yoktur-yazisi-5000-tl-siniri-temlik-tecil-yuzde-10-dava-muvafakat-6183-22a/), [hukukcularevi SGK](https://hukukcularevi.com/taseronun-alt-isverenin-sgk-borcu-asil-isveren-idare-sorumlulugu-anahtar-teslim-idari-para-cezasi-hakedis-kesintisi-odeme-emri-taserona-rucu-5510-12-88-90-4735-15/).
 - Test: G14.
 
-## Bilinçli olarak kapsam dışı (Faz 1)
+### 8. Fiyat farkı (kamu yapım işi) — Birincil metin okundu
+Kaynak: 4734 sayılı Kanuna Göre İhalesi Yapılan Yapım İşlerinde Uygulanacak Fiyat Farkına İlişkin Esaslar (2013/5217, 32971 sayılı Resmî Gazete'deki değişiklik işlenmiş hali). Kod: `FiyatFarkiHesaplayici.cs`.
+
+```
+F  = An × B × (Pn − 1)                 B = 0,90
+Pn = Σ ağırlık × (güncel endeks / temel endeks)
+```
+
+- Ağırlıkların toplamı 1'dir. Girdi grupları: işçilik, metalik olmayan mineral, demir-çelik, akaryakıt, diğer yakıt, ağaç, diğer malzeme, makine.
+- Mahsup edilen avans An'dan düşülür; Pn < 1 ise düşülmez (md. 6/6).
+- İş programının gerisinde kalan işte, programdaki ay ile yapıldığı ayın Pn'inden **düşük** olanı kullanılır (md. 7/2). Yapılan iş önce en eski eksik ayı kapatır. İlerideki iş yapıldığı ayla hesaplanır (md. 7/5).
+- Endeks henüz yayımlanmadıysa fark hesaplanmaz; hakediş farksız onaylanabilir, fark sonraki hakedişe eklenir. Tutar hiçbir zaman tahmin edilmez.
+- Esaslar'da yuvarlama kuralı yok. Bizim seçimimiz: Pn altı hane, tutar kuruş.
+- Endeksler elle ya da Excel/CSV ile yüklenir. Demodaki endeksler temsilidir (`TEMSILI-…`).
+- **Açık:** stopaj ve damga vergisi matrahına fiyat farkı dahil edildi (C + F). Kaynaklarda açık bir ifade bulunamadı.
+- Testler: `FiyatFarkiTestleri`.
+
+### 9. İş artışı ve eksilişi — İkincil
+- Sözleşme bedeli yalnız **onaylanmış** iş değişikliğiyle değişir. Sözleşmedeki pozun fiyatı aynı kalır, yeni pozun fiyatı değişiklikte belirlenir.
+- Onaylı değişikliklerin net toplamı ilk bedelin belirlenen oranını aşamaz (kamuda birim fiyatlı işte varsayılan %20, özelde sınır yok).
+- Bir poz, hakedişlerde yapılmış miktarın altına indirilemez.
+- Avans mahsubu ve gecikme cezası **ilk** bedele, tevkifat eşiği **güncel** bedele göre hesaplanır.
+- Testler: `Faz3DomainTestleri`.
+
+### 10. Onay ve kanıt
+- Onay aşamaları sözleşmede seçilir (saha → teknik ofis → proje müdürü → finans). Reddedilen hakediş taslağa döner ve onay baştan başlar.
+- Hakediş onaya gönderildikten sonra miktar, metraj ve ek dosya değişmez.
+- Hakediş modülündeki her işlem denetim kaydına yazılır. Kayıtlar birbirine özetle (hash) bağlıdır ve veritabanında değiştirilemez.
+- Metraj satırı = adet × en × boy × yükseklik, 3 haneye yuvarlanır; minha satırı düşülür. Cetveli olan kalemin bu dönem miktarı cetvelden gelir.
+
+Modelden (IFC) gelen metrajın kuralları: [metraj-kurallari.md](metraj-kurallari.md).
+
+## Bilinçli olarak kapsam dışı
 
 | Konu | Ne zaman |
 |---|---|
-| Fiyat farkı (F = An × 0,90 × (Pn − 1)) ve fiyat farkından %6 teminat, avansın An'dan düşülmesi | Faz 3 |
-| İş artışıyla güncel bedelin otomatik izlenmesi (motor hazır, girdi `GuncelSozlesmeBedeli`) | Faz 3 |
 | Kesin hakediş, teminat iadesi, teminat defteri | Faz 6 |
 | Tevkifatlı e-fatura (UBL-TR) | Faz 6 |
 | 4/10 dışındaki tevkifat oranları ve kodları | Kapsam dışı |

@@ -168,7 +168,7 @@ namespace Domain.Tests
         {
             var h = Hakedis.Olustur(AktifSozlesme(), null, Ocak1, Ocak31);
 
-            var ex = Assert.Throws<DomainException>(h.OnayaGonder);
+            var ex = Assert.Throws<DomainException>(() => h.OnayaGonder());
             Assert.Equal(DomainErrorCodes.HakedisBos, ex.ErrorCode);
         }
 

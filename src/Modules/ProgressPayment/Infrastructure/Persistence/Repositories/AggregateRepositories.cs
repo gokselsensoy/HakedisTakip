@@ -36,12 +36,26 @@ namespace Modules.ProgressPayment.Infrastructure.Persistence.Repositories
             _context.Hakedisler
                 .Include(h => h.Kalemler)
                 .Include(h => h.Kesintiler)
+                .Include(h => h.OnayKayitlari)
+                .Include(h => h.FiyatFarklari)
+                .Include(h => h.MetrajSatirlari)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(h => h.Id == id, cancellationToken);
+
+        public Task<List<Hakedis>> GetSozlesmeHakedisleriAsync(Guid sozlesmeId, CancellationToken cancellationToken = default) =>
+            _context.Hakedisler
+                .Include(h => h.Kalemler)
+                .Include(h => h.FiyatFarklari)
+                .AsSplitQuery()
+                .Where(h => h.SozlesmeId == sozlesmeId)
+                .OrderBy(h => h.DonemNo)
+                .ToListAsync(cancellationToken);
 
         public Task<Hakedis?> GetSonHakedisAsync(Guid sozlesmeId, CancellationToken cancellationToken = default) =>
             _context.Hakedisler
                 .Include(h => h.Kalemler)
+                .Include(h => h.FiyatFarklari)
+                .AsSplitQuery()
                 .Where(h => h.SozlesmeId == sozlesmeId)
                 .OrderByDescending(h => h.DonemNo)
                 .FirstOrDefaultAsync(cancellationToken);

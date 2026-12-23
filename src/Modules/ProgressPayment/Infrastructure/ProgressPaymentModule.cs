@@ -1,3 +1,6 @@
+using BuildingBlocks.Application.Services;
+using Modules.ProgressPayment.Application.Services;
+using Modules.ProgressPayment.Infrastructure.Persistence.Denetim;
 using BuildingBlocks.Application.Tenancy;
 using BuildingBlocks.Domain.SeedWork;
 using BuildingBlocks.Infrastructure;
@@ -8,6 +11,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Modules.ProgressPayment.Application.Abstractions;
 using Modules.ProgressPayment.Application.Abstractions.QueryRepositories;
 using Modules.ProgressPayment.Application.Abstractions.Services;
+using Modules.ProgressPayment.Contracts;
+using Modules.ProgressPayment.Domain.Enums;
 using Modules.ProgressPayment.Domain.Repositories;
 using Modules.ProgressPayment.Infrastructure.Persistence;
 using Modules.ProgressPayment.Infrastructure.Persistence.QueryRepositories;
@@ -40,6 +45,14 @@ namespace Modules.ProgressPayment.Infrastructure
             services.AddScoped<ISozlesmeQueryRepository, SozlesmeQueryRepository>();
             services.AddScoped<IHakedisQueryRepository, HakedisQueryRepository>();
 
+            services.AddScoped<IYardimciQueryRepository, YardimciQueryRepository>();
+            services.AddScoped<IEndeksRepository, EndeksRepository>();
+            services.AddScoped<IIsDegisikligiRepository, IsDegisikligiRepository>();
+            services.AddScoped<IEkDosyaRepository, EkDosyaRepository>();
+            services.AddScoped<IDenetimKaydedici, DenetimKaydedici>();
+            services.AddScoped<FiyatFarkiServisi>();
+            services.AddScoped<IContractDirectory, ContractDirectory>();
+
             // Her rapor formatı ayrı bir IHakedisRaporuOlusturucu; handler formata göre seçer.
             services.AddSingleton<IHakedisRaporuOlusturucu, HakedisExcelRaporuOlusturucu>();
             services.AddSingleton<IHakedisRaporuOlusturucu, HakedisPdfRaporuOlusturucu>();
@@ -48,13 +61,23 @@ namespace Modules.ProgressPayment.Infrastructure
         }
     }
 
-    internal class ProgressPaymentDataCleaner(ProgressPaymentDbContext context) : ITenantDataCleaner
+    internal class ContractDirectory(ProgressPaymentDbContext context) : IContractDirectory
+    {
+        public Task<ContractSummary?> FindAsync(Guid contractId, CancellationToken cancellationToken = default) =>
+            context.Sozlesmeler.AsNoTracking().Where(s => s.Id == contractId)
+                .Select(s => new ContractSummary(s.Id, s.SozlesmeNo, s.ProjeId, s.Durum == SozlesmeDurumu.Aktif))
+                .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    internal class ProgressPaymentDataCleaner(ProgressPaymentDbContext context, IFileStorage dosyalar) : ITenantDataCleaner
     {
         public int Order => 10;
 
         public async Task ClearAsync(Guid tenantId, CancellationToken cancellationToken)
         {
-            // Kalem ve kesintiler veritabanında cascade ile silinir.
+            // Alt kayıtlar cascade ile silinir. Denetim kayıtları bilerek kalır: hiçbir yoldan silinemezler.
+            await dosyalar.DeleteTenantAsync(tenantId, cancellationToken);
+            await context.Endeksler.IgnoreQueryFilters().Where(e => e.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
             await context.Hakedisler.IgnoreQueryFilters().Where(h => h.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
             await context.Sozlesmeler.IgnoreQueryFilters().Where(s => s.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
             await context.Taseronlar.IgnoreQueryFilters().Where(t => t.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);

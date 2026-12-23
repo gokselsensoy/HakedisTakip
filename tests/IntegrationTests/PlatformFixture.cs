@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Modules.Takeoff.Processing;
 using Npgsql;
 using System.Collections.Concurrent;
 using System.Net.Http.Json;
@@ -18,11 +19,13 @@ namespace IntegrationTests;
 public class PlatformFixture : IAsyncLifetime
 {
     private readonly string _database = $"hakedis_test_{Guid.NewGuid():N}";
+    private readonly string _files = Path.Combine(Path.GetTempPath(), $"hakedis_test_{Guid.NewGuid():N}");
     private PostgreSqlContainer? _container;
     private string _server = null!;
 
     public WebApplicationFactory<Program> App { get; private set; } = null!;
     public RecordingNotifications Notifications { get; } = new();
+    public RecordedGeometry Geometry { get; } = new();
 
     public string ConnectionString(string database) =>
         new NpgsqlConnectionStringBuilder(_server) { Database = database }.ConnectionString;
@@ -53,7 +56,13 @@ public class PlatformFixture : IAsyncLifetime
         host.UseSetting("Identity:DemoLoginEnabled", "true");
         host.UseSetting("Identity:AuthRequestsPerMinute", "1000");
         host.UseSetting("Demo:Enabled", "true");
-        host.ConfigureTestServices(services => services.AddSingleton<INotificationService>(Notifications));
+        host.UseSetting("FileStorage:Path", _files);
+        host.UseSetting("Takeoff:ProcessingEnabled", "false"); // testler sırayı kendisi işletir
+        host.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<INotificationService>(Notifications);
+            services.AddSingleton<IGeometryAnalyzer>(Geometry);
+        });
     });
 
     public async Task ExecuteAsync(string database, string sql)
@@ -73,6 +82,7 @@ public class PlatformFixture : IAsyncLifetime
     }
 
     public Task<T> ScalarAsync<T>(string sql) => ScalarAsync<T>(_database, sql);
+    public Task ExecuteAsync(string sql) => ExecuteAsync(_database, sql);
 
     /// <summary>Yeni bir firma kaydeder; dönen istemci o firmanın yöneticisi olarak oturum açmıştır.</summary>
     public async Task<ApiClient> RegisterCompanyAsync(string name)
@@ -84,6 +94,21 @@ public class PlatformFixture : IAsyncLifetime
         });
         return client;
     }
+
+    /// <summary>Yöneticinin firmasına verilen rolle yeni bir kullanıcı davet eder ve onun oturumunu döndürür.</summary>
+    public async Task<ApiClient> InviteAsync(ApiClient admin, string role, string? email = null)
+    {
+        email ??= $"{Guid.NewGuid():N}@test.invalid";
+        var invitation = await admin.SendAsync(HttpMethod.Post, "/api/members/invitations", new { email, role });
+        var client = new ApiClient(App.CreateClient());
+        await client.PostAsync("/api/auth/invitation/accept", new
+        {
+            token = invitation.GetProperty("token").GetString(), fullName = $"{role} kullanıcısı", password = TestPassword
+        });
+        return client;
+    }
+
+    public static readonly string TestPassword = Guid.NewGuid().ToString();
 
     public async Task<ApiClient> LoginDemoAsync(string role)
     {
@@ -98,6 +123,7 @@ public class PlatformFixture : IAsyncLifetime
         NpgsqlConnection.ClearAllPools();
         await ExecuteAsync("postgres", $"DROP DATABASE IF EXISTS {_database} WITH (FORCE)");
         if (_container is not null) await _container.DisposeAsync();
+        if (Directory.Exists(_files)) Directory.Delete(_files, recursive: true);
     }
 }
 
@@ -134,6 +160,23 @@ public class ApiClient(HttpClient http)
     }
 
     public async Task PostAsync(string url, object? body = null) => await EnsureAsync(await http.PostAsJsonAsync(url, body ?? new { }));
+
+    public async Task PutAsync(string url, object body) => await EnsureAsync(await http.PutAsJsonAsync(url, body));
+
+    /// <summary>JSON gövdeli yanıt döndüren istek.</summary>
+    public async Task<JsonElement> SendAsync(HttpMethod method, string url, object body)
+    {
+        var response = await http.SendAsync(new HttpRequestMessage(method, url) { Content = JsonContent.Create(body) });
+        await EnsureAsync(response);
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
+    }
+
+    public Task<HttpResponseMessage> UploadAsync(string url, string fileName, byte[] content, params (string Name, string Value)[] fields)
+    {
+        var form = new MultipartFormDataContent { { new ByteArrayContent(content), "file", fileName } };
+        foreach (var (name, value) in fields) form.Add(new StringContent(value), name);
+        return http.PostAsync(url, form);
+    }
 
     public async Task<Guid> CreateAsync(string url, object body)
     {

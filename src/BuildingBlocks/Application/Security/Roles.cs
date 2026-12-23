@@ -20,7 +20,14 @@ namespace BuildingBlocks.Application.Security
         public const string EditPayments = "EditPayments";
         public const string EnterQuantities = "EnterQuantities";
         public const string EditDeductions = "EditDeductions";
+        /// <summary>Hakediş onay zincirinde yer alma. Hangi aşamayı onaylayabildiğini rol belirler (OnaylayanBulucu).</summary>
         public const string ApprovePayments = "ApprovePayments";
+        /// <summary>İş artışı / eksilişini sözleşmeye uygulama.</summary>
+        public const string ApproveChanges = "ApproveChanges";
+        public const string AttachFiles = "AttachFiles";
+        public const string ViewAudit = "ViewAudit";
+        /// <summary>Firmaya kullanıcı davet etme, rol değiştirme, çıkarma.</summary>
+        public const string ManageUsers = "ManageUsers";
 
         public static readonly IReadOnlyDictionary<string, string[]> RolesByPermission = new Dictionary<string, string[]>
         {
@@ -28,7 +35,11 @@ namespace BuildingBlocks.Application.Security
             [EditPayments] = [Roles.Admin, Roles.ProjectManager, Roles.TechnicalOffice],
             [EnterQuantities] = [Roles.Admin, Roles.ProjectManager, Roles.TechnicalOffice, Roles.Site],
             [EditDeductions] = [Roles.Admin, Roles.ProjectManager, Roles.TechnicalOffice, Roles.Finance],
-            [ApprovePayments] = [Roles.Admin, Roles.ProjectManager],
+            [ApprovePayments] = Roles.All,
+            [ApproveChanges] = [Roles.Admin, Roles.ProjectManager],
+            [AttachFiles] = Roles.All,
+            [ViewAudit] = [Roles.Admin, Roles.ProjectManager, Roles.Finance],
+            [ManageUsers] = [Roles.Admin],
         };
 
         public static string[] ForRole(string role) =>

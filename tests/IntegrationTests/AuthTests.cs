@@ -21,7 +21,7 @@ public class AuthTests(PlatformFixture platform)
 
         Assert.Equal(new[]
         {
-            "api/auth/demo", "api/auth/login", "api/auth/options", "api/auth/register", "api/{**path}", "health", "{*path:nonfile}"
+            "api/auth/demo", "api/auth/invitation/accept", "api/auth/invitation/inspect", "api/auth/login", "api/auth/options", "api/auth/register", "api/{**path}", "health", "{*path:nonfile}"
         }.Order(), anonymous);
     }
 
@@ -33,16 +33,19 @@ public class AuthTests(PlatformFixture platform)
     public async Task Oturumsuz_istek_401_alir(string url) =>
         Assert.Equal(HttpStatusCode.Unauthorized, (await platform.App.CreateClient().GetAsync(url)).StatusCode);
 
+    /// <summary>Demo firmasındaki kamu hakedişi teknik ofis onayı bekler; diğer roller onu onaylayamaz.</summary>
     [Theory]
-    [InlineData(Roles.Site, HttpStatusCode.Forbidden)]
-    [InlineData(Roles.TechnicalOffice, HttpStatusCode.Forbidden)]
-    [InlineData(Roles.Finance, HttpStatusCode.Forbidden)]
-    [InlineData(Roles.ProjectManager, HttpStatusCode.NotFound)] // yetkisi var, kayıt yok
-    [InlineData(Roles.Admin, HttpStatusCode.NotFound)]
-    public async Task Hakedisi_yalniz_proje_muduru_ve_yonetici_onaylar(string role, HttpStatusCode expected)
+    [InlineData(Roles.Site)]
+    [InlineData(Roles.ProjectManager)]
+    [InlineData(Roles.Finance)]
+    public async Task Sirasi_olmayan_rol_onaylayamaz(string role)
     {
         var client = await platform.LoginDemoAsync(role);
-        Assert.Equal(expected, (await client.Http.PostAsync($"/api/hakedisler/{Guid.NewGuid()}/onayla", null)).StatusCode);
+        var payment = await platform.ScalarAsync<Guid>(
+            "SELECT \"Id\" FROM progress_payment.\"Hakedisler\" WHERE \"Durum\" = 'Onayda' AND \"TenantId\" = '00000000-0000-0000-0000-0000000de300' LIMIT 1");
+        var response = await client.Http.PostAsync($"/api/hakedisler/{payment}/onayla", null);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Contains("ONAY_YETKISI_YOK", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]

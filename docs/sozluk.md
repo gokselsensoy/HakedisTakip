@@ -12,5 +12,12 @@ Karar: [ADR-004](adr/004-kod-dili-ve-sozluk.md). Yeni terim eklendikçe güncell
 | Teminat kesintisi | `Retention` | |
 | KDV tevkifatı | `VatWithholding` | |
 | Yeşil defter | `MeasurementBook` | |
-| Fiyat farkı | `PriceAdjustment` | |
+| Fiyat farkı | `PriceAdjustment` | Hakediş kodunda bugün `FiyatFarki` |
+| İş artışı / eksilişi | `ChangeOrder` | Hakediş kodunda bugün `IsDegisikligi` |
+| Ölçü kuralları | `MeasurementRules` | Boşluk düşme, kalıp teması, donatı oranı |
+| Poz eşleme kuralı | `MappingRule` | |
+| Model revizyonu | `ModelRevision` | |
+| Kalıp alanı | `FormworkArea` | |
+| Donatı ağırlığı | `RebarWeight` | |
+| Metraj hazırlığı | `ReadinessReport` | IDS kurallarıyla ölçülür |
 

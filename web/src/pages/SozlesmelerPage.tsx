@@ -138,6 +138,12 @@ const aliciSecenekleri: { value: AliciTuru; label: string }[] = [
   { value: 'BelirlenmisAlici', label: 'Belirlenmiş alıcı (eşiksiz)' },
 ]
 
+const isArtisiSecenekleri = [
+  { value: '0', label: 'Sınır yok' },
+  { value: '0.2', label: '%20 — birim fiyatlı kamu işi' },
+  { value: '0.1', label: '%10 — anahtar teslim götürü' },
+]
+
 interface SozlesmeFormDegerleri {
   projeId: string | null
   taseronId: string | null
@@ -154,12 +160,14 @@ interface SozlesmeFormDegerleri {
   avansTutari: number | string
   gunlukCezaBinde: number | string
   cezaTavaniYuzde: number | string
+  fiyatFarkiTeminatYuzde: number
+  isArtisiLimiti: string
 }
 
 /** Mod değişince mevzuattaki tipik değerler önerilir; kullanıcı her birini değiştirebilir. Kaynak: docs/hesap-kurallari.md */
 const modVarsayilanlari: Record<HesapModu, Partial<SozlesmeFormDegerleri>> = {
-  Ozel: { aliciTuru: 'DigerKdvMukellefi', teminatYuzde: 5, stopaj: '0', damgaAcik: false, cezaTavaniYuzde: 0 },
-  Kamu: { aliciTuru: 'BelirlenmisAlici', teminatYuzde: 3, stopaj: '0.05', damgaAcik: true, cezaTavaniYuzde: 15 },
+  Ozel: { aliciTuru: 'DigerKdvMukellefi', teminatYuzde: 5, stopaj: '0', damgaAcik: false, cezaTavaniYuzde: 0, fiyatFarkiTeminatYuzde: 0, isArtisiLimiti: '0' },
+  Kamu: { aliciTuru: 'BelirlenmisAlici', teminatYuzde: 3, stopaj: '0.05', damgaAcik: true, cezaTavaniYuzde: 15, fiyatFarkiTeminatYuzde: 6, isArtisiLimiti: '0.2' },
 }
 
 const DAMGA_BINDE_948 = 0.00948
@@ -186,6 +194,8 @@ function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void })
       avansTutari: 0,
       gunlukCezaBinde: 0,
       cezaTavaniYuzde: 0,
+      fiyatFarkiTeminatYuzde: 0,
+      isArtisiLimiti: '0',
     },
     validate: {
       projeId: (v) => (v ? null : 'Proje seçin'),
@@ -223,6 +233,8 @@ function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void })
               avansMahsupKatsayisi: 1.5,
               gunlukGecikmeCezasiOrani: (Number(d.gunlukCezaBinde) || 0) / 1000,
               gecikmeCezasiTavanOrani: (Number(d.cezaTavaniYuzde) || 0) / 100,
+              fiyatFarkiTeminatOrani: d.fiyatFarkiTeminatYuzde / 100,
+              isArtisiLimitOrani: Number(d.isArtisiLimiti),
             },
           },
           {
@@ -315,6 +327,13 @@ function SozlesmeFormu({ onKaydedildi }: { onKaydedildi: (id: string) => void })
             min={0}
             max={100}
             {...form.getInputProps('cezaTavaniYuzde')}
+          />
+          <Select
+            label="İş artışı sınırı"
+            description="İlk sözleşme bedeline göre"
+            data={isArtisiSecenekleri}
+            allowDeselect={false}
+            {...form.getInputProps('isArtisiLimiti')}
           />
         </SimpleGrid>
         <Text size="xs" c="dimmed">
