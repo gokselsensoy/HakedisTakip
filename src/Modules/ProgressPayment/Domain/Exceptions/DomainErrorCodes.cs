@@ -36,6 +36,16 @@ namespace Modules.ProgressPayment.Domain.Exceptions
         public const string PozFiyatiUyusmuyor = "POZ_FIYATI_UYUSMUYOR";
         public const string EksilisYapilanIsiAsiyor = "EKSILIS_YAPILAN_ISI_ASIYOR";
 
+        // Kapanış ve ödeme
+        public const string SozlesmeKapandi = "SOZLESME_KAPANDI";
+        public const string KesinHakedisKosuluEksik = "KESIN_HAKEDIS_KOSULU_EKSIK";
+        public const string KesinHakedisFiyatFarkiEksik = "KESIN_HAKEDIS_FIYAT_FARKI_EKSIK";
+        public const string KabulTarihleriGecersiz = "KABUL_TARIHLERI_GECERSIZ";
+        public const string KabulTarihiKullanildi = "KABUL_TARIHI_KULLANILDI";
+        public const string TeminatIadesiFazla = "TEMINAT_IADESI_FAZLA";
+        public const string OdemeOnKosuluEksik = "ODEME_ON_KOSULU_EKSIK";
+        public const string OdemeKalaniAsiyor = "ODEME_KALANI_ASIYOR";
+
         // Genel
         public const string GecersizDeger = "GECERSIZ_DEGER";
         public const string KayitBulunamadi = "KAYIT_BULUNAMADI";

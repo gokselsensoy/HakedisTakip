@@ -37,7 +37,7 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Commands.Creat
 
             // Tüm kurallar (sözleşme aktif mi, önceki onaylı mı, dönem tarihleri) aggregate içinde.
             // Aynı anda iki istek gelirse (SozlesmeId, DonemNo) unique index ikincisini reddeder.
-            var hakedis = Hakedis.Olustur(sozlesme, oncekiHakedis, request.DonemBaslangic, request.DonemBitis);
+            var hakedis = Hakedis.Olustur(sozlesme, oncekiHakedis, request.DonemBaslangic, request.DonemBitis, request.Kesin);
 
             await _fiyatFarki.HesaplaAsync(hakedis, cancellationToken); // önceki dönemlerin bekleyen farkları
             _hakedisRepository.Add(hakedis);

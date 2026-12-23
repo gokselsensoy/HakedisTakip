@@ -68,7 +68,8 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.DTOs
         List<OnayAsamasi> OnayAsamalari,
         OnayAsamasi? BekleyenAsama,
         List<OnayKaydiDto> OnayKayitlari,
-        List<MetrajSatiriDto> MetrajSatirlari)
+        List<MetrajSatiriDto> MetrajSatirlari,
+        bool Kesin)
     {
         public List<EkDosyaDto> EkDosyalar { get; init; } = [];
 
@@ -99,5 +100,6 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.DTOs
         decimal BuDonemIsTutari,
         decimal NetOdenecekTutar,
         DateTime? OnaylanmaTarihi,
-        OnayAsamasi? BekleyenAsama);
+        OnayAsamasi? BekleyenAsama,
+        bool Kesin);
 }

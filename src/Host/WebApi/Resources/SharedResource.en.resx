@@ -172,4 +172,28 @@
   <data name="EKSILIS_YAPILAN_ISI_ASIYOR" xml:space="preserve">
     <value>The quantity cannot be reduced below what has already been measured.</value>
   </data>
+  <data name="SOZLESME_KAPANDI" xml:space="preserve">
+    <value>The final account of this contract has been made; no new payment or quantity change is allowed.</value>
+  </data>
+  <data name="KESIN_HAKEDIS_KOSULU_EKSIK" xml:space="preserve">
+    <value>Enter the closing dates first: provisional acceptance for private contracts, final account approval and final acceptance for public ones.</value>
+  </data>
+  <data name="KESIN_HAKEDIS_FIYAT_FARKI_EKSIK" xml:space="preserve">
+    <value>Some periods have no final price adjustment. Enter the missing indices first; nothing can be paid after the final account.</value>
+  </data>
+  <data name="KABUL_TARIHLERI_GECERSIZ" xml:space="preserve">
+    <value>Invalid date order: provisional acceptance cannot precede the contract, other steps cannot precede provisional acceptance.</value>
+  </data>
+  <data name="KABUL_TARIHI_KULLANILDI" xml:space="preserve">
+    <value>A retention release or final account relies on this value. Remove that record first.</value>
+  </data>
+  <data name="TEMINAT_IADESI_FAZLA" xml:space="preserve">
+    <value>The amount exceeds the retention that is due for release.</value>
+  </data>
+  <data name="ODEME_ON_KOSULU_EKSIK" xml:space="preserve">
+    <value>Documents required for payment are missing or expired. Complete them before recording the payment.</value>
+  </data>
+  <data name="ODEME_KALANI_ASIYOR" xml:space="preserve">
+    <value>The payment exceeds the remaining amount.</value>
+  </data>
 </root>

@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Modules.ProgressPayment.Application.Abstractions;
 using Modules.ProgressPayment.Application.Abstractions.QueryRepositories;
 using Modules.ProgressPayment.Application.Abstractions.Services;
+using Modules.ProgressPayment.Application.Features.Kapanis;
 using Modules.ProgressPayment.Contracts;
 using Modules.ProgressPayment.Domain.Enums;
 using Modules.ProgressPayment.Domain.Repositories;
@@ -49,6 +50,10 @@ namespace Modules.ProgressPayment.Infrastructure
             services.AddScoped<IEndeksRepository, EndeksRepository>();
             services.AddScoped<IIsDegisikligiRepository, IsDegisikligiRepository>();
             services.AddScoped<IEkDosyaRepository, EkDosyaRepository>();
+            services.AddScoped<IOdemeTakibiRepository, OdemeTakibiRepository>();
+            services.AddScoped<ITeminatIadesiRepository, TeminatIadesiRepository>();
+            services.AddScoped<IOdemeQueryRepository, OdemeQueryRepository>();
+            services.AddScoped<KapanisServisi>();
             services.AddScoped<IDenetimKaydedici, DenetimKaydedici>();
             services.AddScoped<FiyatFarkiServisi>();
             services.AddScoped<IContractDirectory, ContractDirectory>();

@@ -16,6 +16,7 @@ import { IhalelerPage } from './pages/IhalelerPage'
 import { KullanicilarPage } from './pages/KullanicilarPage'
 import { ModellerPage } from './pages/ModellerPage'
 import { ModelMetrajPage } from './pages/ModelMetrajPage'
+import { OdemelerPage } from './pages/OdemelerPage'
 import { ProjelerPage } from './pages/ProjelerPage'
 import { RevizyonFarkiPage } from './pages/RevizyonFarkiPage'
 import { SozlesmeDetayPage } from './pages/SozlesmeDetayPage'
@@ -67,6 +68,7 @@ export default function App() {
           <Route path="endeksler" element={<EndekslerPage />} />
           {oturum.data.permissions.includes('ManageUsers') && <Route path="kullanicilar" element={<KullanicilarPage />} />}
           {oturum.data.permissions.includes('ViewAudit') && <Route path="denetim" element={<DenetimPage />} />}
+          <Route path="odemeler" element={<OdemelerPage />} />
           <Route path="sozlesmeler" element={<SozlesmelerPage />} />
           <Route path="sozlesmeler/:id" element={<SozlesmeDetayPage />} />
           <Route path="hakedisler/:id" element={<HakedisDetayPage />} />

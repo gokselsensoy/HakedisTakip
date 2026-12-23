@@ -16,7 +16,11 @@ using Modules.ProgressPayment.Application.Features.Sozlesmeler.Commands.AddSozle
 using Modules.ProgressPayment.Application.Features.Sozlesmeler.Commands.AktiflestirSozlesme;
 using Modules.ProgressPayment.Application.Features.Sozlesmeler.Commands.CreateSozlesme;
 using Modules.ProgressPayment.Application.Features.Sozlesmeler.DTOs;
+using Modules.ProgressPayment.Application.Features.Kapanis;
+using Modules.ProgressPayment.Application.Features.Odemeler;
+using Modules.ProgressPayment.Application.Features.Taseronlar.Commands;
 using Modules.ProgressPayment.Application.Features.Taseronlar.Commands.CreateTaseron;
+using Modules.ProgressPayment.Application.Services;
 using Modules.ProgressPayment.Domain.Enums;
 using Modules.ProgressPayment.Domain.ValueObjects;
 using Modules.Projects.Features;
@@ -84,6 +88,11 @@ namespace WebApi.Demo
             var kaba = await sender.Send(new CreateTaseronCommand("Örnek Kaba Yapı Ltd. Şti.", "1111111111", "Demo Yetkili", null, null), ct);
             var ince = await sender.Send(new CreateTaseronCommand("Örnek Yapı Taahhüt A.Ş.", "2222222222", "Demo Yetkili", null, null), ct);
 
+            await sender.Send(new GuncelleTaseronCommand(kaba, "Örnek Kaba Yapı Ltd. Şti.", "Demo Yetkili", null, null,
+                "Örnek Vergi Dairesi", "Örnek Sok. No: 5", "Ümraniye", "İstanbul"), ct);
+            await sender.Send(new GuncelleTaseronCommand(ince, "Örnek Yapı Taahhüt A.Ş.", "Demo Yetkili", null, null,
+                "Örnek Vergi Dairesi", "Örnek Bulvarı No: 12", "Çankaya", "Ankara"), ct);
+
             // Özel taşeron sözleşmesi: 1. hakediş onaylı, 2. hakediş taslak.
             var ozel = await Sozlesme(konut, kaba, "TS-2026-001", "Kaba inşaat işleri", new(2026, 1, 5),
                 HesapProfili.Ozel(AliciTuru.BelirlenmisAlici),
@@ -95,8 +104,21 @@ namespace WebApi.Demo
                 Aciklama = "Ana yükleniciden alınan bağ teli", Tutar = 18_500
             }, ct);
             await Onayla(ozel1, ct);
+            // Ücret bordrosu bilerek eksik: ödeme kaydı kilitli görünür.
+            var bugun = TurkiyeSaati.Bugun;
+            await sender.Send(new KaydetOdemeBelgeleriCommand(ozel1, "ORN2026000000001", bugun, null, [new(OdemeBelgesi.SgkBildirgesi, bugun)]), ct);
             var ozel2 = await Hakedis(ozel, new(2026, 2, 1), new(2026, 2, 28), 0.45m, ct);
             await MetrajEkle(ozel2, ct);
+
+            // İşi bitmiş sözleşme: geçici kabulü yapılmış, kısmen ödenmiş; ziyaretçi kesin hakediş açıp teminat iade edebilir.
+            var biten = await Sozlesme(konut, ince, "TS-2026-002", "Çevre duvarı", new(2026, 1, 12), HesapProfili.Ozel(AliciTuru.BelirlenmisAlici),
+                [("15.150.1006", 60), ("15.180.1003", 420)], ocakFiyatlari, null, ct);
+            var biten1 = await Hakedis(biten, new(2026, 1, 12), new(2026, 3, 31), 1m, ct);
+            await Onayla(biten1, ct);
+            await sender.Send(new KaydetOdemeBelgeleriCommand(biten1, "ORN2026000000002", bugun, null,
+                [new(OdemeBelgesi.SgkBildirgesi, bugun), new(OdemeBelgesi.UcretBordrosu, bugun)]), ct);
+            await sender.Send(new EkleOdemeCommand(biten1, bugun, 100_000, "İlk taksit"), ct);
+            await sender.Send(new BelirleKabulTarihleriCommand(biten, new(new(2026, 4, 15), null, null, null)), ct);
 
             // Projede olmayan istinat duvarı için iş artışı; onay bekleyen taslak.
             await sender.Send(new CreateIsDegisikligiCommand(ozel, new(2026, 2, 20), "Kuzey cephe istinat duvarı projeye eklendi",

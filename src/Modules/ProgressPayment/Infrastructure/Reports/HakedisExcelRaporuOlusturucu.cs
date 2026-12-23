@@ -55,7 +55,7 @@ namespace Modules.ProgressPayment.Infrastructure.Reports
 
             var r = 1;
             var baslik = ws.Range(r, 1, r, 4).Merge();
-            baslik.Value = Baslik;
+            baslik.Value = Baslik(h);
             baslik.Style.Font.SetBold().Font.SetFontSize(16).Font.SetFontColor(Lacivert)
                 .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
             r++;

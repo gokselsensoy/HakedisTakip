@@ -98,7 +98,7 @@ namespace Modules.ProgressPayment.Infrastructure.Reports
                 {
                     row.RelativeItem().Column(x =>
                     {
-                        x.Item().Text(Baslik).FontSize(16).Bold().FontColor(Lacivert);
+                        x.Item().Text(Baslik(h)).FontSize(16).Bold().FontColor(Lacivert);
                         x.Item().Text($"{veri.ProjeAdi}  •  {veri.TaseronUnvani}").FontColor(Colors.Grey.Darken1);
                     });
                     row.ConstantItem(180).Column(x =>

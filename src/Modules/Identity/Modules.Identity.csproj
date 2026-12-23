@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- Contracts ayrı bir projedir; bu klasörün altında olduğu için derlemeden çıkarılır. -->
+    <Compile Remove="Contracts/**" />
+    <ProjectReference Include="Contracts/Modules.Identity.Contracts.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\..\BuildingBlocks\Infrastructure\BuildingBlocks.Infrastructure.csproj" />
   </ItemGroup>

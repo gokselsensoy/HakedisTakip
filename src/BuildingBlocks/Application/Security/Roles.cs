@@ -24,6 +24,8 @@ namespace BuildingBlocks.Application.Security
         public const string ApprovePayments = "ApprovePayments";
         /// <summary>İş artışı / eksilişini sözleşmeye uygulama.</summary>
         public const string ApproveChanges = "ApproveChanges";
+        /// <summary>Fatura, ödeme belgesi, ödeme ve teminat iadesi kaydetme.</summary>
+        public const string RecordPayments = "RecordPayments";
         public const string AttachFiles = "AttachFiles";
         public const string ViewAudit = "ViewAudit";
         /// <summary>Firmaya kullanıcı davet etme, rol değiştirme, çıkarma.</summary>
@@ -37,6 +39,7 @@ namespace BuildingBlocks.Application.Security
             [EditDeductions] = [Roles.Admin, Roles.ProjectManager, Roles.TechnicalOffice, Roles.Finance],
             [ApprovePayments] = Roles.All,
             [ApproveChanges] = [Roles.Admin, Roles.ProjectManager],
+            [RecordPayments] = [Roles.Admin, Roles.ProjectManager, Roles.Finance],
             [AttachFiles] = Roles.All,
             [ViewAudit] = [Roles.Admin, Roles.ProjectManager, Roles.Finance],
             [ManageUsers] = [Roles.Admin],

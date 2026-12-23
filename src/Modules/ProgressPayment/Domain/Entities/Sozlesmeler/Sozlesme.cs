@@ -34,6 +34,22 @@ namespace Modules.ProgressPayment.Domain.Entities.Sozlesmeler
         /// <summary>Hakedişlerin sırayla geçeceği onay aşamaları.</summary>
         public IReadOnlyList<OnayAsamasi> OnayAsamalari { get; private set; } = [OnayAsamasi.ProjeMuduru];
 
+        /// <summary>Ödeme vadesi, teminat iadesi ve ödeme öncesi belgeler.</summary>
+        public OdemeKosullari OdemeKosullari { get; private set; } = null!;
+
+        public DateOnly? GeciciKabulTarihi { get; private set; }
+        public DateOnly? KesinHesapOnayTarihi { get; private set; }
+        public DateOnly? SgkIlisiksizlikTarihi { get; private set; }
+        public DateOnly? KesinKabulTarihi { get; private set; }
+        public KabulTarihleri KabulTarihleri => new(GeciciKabulTarihi, KesinHesapOnayTarihi, SgkIlisiksizlikTarihi, KesinKabulTarihi);
+
+        /// <summary>
+        /// Kesin hakediş açılabilir mi? Kamuda kesin hesap onayı ve kesin kabul (YİGŞ md. 40), özelde geçici kabul aranır.
+        /// </summary>
+        public bool KesinHakedisAcilabilir => HesapProfili.Mod == HesapModu.Kamu
+            ? KesinHesapOnayTarihi is not null && KesinKabulTarihi is not null
+            : GeciciKabulTarihi is not null;
+
         /// <summary>Güncel bedel: onaylı iş değişiklikleri dahil.</summary>
         public decimal SozlesmeBedeli => _kalemler.Sum(k => k.Tutar);
 
@@ -77,7 +93,8 @@ namespace Modules.ProgressPayment.Domain.Entities.Sozlesmeler
                 Konu = konu.Trim(),
                 SozlesmeTarihi = sozlesmeTarihi,
                 Durum = SozlesmeDurumu.Taslak,
-                HesapProfili = hesapProfili ?? throw new ArgumentNullException(nameof(hesapProfili))
+                HesapProfili = hesapProfili ?? throw new ArgumentNullException(nameof(hesapProfili)),
+                OdemeKosullari = OdemeKosullari.Varsayilan(hesapProfili.Mod)
             };
         }
 
@@ -132,6 +149,29 @@ namespace Modules.ProgressPayment.Domain.Entities.Sozlesmeler
                 throw new DomainException("İş programında aynı ay iki kez girilemez.", DomainErrorCodes.GecersizDeger);
             _isProgrami.Clear();
             _isProgrami.AddRange(yeni);
+        }
+
+        /// <summary>
+        /// Vade ve belge hükümleri ek protokolle değişebildiği için aktif sözleşmede de açıktır; yapılmış ödemeleri etkilemez.
+        /// </summary>
+        public void OdemeKosullariBelirle(OdemeKosullari kosullar) =>
+            OdemeKosullari = kosullar ?? throw new ArgumentNullException(nameof(kosullar));
+
+        /// <summary>Kapanış adımlarının tarihlerini belirler. Kesin hesap ve kesin kabul, geçici kabulden önce olamaz.</summary>
+        public void KabulTarihleriBelirle(KabulTarihleri k)
+        {
+            if (Durum != SozlesmeDurumu.Aktif)
+                throw new DomainException("Kabul tarihleri yalnız aktif sözleşmeye girilir.", DomainErrorCodes.SozlesmeAktifDegil);
+            if (k.GeciciKabul < SozlesmeTarihi)
+                throw new DomainException("Geçici kabul sözleşme tarihinden önce olamaz.", DomainErrorCodes.KabulTarihleriGecersiz);
+            foreach (var sonraki in new[] { k.KesinHesapOnay, k.SgkIlisiksizlik, k.KesinKabul })
+                if (sonraki is not null && (k.GeciciKabul is null || sonraki < k.GeciciKabul))
+                    throw new DomainException("Önce geçici kabul yapılır; diğer adımlar ondan önce olamaz.", DomainErrorCodes.KabulTarihleriGecersiz);
+
+            GeciciKabulTarihi = k.GeciciKabul;
+            KesinHesapOnayTarihi = k.KesinHesapOnay;
+            SgkIlisiksizlikTarihi = k.SgkIlisiksizlik;
+            KesinKabulTarihi = k.KesinKabul;
         }
 
         /// <summary>Onaylanan iş değişikliğini sözleşme miktarlarına uygular ve değişikliği kilitler.</summary>

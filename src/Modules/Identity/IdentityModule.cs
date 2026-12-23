@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Modules.Identity.Contracts;
 using Modules.Identity.Domain;
 using Modules.Identity.Features;
 using Modules.Identity.Persistence;
@@ -85,6 +86,7 @@ public static class IdentityModule
         });
 
         services.AddScoped<DemoUsers>();
+        services.AddScoped<ICompanyDirectory, CompanyDirectory>();
         return services;
     }
 }

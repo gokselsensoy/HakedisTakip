@@ -1,9 +1,10 @@
-import { Button, Group, Modal, Pagination, Paper, Stack, Table, TextInput } from '@mantine/core'
+import { ActionIcon, Button, Group, Modal, Pagination, Paper, Stack, Table, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks'
-import { IconPlus, IconSearch } from '@tabler/icons-react'
+import { IconPencil, IconPlus, IconSearch } from '@tabler/icons-react'
 import { useState } from 'react'
-import { useTaseronlar, useTaseronOlustur, type YeniTaseron } from '../api/hooks'
+import { useTaseronGuncelle, useTaseronlar, useTaseronOlustur, type TaseronGuncelleme, type YeniTaseron } from '../api/hooks'
+import type { Taseron } from '../api/types'
 import { BosDurum, SayfaBasligi, SorguDurumu } from '../components/Ortak'
 import { basariBildir } from '../lib/bildirim'
 import { useYetki } from '../lib/oturum'
@@ -15,6 +16,7 @@ export function TaseronlarPage() {
   const [aramaGecikmeli] = useDebouncedValue(arama, 300)
   const sorgu = useTaseronlar(sayfa, aramaGecikmeli)
   const [modalAcik, modal] = useDisclosure()
+  const [duzenlenen, setDuzenlenen] = useState<Taseron | null>(null)
 
   return (
     <>
@@ -52,6 +54,7 @@ export function TaseronlarPage() {
                   <Table.Th>Yetkili</Table.Th>
                   <Table.Th>Telefon</Table.Th>
                   <Table.Th>E-posta</Table.Th>
+                  <Table.Th w={40} />
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -62,6 +65,13 @@ export function TaseronlarPage() {
                     <Table.Td>{t.yetkiliKisi ?? '—'}</Table.Td>
                     <Table.Td>{t.telefon ?? '—'}</Table.Td>
                     <Table.Td>{t.eposta ?? '—'}</Table.Td>
+                    <Table.Td>
+                      {duzenleyebilir && (
+                        <ActionIcon variant="subtle" aria-label={`${t.unvan}: düzenle`} onClick={() => setDuzenlenen(t)}>
+                          <IconPencil size={16} />
+                        </ActionIcon>
+                      )}
+                    </Table.Td>
                   </Table.Tr>
                 ))}
               </Table.Tbody>
@@ -80,7 +90,66 @@ export function TaseronlarPage() {
       <Modal opened={modalAcik} onClose={modal.close} title="Yeni taşeron">
         <TaseronFormu onKaydedildi={modal.close} />
       </Modal>
+      {duzenlenen && (
+        <Modal opened onClose={() => setDuzenlenen(null)} title="Taşeron bilgileri">
+          <TaseronDuzenlemeFormu taseron={duzenlenen} onKaydedildi={() => setDuzenlenen(null)} />
+        </Modal>
+      )}
     </>
+  )
+}
+
+/** Vergi no kaydın kimliğidir, değişmez. Adres bilgileri yalnız e-fatura taslağında kullanılır. */
+function TaseronDuzenlemeFormu({ taseron: t, onKaydedildi }: { taseron: Taseron; onKaydedildi: () => void }) {
+  const guncelle = useTaseronGuncelle(t.id)
+  const form = useForm({
+    initialValues: {
+      unvan: t.unvan,
+      yetkiliKisi: t.yetkiliKisi ?? '',
+      telefon: t.telefon ?? '',
+      eposta: t.eposta ?? '',
+      vergiDairesi: t.vergiDairesi ?? '',
+      adres: t.adres ?? '',
+      ilce: t.ilce ?? '',
+      il: t.il ?? '',
+    },
+    validate: {
+      unvan: (v) => (v.trim() ? null : 'Unvan zorunludur'),
+      eposta: (v) => (!v || /^\S+@\S+\.\S+$/.test(v) ? null : 'Geçerli bir e-posta girin'),
+    },
+  })
+  return (
+    <form
+      onSubmit={form.onSubmit((d) =>
+        guncelle.mutate(Object.fromEntries(Object.entries(d).map(([k, v]) => [k, bosIseNull(v)])) as unknown as TaseronGuncelleme, {
+          onSuccess: () => {
+            basariBildir('Taşeron bilgileri kaydedildi.')
+            onKaydedildi()
+          },
+        }),
+      )}
+    >
+      <Stack>
+        <TextInput label="Unvan" withAsterisk {...form.getInputProps('unvan')} />
+        <TextInput label="Vergi no / TCKN" value={t.vergiNo} disabled />
+        <TextInput label="Yetkili kişi" {...form.getInputProps('yetkiliKisi')} />
+        <Group grow>
+          <TextInput label="Telefon" {...form.getInputProps('telefon')} />
+          <TextInput label="E-posta" {...form.getInputProps('eposta')} />
+        </Group>
+        <TextInput label="Vergi dairesi" description="Bu ve aşağıdaki bilgiler e-fatura taslağı için gerekir" {...form.getInputProps('vergiDairesi')} />
+        <TextInput label="Adres" {...form.getInputProps('adres')} />
+        <Group grow>
+          <TextInput label="İlçe" {...form.getInputProps('ilce')} />
+          <TextInput label="İl" {...form.getInputProps('il')} />
+        </Group>
+        <Group justify="flex-end">
+          <Button type="submit" variant="gold" loading={guncelle.isPending}>
+            Kaydet
+          </Button>
+        </Group>
+      </Stack>
+    </form>
   )
 }
 

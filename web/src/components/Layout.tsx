@@ -1,5 +1,6 @@
 import {
   IconBuildingSkyscraper,
+  IconCash,
   IconChartLine,
   IconChevronLeft,
   IconChevronRight,
@@ -16,7 +17,7 @@ import {
 import { Select } from '@mantine/core'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useCikis, useFirmaDegistir } from '../api/hooks'
+import { useCikis, useFirmaDegistir, useOdemeRaporu } from '../api/hooks'
 import type { Yetki } from '../api/types'
 import { rolEtiketi } from '../lib/format'
 import { useKullanici } from '../lib/oturum'
@@ -30,7 +31,10 @@ const bolumler: {
 }[] = [
   {
     baslik: 'Hakediş',
-    ogeler: [{ yol: '/sozlesmeler', etiket: 'Sözleşmeler', ikon: IconFileInvoice, ekYollar: ['/hakedisler'] }],
+    ogeler: [
+      { yol: '/sozlesmeler', etiket: 'Sözleşmeler', ikon: IconFileInvoice, ekYollar: ['/hakedisler'] },
+      { yol: '/odemeler', etiket: 'Ödemeler', ikon: IconCash, ekYollar: [] },
+    ],
   },
   {
     baslik: 'İhale',
@@ -67,6 +71,7 @@ export function Layout() {
   const cikis = useCikis()
   const firmaDegistir = useFirmaDegistir()
   const navigate = useNavigate()
+  const geciken = useOdemeRaporu().data?.hakedisler.filter((h) => h.ozet.gecikmeGunu > 0).length ?? 0
   const gorunenBolumler = bolumler
     .map((b) => ({ ...b, ogeler: b.ogeler.filter((o) => !o.yetki || kullanici.permissions.includes(o.yetki)) }))
     .filter((b) => b.ogeler.length)
@@ -104,6 +109,11 @@ export function Layout() {
                 >
                   <Ikon size={20} stroke={1.7} />
                   <span className="hk-nav-label">{etiket}</span>
+                  {yol === '/odemeler' && geciken > 0 && (
+                    <span className="hk-nav-rozet" title={`${geciken} hakedişin ödeme günü geçti`}>
+                      {geciken}
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </div>

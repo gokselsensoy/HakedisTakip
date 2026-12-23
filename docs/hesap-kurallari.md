@@ -58,7 +58,7 @@ Satır sırası kamu hakediş raporu düzenini izler ([hakedis.org](https://www.
 ### 3. Teminat kesintisi — İkincil
 - Kamu: kesin teminat (%6) sözleşmede ayrıca verilir. Ara hakedişlerden %3 kesilir. Fiyat farkının %6'sı ayrı satırda kesilir (oran sözleşmede değiştirilebilir).
 - Özel: sözleşmedeki retention oranı (genelde %5–10).
-- Düzeltme hakedişinde (C < 0) teminat eksi çıkar, yani iade edilir. Teminat iadesi ve defteri Faz 6'da.
+- Düzeltme hakedişinde (C < 0) teminat eksi çıkar, yani iade edilir. İade kuralları: kural 11.
 - Kaynaklar: [hakedis.org teminat](https://www.hakedis.org/yapim-islerinde-teminat-ve-teminat-iadeleri/), [Konstra](https://www.konstraerp.com/blog/taseron-hakedisi-nasil-hazirlanir).
 - Testler: G07, G08, G16.
 
@@ -120,12 +120,43 @@ Pn = Σ ağırlık × (güncel endeks / temel endeks)
 - Hakediş modülündeki her işlem denetim kaydına yazılır. Kayıtlar birbirine özetle (hash) bağlıdır ve veritabanında değiştirilemez.
 - Metraj satırı = adet × en × boy × yükseklik, 3 haneye yuvarlanır; minha satırı düşülür. Cetveli olan kalemin bu dönem miktarı cetvelden gelir.
 
+### 11. Kesin hakediş ve teminat iadesi — İkincil
+- **Kesin hakediş** sözleşmenin son hakedişidir. Kalan avansın tamamı mahsup edilir. Kesin kabul yapılmışsa teminat kesilmez; yapılmamışsa kesilir ve kesin kabulde iade edilir. Fiyat farkı kesinleşmemiş dönem varken onaya gönderilemez.
+- Açılma koşulu: kamuda kesin hesap onayı **ve** kesin kabul (YİGŞ md. 40), özelde geçici kabul (bizim seçimimiz; sözleşmeye göre değişir).
+
+| Teminat | Geçici kabulde | Sonra |
+|---|---|---|
+| Özel, hakedişten kesilen | sözleşmedeki oran (öneri %50) | kalanı kesin kabulde |
+| Kamu, hakedişten kesilen | — | tamamı kesin hesap onayında (birim fiyatlı iş) |
+| Kamu, fiyat farkından kesilen | sözleşmedeki oran (öneri %50) | kalanı kesin kabulde; ikisi için de SGK ilişiksizlik belgesi gerekir |
+
+- Kaynaklar: 4735 sayılı Kanun md. 13, Yapım İşleri Genel Şartnamesi md. 40 ve 45, [hakedis.org teminat](https://www.hakedis.org/yapim-islerinde-teminat-ve-teminat-iadeleri/). Madde metinleri meslek sitesindeki aktarımından okundu.
+- **Açık:** hakedişten kesilen teminatın oranı için kaynaklar farklıdır: biri Pn güncellemesi yoksa %5, varsa %3 der. Oran sözleşmede girilir. Götürü bedelli kamu işinde bu kesinti geçici kabulde iade edilir; uygulama birim fiyatlı işi esas alır.
+- Testler: `KapanisTestleri`, `OdemeKapanisTests`.
+
+### 12. Ödeme vadesi — Özel: birincil metin okundu · Kamu: İkincil
+- **Özel:** faturadan sonra sözleşmedeki gün (öneri 30). Fatura onaydan önce kesildiyse süre onaydan başlar. Fatura yoksa vade işlemez.
+- TTK md. 1530: süre kararlaştırılmamışsa 30 gün. Kararlaştırılan süre en çok 60 gündür; daha uzunu açıkça kararlaştırılmalı ve ağır haksızlık yaratmamalıdır. Alacaklı KOBİ ya da borçlu büyük işletmeyse 60 gün aşılamaz. Uygulama 60 günü aşan süreyi engellemez, uyarır.
+- **Kamu:** tahakkuktan sonra 15 gün. Tahakkuk girilmediyse onaydan sonra 30 + 15 gün. Kaynak: 30.07.2025 tarihli ve 32971 sayılı Resmî Gazete değişikliği (1.9.2025 sonrası ihaleler), hakedis.org aktarımı.
+- Resmî tatile denk gelen vade kaydırılmaz. Geç ödeme faizi hesaplanmaz.
+
+### 13. Ödeme öncesi belgeler — İkincil
+- Öneri — özel: fatura, SGK hizmet bildirgesi, ücret bordrosu ve dekontu. Kamu: fatura, SGK ve vergi borcu yoktur yazıları. Liste sözleşmede değiştirilir.
+- Vergi borcu yoktur yazısı belge tarihinden sonra 15 gün geçerli sayılır. Diğer belgelerde süre aranmaz.
+- Belge eksikse ödeme kaydedilmez. Ödemelerin toplamı "ödenecek" tutarı aşamaz.
+
+### 14. E-fatura taslağı (UBL-TR) — Birincil kılavuzlar okundu
+- Kaynak: GİB UBL-TR Fatura, Ortak Elemanlar ve Kod Listeleri (v1.43) kılavuzları.
+- Matrah = bu dönem iş + fiyat farkı. Tevkifat varsa tür `TEVKIFAT`, kod sözleşmedeki (601), ödenecek = matrah + KDV − tevkif edilen KDV. Stopaj, teminat, avans ve mahsuplar faturada gösterilmez.
+- Şahıs taşeronda (TCKN) unvanın son kelimesi soyadı sayılır.
+- **Açık:** çıktı OASIS UBL 2.1 XSD şemasından geçer; GİB'in schematron kuralları çalıştırılmadı.
+
 Modelden (IFC) gelen metrajın kuralları: [metraj-kurallari.md](metraj-kurallari.md).
 
 ## Bilinçli olarak kapsam dışı
 
 | Konu | Ne zaman |
 |---|---|
-| Kesin hakediş, teminat iadesi, teminat defteri | Faz 6 |
-| Tevkifatlı e-fatura (UBL-TR) | Faz 6 |
+| Kesin teminat mektubunun takibi, geç ödeme faizi hesabı, kısmi kabul | Kapsam dışı |
+| E-faturanın imzalanması ve gönderilmesi | Kapsam dışı |
 | 4/10 dışındaki tevkifat oranları ve kodları | Kapsam dışı |

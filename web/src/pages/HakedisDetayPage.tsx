@@ -53,6 +53,7 @@ import type { Hakedis, HakedisKesintiTuru, RaporFormati, Sozlesme } from '../api
 import { EkDosyalar } from '../components/EkDosyalar'
 import { FiyatFarkiBolumu } from '../components/FiyatFarkiBolumu'
 import { MetrajModal } from '../components/MetrajModal'
+import { OdemeBolumu } from '../components/OdemeBolumu'
 import { OnayZinciri } from '../components/OnayZinciri'
 import { BosDurum, HakedisDurumRozeti, OzetKarti, SayfaBasligi, SorguDurumu } from '../components/Ortak'
 import { basariBildir, hataBildir } from '../lib/bildirim'
@@ -109,7 +110,7 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
         }
         baslik={
           <Group gap="sm">
-            {h.donemNo}. Hakediş <HakedisDurumRozeti durum={h.durum} />
+            {h.donemNo}. {h.kesin ? 'Kesin hakediş' : 'Hakediş'} <HakedisDurumRozeti durum={h.durum} />
           </Group>
         }
         aciklama={`${s.sozlesmeNo} — ${s.konu} • ${s.taseronUnvani} • Dönem: ${formatTarih(h.donemBaslangic)} – ${formatTarih(h.donemBitis)}`}
@@ -130,12 +131,13 @@ function HakedisDetay({ hakedis: h, sozlesme: s }: { hakedis: Hakedis; sozlesme:
         )}
         {h.durum === 'Onaylandi' && (
           <Alert color="olive" radius="md" icon={<IconLock />}>
-            {formatTarih(h.onaylanmaTarihi)} tarihinde onaylandı. Onaylı hakediş değiştirilemez; bir sonraki hakediş
-            miktarlarını bundan devralır.
+            {formatTarih(h.onaylanmaTarihi)} tarihinde onaylandı. Onaylı hakediş değiştirilemez;{' '}
+            {h.kesin ? 'kesin hakediş olduğu için sözleşmenin hesabı kapandı.' : 'bir sonraki hakediş miktarlarını bundan devralır.'}
           </Alert>
         )}
 
         <Ozet hakedis={h} />
+        {h.durum === 'Onaylandi' && <OdemeBolumu hakedis={h} />}
         {h.icmal.uyarilar.length > 0 && (
           <Alert color="gold" radius="md" icon={<IconAlertTriangle />} title="Hesap notları">
             <Stack gap={4}>

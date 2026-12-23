@@ -10,6 +10,7 @@ using Modules.ProgressPayment.Domain.Entities.Taseronlar;
 using Modules.ProgressPayment.Domain.Entities.Dosyalar;
 using Modules.ProgressPayment.Domain.Entities.Endeksler;
 using Modules.ProgressPayment.Domain.Entities.IsDegisiklikleri;
+using Modules.ProgressPayment.Domain.Entities.Odemeler;
 using Modules.ProgressPayment.Infrastructure.Persistence.Denetim;
 
 namespace Modules.ProgressPayment.Infrastructure.Persistence
@@ -27,6 +28,8 @@ namespace Modules.ProgressPayment.Infrastructure.Persistence
         public DbSet<EndeksDegeri> Endeksler => Set<EndeksDegeri>();
         public DbSet<IsDegisikligi> IsDegisiklikleri => Set<IsDegisikligi>();
         public DbSet<EkDosya> EkDosyalar => Set<EkDosya>();
+        public DbSet<OdemeTakibi> OdemeTakipleri => Set<OdemeTakibi>();
+        public DbSet<TeminatIadesi> TeminatIadeleri => Set<TeminatIadesi>();
 
         /// <summary>Yalnız eklenir; UPDATE ve DELETE veritabanı trigger'ıyla engellenir.</summary>
         public DbSet<DenetimKaydi> DenetimKayitlari => Set<DenetimKaydi>();

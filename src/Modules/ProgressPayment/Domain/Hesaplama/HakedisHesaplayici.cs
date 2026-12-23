@@ -20,6 +20,8 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
     /// <param name="OncekiFiyatFarki">Önceki hakedişlerde ödenen fiyat farkı; yalnız tevkifat eşiği izlemesinde kullanılır.</param>
     /// <param name="OncekiGecikmeGunu">Önceki hakedişlerde cezalandırılmış toplam gecikme günü.</param>
     /// <param name="BuDonemGecikmeGunu">Bu dönemde cezalandırılacak gecikme günü.</param>
+    /// <param name="Kesin">Kesin (son) hakediş: avansın kalanı tamamen mahsup edilir.</param>
+    /// <param name="TeminatKesilmez">Kesin kabulü yapılmış işin kesin hakedişi: iade zamanı gelen teminat yeniden kesilmez.</param>
     public record HakedisHesapGirdisi(
         HesapProfili Profil,
         decimal OncekiKumulatifIsTutari,
@@ -30,7 +32,9 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
         int BuDonemGecikmeGunu = 0,
         IReadOnlyList<ElleKesinti>? ElleKesintiler = null,
         decimal? FiyatFarkiTutari = null,
-        decimal OncekiFiyatFarki = 0);
+        decimal OncekiFiyatFarki = 0,
+        bool Kesin = false,
+        bool TeminatKesilmez = false);
 
     public enum IcmalSatirTuru
     {
@@ -120,8 +124,9 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
             var damga = R(pozitifMatrah * p.DamgaVergisiOrani);
 
             // 3) Teminat: düzeltme hakedişinde (C < 0) eksi çıkar, yani kesilmiş teminat iade edilir
-            var teminat = R(c * p.TeminatOrani);
-            var fiyatFarkiTeminati = R(f * p.FiyatFarkiTeminatOrani);
+            //    Kesin kabulden sonra yeni teminat kesilmez, kesilmişin iadesi teminat defterinden yapılır (kural 11).
+            var teminat = g.TeminatKesilmez ? 0 : R(c * p.TeminatOrani);
+            var fiyatFarkiTeminati = g.TeminatKesilmez ? 0 : R(f * p.FiyatFarkiTeminatOrani);
 
             // 4) Avans mahsubu: kümülatif mahsup = min(kümülatif iş × mahsup oranı, avans)
             decimal avansMahsubu = 0, avansKalan = 0;
@@ -131,8 +136,9 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
                     throw new ArgumentException("Avans mahsubu için ilk sözleşme bedeli sıfırdan büyük olmalıdır.", nameof(g));
                 var mahsupOrani = p.AvansTutari / g.IlkSozlesmeBedeli * p.AvansMahsupKatsayisi;
                 decimal KumulatifMahsup(decimal isTutari) => Math.Min(R(Math.Max(isTutari, 0) * mahsupOrani), p.AvansTutari);
-                avansMahsubu = KumulatifMahsup(kumulatif) - KumulatifMahsup(onceki);
-                avansKalan = p.AvansTutari - KumulatifMahsup(kumulatif);
+                var kumulatifMahsup = g.Kesin ? p.AvansTutari : KumulatifMahsup(kumulatif);
+                avansMahsubu = kumulatifMahsup - KumulatifMahsup(onceki);
+                avansKalan = p.AvansTutari - kumulatifMahsup;
                 if (avansKalan == 0 && avansMahsubu > 0)
                     uyarilar.Add("Avansın tamamı bu hakedişle mahsup edildi.");
             }
@@ -164,6 +170,8 @@ namespace Modules.ProgressPayment.Domain.Hesaplama
             if (p.Mod == HesapModu.Kamu)
                 uyarilar.Add($"Ödeme öncesi SGK ve vergi borcu sorgulanmalı (sınırlar: SGK {MevzuatVarsayilanlari.KamuSgkBorcSiniri:N0} TL, " +
                              $"vergi {MevzuatVarsayilanlari.KamuVergiBorcEsigi:N0} TL); borç varsa ilgili kesinti türüyle eklenmeli.");
+            if (g.TeminatKesilmez && (p.TeminatOrani > 0 || p.FiyatFarkiTeminatOrani > 0))
+                uyarilar.Add("Kesin kabul yapıldığı için bu hakedişten teminat kesilmedi.");
             if (net < 0)
                 uyarilar.Add("Kesintiler tahakkuku aşıyor; ödenecek tutar eksi.");
 

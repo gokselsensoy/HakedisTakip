@@ -5,6 +5,7 @@ import {
   Autocomplete,
   Breadcrumbs,
   Button,
+  Checkbox,
   Group,
   Modal,
   NumberInput,
@@ -27,6 +28,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   useBirimFiyatlar,
   useHakedisler,
+  useKapanis,
   useHakedisOlustur,
   useProjeler,
   useSozlesme,
@@ -37,6 +39,7 @@ import {
 import type { HakedisListe, Sozlesme } from '../api/types'
 import { IsDegisiklikleri } from '../components/IsDegisiklikleri'
 import { KalemDosyasiModal } from '../components/KalemDosyasiModal'
+import { KapanisBolumu } from '../components/KapanisBolumu'
 import { SozlesmeAyarlari } from '../components/SozlesmeAyarlari'
 import { BosDurum, HakedisDurumRozeti, OzetKarti, SayfaBasligi, SorguDurumu, SozlesmeDurumRozeti } from '../components/Ortak'
 import { basariBildir } from '../lib/bildirim'
@@ -138,6 +141,7 @@ function SozlesmeDetay({ sozlesme: s }: { sozlesme: Sozlesme }) {
         ) : (
           <>
             <HakedislerBolumu sozlesme={s} />
+            <KapanisBolumu sozlesme={s} />
             <IsDegisiklikleri sozlesme={s} />
           </>
         )}
@@ -322,14 +326,15 @@ function HakedislerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
   const [modalAcik, modal] = useDisclosure()
   const hakedisler = sorgu.data?.items ?? []
   const acikHakedis = hakedisler.find((h) => h.durum !== 'Onaylandi')
+  const kapandi = !!hakedisler[0]?.kesin
 
   return (
     <Paper withBorder p="md">
       <Group justify="space-between" mb="sm">
         <Title order={4} className="hk-section-title">Hakedişler</Title>
         {acabilir && (
-          <Tooltip label="Önceki hakediş onaylanmadan yenisi açılamaz" disabled={!acikHakedis}>
-            <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open} disabled={!!acikHakedis}>
+          <Tooltip label={acikHakedis ? 'Önceki hakediş onaylanmadan yenisi açılamaz' : 'Kesin hakediş yapıldı, sözleşme kapandı'} disabled={!acikHakedis && !kapandi}>
+            <Button variant="gold" leftSection={<IconPlus size={16} />} onClick={modal.open} disabled={!!acikHakedis || kapandi}>
               Yeni hakediş
             </Button>
           </Tooltip>
@@ -352,7 +357,9 @@ function HakedislerBolumu({ sozlesme: s }: { sozlesme: Sozlesme }) {
             <Table.Tbody>
               {hakedisler.map((h) => (
                 <Table.Tr key={h.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/hakedisler/${h.id}`)}>
-                  <Table.Td fw={600}>{h.donemNo}. Hakediş</Table.Td>
+                  <Table.Td fw={600}>
+                    {h.donemNo}. {h.kesin ? 'Kesin hakediş' : 'Hakediş'}
+                  </Table.Td>
                   <Table.Td>
                     {formatTarih(h.donemBaslangic)} – {formatTarih(h.donemBitis)}
                   </Table.Td>
@@ -402,12 +409,14 @@ function HakedisFormu({
   onKaydedildi: (id: string) => void
 }) {
   const olustur = useHakedisOlustur(sozlesme.id)
+  const kesinAcilabilir = !!useKapanis(sozlesme.id).data?.kesinHakedisAcilabilir
   // Varsayılan dönem: önceki dönemin ertesi gününden o ayın sonuna kadar.
   const baslangic = sonHakedis ? dayjs(sonHakedis.donemBitis).add(1, 'day') : dayjs(sozlesme.sozlesmeTarihi)
   const form = useForm({
     initialValues: {
       donemBaslangic: baslangic.format('YYYY-MM-DD') as string | null,
       donemBitis: baslangic.endOf('month').format('YYYY-MM-DD') as string | null,
+      kesin: false,
     },
     validate: {
       donemBaslangic: (v) => (v ? null : 'Zorunlu'),
@@ -419,7 +428,7 @@ function HakedisFormu({
     <form
       onSubmit={form.onSubmit((d) =>
         olustur.mutate(
-          { donemBaslangic: d.donemBaslangic!, donemBitis: d.donemBitis! },
+          { donemBaslangic: d.donemBaslangic!, donemBitis: d.donemBitis!, kesin: d.kesin },
           {
             onSuccess: (id) => {
               basariBildir('Hakediş açıldı. Kümülatif miktarları girin.')
@@ -439,6 +448,16 @@ function HakedisFormu({
           <DateInput label="Dönem başlangıcı" valueFormat="DD.MM.YYYY" {...form.getInputProps('donemBaslangic')} />
           <DateInput label="Dönem bitişi" valueFormat="DD.MM.YYYY" {...form.getInputProps('donemBitis')} />
         </Group>
+        <Checkbox
+          label="Kesin hakediş (sözleşmenin son hakedişi)"
+          description={
+            kesinAcilabilir
+              ? 'Onaylanınca sözleşmenin hesabı kapanır.'
+              : `Önce Kapanış adımlarında ${sozlesme.profil.mod === 'Kamu' ? 'kesin hesap onayı ve kesin kabul' : 'geçici kabul'} tarihini girin.`
+          }
+          disabled={!kesinAcilabilir}
+          {...form.getInputProps('kesin', { type: 'checkbox' })}
+        />
         <Group justify="flex-end">
           <Button type="submit" variant="gold" loading={olustur.isPending}>
             Hakedişi aç

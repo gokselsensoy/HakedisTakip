@@ -1,8 +1,8 @@
 # HakedisTakip
 
-İnşaat projelerinde **ana yüklenici ile taşeronlar arasındaki hakedişleri** (aylık ilerleme ödemelerini) takip eden bir web uygulaması: .NET 10 API + React arayüzü. Sözleşme kalemlerini, her dönem yapılan imalatı, kesintileri ve onay sürecini yönetir; hakediş raporunu Excel ve PDF olarak üretir. **IFC modelinden poz bazında metraj** çıkarır ve iki tasarım revizyonu arasındaki **maliyet farkını** gösterir. İhale aşamasında **cetvel, tarif, şartname ve teklif arasındaki uyumsuzlukları** sayfası ve alıntısıyla bulur.
+İnşaat projelerinde **ana yüklenici ile taşeronlar arasındaki hakedişleri** (aylık ilerleme ödemelerini) takip eden bir web uygulaması: .NET 10 API + React arayüzü. Sözleşme kalemlerini, her dönem yapılan imalatı, kesintileri ve onay sürecini yönetir; hakediş raporunu Excel ve PDF olarak üretir. **IFC modelinden poz bazında metraj** çıkarır ve iki tasarım revizyonu arasındaki **maliyet farkını** gösterir. İhale aşamasında **cetvel, tarif, şartname ve teklif arasındaki uyumsuzlukları** sayfası ve alıntısıyla bulur. Onaylanan hakedişin **ödemesini, vadesini ve teminat iadesini** sözleşme kapanana kadar izler.
 
-> **EN:** A .NET 10 + React web app for tracking subcontractor progress payments (*hakediş*) on construction projects: unit-price contracts with bill-of-quantities items, cumulative quantity entry per period, VAT / withholding / retention deductions, a multi-step approval workflow, price adjustment, change orders and Excel/PDF payment reports. It also reads IFC models (IFC2x3/IFC4), maps elements to Turkish unit-price items, computes formwork from geometry, and prices the difference between two design revisions with a 3D diff viewer. A deterministic tender checker cross-checks the bill of quantities, item descriptions, tender conditions and the priced offer, quoting the page for every finding. Backend built with DDD, CQRS (MediatR), EF Core and PostgreSQL; frontend with React, TypeScript, Mantine and TanStack Query.
+> **EN:** A .NET 10 + React web app for tracking subcontractor progress payments (*hakediş*) on construction projects: unit-price contracts with bill-of-quantities items, cumulative quantity entry per period, VAT / withholding / retention deductions, a multi-step approval workflow, price adjustment, change orders and Excel/PDF payment reports. It also reads IFC models (IFC2x3/IFC4), maps elements to Turkish unit-price items, computes formwork from geometry, and prices the difference between two design revisions with a 3D diff viewer. A deterministic tender checker cross-checks the bill of quantities, item descriptions, tender conditions and the priced offer, quoting the page for every finding. Payments are tracked to contract close-out: due dates, pre-payment document checks, retention release, final account and a draft UBL-TR e-invoice. Backend built with DDD, CQRS (MediatR), EF Core and PostgreSQL; frontend with React, TypeScript, Mantine and TanStack Query.
 
 [![CI](https://github.com/gokselsensoy/HakedisTakip/actions/workflows/ci.yml/badge.svg)](https://github.com/gokselsensoy/HakedisTakip/actions/workflows/ci.yml) ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791) ![Architecture](https://img.shields.io/badge/architecture-modular%20monolith-informational)
 
@@ -30,6 +30,10 @@ Bu proje, çoğu şirkette hâlâ Excel dosyalarıyla yürüyen bu süreci kural
 - **İş artışı ve eksilişi:** gerekçeli değişiklik taslağı → onay → güncel sözleşme bedeli. Artış sınırı ve yapılmış miktar denetlenir.
 - **Metraj cetveli ve kanıt:** adet × en × boy × yükseklik satırları (elle, Excel'den veya modelden) ve hakedişe eklenen ataşman, fotoğraf, belge.
 - **Onay akışı:** sözleşmede seçilen bir–dört aşama (saha → teknik ofis → proje müdürü → finans); reddedilen hakediş gerekçesiyle taslağa döner. Onaylanınca SignalR ile anlık bildirim gönderilir.
+- **Ödeme takibi:** onaylı hakedişin son ödeme günü, aranan belgeleri (fatura, SGK, bordro…) ve kısmi ödemeleri. Belge eksikse ödeme kaydedilmez, vadesi geçen menüde görünür. Uygulama para göndermez.
+- **Kesin hakediş ve teminat iadesi:** kabul tarihleri girildikçe kesilen teminatın iade edilebilir kısmı açılır; kesin hakediş onaylanınca sözleşme kapanır.
+- **E-fatura taslağı:** taşeronun keseceği faturanın tevkifatlı UBL-TR XML'i. İmzasızdır ve GİB'e gönderilmez.
+- **Ödeme raporu:** proje bazında ödenen, bekleyen, vadesi geçen tutar ve teminat bakiyesi.
 - **İşlem kaydı:** hakediş modülündeki her işlem, birbirine özetle bağlı ve veritabanında değiştirilemeyen kayıtlarla tutulur.
 - **Davet:** kullanıcı bağlantıyla davet edilir ve birden çok firmada çalışabilir.
 - **Hakediş raporu (Excel / PDF):** icmal (özet + imza alanları) ve yapılan işler listesi. Onaylanmamış hakedişlerde "TASLAK" uyarısı basılır.
@@ -134,6 +138,11 @@ Kurallar domain katmanında, entity'lerin içinde uygulanır; API'den hangi yoll
 | Avans tanımlı sözleşmede avans mahsubu otomatiktir, elle eklenemez | `AVANS_MAHSUBU_OTOMATIK` |
 | Gecikme günü yalnız sözleşmede günlük ceza oranı tanımlıysa girilebilir | `GECIKME_CEZASI_TANIMSIZ` |
 
+| Kesin hakediş, gereken kabul tarihleri girilmeden açılamaz; sonrasında yeni hakediş açılamaz | `KESIN_HAKEDIS_KOSULU_EKSIK`, `SOZLESME_KAPANDI` |
+| Fiyat farkı kesinleşmemiş dönem varken kesin hakediş onaya gönderilemez | `KESIN_HAKEDIS_FIYAT_FARKI_EKSIK` |
+| Aranan belge eksikse ödeme kaydedilemez; ödemeler ödenecek tutarı aşamaz | `ODEME_ON_KOSULU_EKSIK`, `ODEME_KALANI_ASIYOR` |
+| Teminat, kabul tarihlerinin izin verdiğinden fazla iade edilemez | `TEMINAT_IADESI_FAZLA` |
+
 ### Hesap motoru
 
 Hakediş hesabı `src/Modules/ProgressPayment/Domain/Hesaplama/HakedisHesaplayici.cs` içinde yan etkisi olmayan bir fonksiyondur: girdi (hesap profili, önceki/kümülatif iş tutarı, ilk bedel, gecikme günü, elle kesintiler) → icmal. Ekran, Excel ve PDF aynı icmal satırlarını gösterir; hiçbir tutar iki yerde hesaplanmaz.
@@ -152,6 +161,10 @@ Her kural, formülü ve kaynağı: [docs/hesap-kurallari.md](docs/hesap-kurallar
 **Sözleşme:** birim fiyat cetveli ve dönem dönem hakedişler
 
 ![Sözleşme detayı](docs/images/ui-sozlesme-detay.png)
+
+**Ödemeler:** firma genelinde bekleyen, vadesi geçen ve ödenen tutarlar
+
+![Ödemeler sayfası](docs/images/ui-odemeler.jpg)
 
 **Hakediş raporu (PDF):** icmal ve yapılan işler listesi. Bu dönem sütunları, kontrol eden kişinin ilk baktığı yer olduğu için vurgulanır.
 
@@ -274,7 +287,13 @@ Sunucuya kurulum: [deploy/README.md](deploy/README.md).
 | `POST` | `/api/hakedisler/{id}/onayla` | Onayla (kilitler) |
 | `POST` | `/api/hakedisler/{id}/reddet` | Gerekçeyle reddet (taslağa döner) |
 | `GET` | `/api/hakedisler/{id}/rapor?format=Excel\|Pdf` | Hakediş raporunu indir |
-
+| `GET` | `/api/odemeler` | Proje bazında ödeme ve teminat raporu |
+| `GET` | `/api/hakedisler/{id}/odeme` | Vade, belgeler ve ödemeler |
+| `PUT`, `POST` | `/api/hakedisler/{id}/odeme/belgeler`, `…/kayitlar` | Belgeleri kaydet / ödeme ekle |
+| `GET` | `/api/hakedisler/{id}/e-fatura` | UBL-TR fatura taslağını indir |
+| `GET` | `/api/sozlesmeler/{id}/kapanis` | Kabul tarihleri, teminat bakiyesi ve iadeler |
+| `PUT` | `/api/sozlesmeler/{id}/kabul-tarihleri`, `…/odeme-kosullari` | Kapanış adımları / vade ve belge listesi |
+| `POST` | `/api/sozlesmeler/{id}/teminat-iadeleri` | Teminat iadesi kaydet |
 | `PUT` | `/api/hakedisler/{id}/kalemler/{kalemId}/metraj` | Metraj cetvelini kaydet |
 | `POST` | `/api/takeoff/models/{id}/revisions` | IFC revizyonu yükle |
 | `GET` | `/api/takeoff/revisions/{id}?priceDate=…`, `…/excel` | Metraj / metraj cetveli |
@@ -286,7 +305,7 @@ Sunucuya kurulum: [deploy/README.md](deploy/README.md).
 
 Tam liste Swagger'dadır.
 
-Tipik akış: proje ve taşeron oluştur → sözleşme oluştur, kalemleri ekle, aktifleştir → hakediş aç → kümülatif miktarları ve kesintileri gir → onaya gönder → onayla → raporu indir → bir sonraki dönemin hakedişini aç.
+Tipik akış: proje ve taşeron oluştur → sözleşme oluştur, kalemleri ekle, aktifleştir → hakediş aç → kümülatif miktarları ve kesintileri gir → onaya gönder → onayla → raporu indir → bir sonraki dönemin hakedişini aç → ödemeleri kaydet → geçici kabul, kesin hakediş ve teminat iadesiyle sözleşmeyi kapat.
 
 ## Testler
 
@@ -297,14 +316,14 @@ dotnet test
 Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici bir PostgreSQL açar, bunun için Docker çalışıyor olmalıdır. Docker yoksa `TEST_POSTGRES` ortam değişkenine bir PostgreSQL bağlantı metni verin; testler orada kendi veritabanını oluşturup sonunda siler.
 
 - **Mimari testler (6):** modül sınırları, domain'in altyapıdan bağımsızlığı, her aggregate'in bir firmaya ait olması.
-- **Entegrasyon testleri (45):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, demo sıfırlama, eski veritabanından yükseltme.
+- **Entegrasyon testleri (52):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
 - **Fiyat dosyası testleri (16):** Türkçe sayı biçimleri, başlıkla sütun bulma, satır numaralı hatalar.
 
 - **Metraj testleri (29):** IFC okuma, poz eşleme önceliği, miktar kaynağı, `ifcdiff` ile fark karşılaştırması.
 - **İhale testleri (31):** örnek ihaledeki hataların tam listesi, teklife tek tek konan hatalar, şartname bilgileri ve alıntıları.
 - **IFC servisi testleri (12, Python):** `cd workers/aec-worker && pip install -r requirements-dev.txt && python -m pytest`
 
-61 hakediş domain testi:
+75 hakediş domain testi:
 - **Davranış testleri:** miktar/tutar hesabı, önceki hakedişten devralma, durum geçişleri, iş kuralı ihlalleri.
 - **17 altın senaryo** (`HakedisHesaplayiciAltinTestleri`, beklenen değerler elle hesaplanıp yorumda gösterildi): eşik altı ve üstü özel taşeron, eşik sınırı, belirlenmiş alıcı, iş artışıyla eşiğin aşılması, yıllara yaygın %5 ve raylı sistem %1 stopaj, kuruşlu kamu hakedişi, %20 avans → %30 mahsup ve bakiyenin sıfırlanması, küsuratlı mahsup oranı, gecikme cezası ve tavanı, damga, SGK/vergi borcu, taşeron zinciri, eksi düzeltme hakedişi.
 - **Değişmez testleri:** rastgele girdilerle "ödenecek = tahakkuk − Σ kesinti" ve "Σ dönem mahsubu = avans".
@@ -312,7 +331,7 @@ Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici b
 ## Kapsam dışı (şimdilik)
 
 - İhalede taranmış belge (OCR), çizgisiz PDF cetveli, EKAP'tan otomatik indirme, fiyat önerisi
-- Kesin hakediş ve teminat iadesi, tevkifatlı e-fatura
+- E-faturanın imzalanması ve gönderilmesi, GİB schematron kontrolü, geç ödeme faizi
 - E-posta gönderimi (davet bağlantısı elle iletilir), parola sıfırlama ve e-posta doğrulama
 - Modeldeki donatı, tesisat (MEP) pozları, IFC4.3 geometrisi
 

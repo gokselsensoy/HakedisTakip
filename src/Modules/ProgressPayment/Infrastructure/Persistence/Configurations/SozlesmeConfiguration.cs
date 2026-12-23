@@ -28,6 +28,10 @@ namespace Modules.ProgressPayment.Infrastructure.Persistence.Configurations
             builder.OwnsMany(s => s.IsProgrami, p => p.ToJson("IsProgrami"));
 
             builder.OwnsOne(s => s.HesapProfili, HesapProfiliMapping.Map);
+            builder.OwnsOne(s => s.OdemeKosullari, OdemeKosullariMapping.Map);
+            builder.Navigation(s => s.OdemeKosullari).IsRequired();
+            builder.Ignore(s => s.KabulTarihleri);
+            builder.Ignore(s => s.KesinHakedisAcilabilir);
 
             // Proje başka modülün şemasında: veritabanı FK'si yok, varlığı sözleşme açılırken IProjectDirectory ile doğrulanır.
             builder.HasOne<Taseron>().WithMany().HasForeignKey(s => s.TaseronId).OnDelete(DeleteBehavior.Restrict);

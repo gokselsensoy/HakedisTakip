@@ -1,8 +1,8 @@
 import { Alert, Skeleton, Stack, Text } from '@mantine/core'
 import { IconAlertCircle, IconInbox } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
-import type { HakedisDurumu, SozlesmeDurumu } from '../api/types'
-import { hakedisDurumEtiketi, sozlesmeDurumEtiketi } from '../lib/format'
+import type { HakedisDurumu, OdemeDurumu, OdemeOzeti, SozlesmeDurumu } from '../api/types'
+import { hakedisDurumEtiketi, odemeDurumuEtiketi, sozlesmeDurumEtiketi } from '../lib/format'
 
 const selamlama = () => {
   const saat = new Date().getHours()
@@ -86,6 +86,15 @@ export const HakedisDurumRozeti = ({ durum }: { durum: HakedisDurumu }) => (
 
 export const SozlesmeDurumRozeti = ({ durum }: { durum: SozlesmeDurumu }) => (
   <span className={`hk-tag ${durum === 'Aktif' ? 'onayli' : 'taslak'}`}>{sozlesmeDurumEtiketi[durum]}</span>
+)
+
+const odemeEtiketSinifi: Record<OdemeDurumu, string> = { Bekliyor: 'bekliyor', KismiOdendi: 'bekliyor', Odendi: 'onayli', OdemeYok: 'taslak' }
+
+export const OdemeDurumRozeti = ({ ozet }: { ozet: OdemeOzeti }) => (
+  <span className={`hk-tag ${odemeEtiketSinifi[ozet.durum]}`}>
+    {odemeDurumuEtiketi[ozet.durum]}
+    {ozet.gecikmeGunu > 0 && ` · ${ozet.gecikmeGunu} gün gecikti`}
+  </span>
 )
 
 /** Küçük özet kartı: altın üst etiket, büyük rakam, gri alt satır. */

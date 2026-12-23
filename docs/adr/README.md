@@ -14,3 +14,4 @@ Her önemli teknik karar bağlamı, seçenekleri ve sonuçlarıyla burada tutulu
 | [008](008-moduler-yapi-uygulama.md) | Modüler yapının uygulanışı: kimlik, outbox, dağıtım | Kabul |
 | [009](009-modelden-metraj-uygulama.md) | Modelden metrajın uygulanışı: okuma sırası, isteğe bağlı geometri, hakedişe geçiş | Kabul |
 | [010](010-ihale-denetcisi-uygulama.md) | İhale denetçisinin uygulanışı: ilk sürümde LLM yok | Kabul |
+| [011](011-odeme-ve-kapanis.md) | Ödeme takibi, sözleşme kapanışı ve e-fatura taslağı | Kabul |

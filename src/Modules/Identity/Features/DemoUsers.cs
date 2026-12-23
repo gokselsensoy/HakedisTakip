@@ -23,11 +23,10 @@ public class DemoUsers(AppIdentityDbContext context, UserManager<AppUser> userMa
 
     public async Task EnsureCreatedAsync(CancellationToken cancellationToken = default)
     {
-        if (!await context.Tenants.AnyAsync(t => t.Id == WellKnownTenants.Demo, cancellationToken))
-        {
-            context.Tenants.Add(new Tenant(WellKnownTenants.Demo, "Demo İnşaat A.Ş."));
-            await context.SaveChangesAsync(cancellationToken);
-        }
+        var tenant = await context.Tenants.FirstOrDefaultAsync(t => t.Id == WellKnownTenants.Demo, cancellationToken);
+        if (tenant is null) context.Tenants.Add(tenant = new Tenant(WellKnownTenants.Demo, "Demo İnşaat A.Ş."));
+        if (tenant.TaxNumber is null) tenant.UpdateInvoiceDetails("3333333333", "Örnek Vergi Dairesi", "Örnek Cad. No: 1", "Kadıköy", "İstanbul");
+        await context.SaveChangesAsync(cancellationToken);
 
         foreach (var (role, fullName) in Users)
         {

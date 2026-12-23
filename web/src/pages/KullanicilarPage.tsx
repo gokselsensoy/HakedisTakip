@@ -2,8 +2,8 @@ import { ActionIcon, Alert, Button, Code, CopyButton, Group, Paper, Select, Stac
 import { modals } from '@mantine/modals'
 import { IconSend, IconTrash } from '@tabler/icons-react'
 import { useState } from 'react'
-import { useDavetEt, useDavetIptal, useRolDegistir, useUyeCikar, useUyeler } from '../api/hooks'
-import type { Rol } from '../api/types'
+import { useDavetEt, useFirma, useFirmaKaydet, useDavetIptal, useRolDegistir, useUyeCikar, useUyeler } from '../api/hooks'
+import type { FirmaBilgisi, Rol } from '../api/types'
 import { SayfaBasligi, SorguDurumu } from '../components/Ortak'
 import { basariBildir } from '../lib/bildirim'
 import { formatTarih, rolEtiketi } from '../lib/format'
@@ -11,10 +11,60 @@ import { useKullanici } from '../lib/oturum'
 
 const roller = (Object.keys(rolEtiketi) as Rol[]).map((r) => ({ value: r, label: rolEtiketi[r] }))
 
+/** E-fatura taslağında alıcı olarak yazılan bilgiler. */
+function FirmaFormu({ firma: f, kilitli }: { firma: FirmaBilgisi; kilitli: boolean }) {
+  const kaydet = useFirmaKaydet()
+  const [d, setD] = useState(f)
+  const alan = (ad: Exclude<keyof FirmaBilgisi, 'name'>, etiket: string) => (
+    <TextInput
+      label={etiket}
+      disabled={kilitli}
+      style={{ flex: 1, minWidth: 160 }}
+      value={d[ad] ?? ''}
+      onChange={(e) => {
+        const deger = e.currentTarget.value
+        setD((x) => ({ ...x, [ad]: deger }))
+      }}
+    />
+  )
+  return (
+    <Paper withBorder p="md">
+      <Title order={4} className="hk-section-title" mb={4}>
+        Firma fatura bilgileri
+      </Title>
+      <Text size="sm" c="dimmed" mb="sm">
+        E-fatura taslağında alıcı olarak yazılır.
+      </Text>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          const bos = (v: string | null) => v?.trim() || null
+          kaydet.mutate(
+            { taxNumber: bos(d.taxNumber), taxOffice: bos(d.taxOffice), address: bos(d.address), district: bos(d.district), city: bos(d.city) },
+            { onSuccess: () => basariBildir('Firma bilgileri kaydedildi.') },
+          )
+        }}
+      >
+        <Group align="flex-end" gap="xs">
+          {alan('taxNumber', 'Vergi no')}
+          {alan('taxOffice', 'Vergi dairesi')}
+          {alan('address', 'Adres')}
+          {alan('district', 'İlçe')}
+          {alan('city', 'İl')}
+          <Button type="submit" variant="default" disabled={kilitli} loading={kaydet.isPending}>
+            Kaydet
+          </Button>
+        </Group>
+      </form>
+    </Paper>
+  )
+}
+
 export function KullanicilarPage() {
   const ben = useKullanici()
   const sorgu = useUyeler()
   const davet = useDavetEt()
+  const firma = useFirma()
   const iptal = useDavetIptal()
   const rolDegistir = useRolDegistir()
   const cikar = useUyeCikar()
@@ -66,6 +116,7 @@ export function KullanicilarPage() {
             )}
           </Paper>
         )}
+        {firma.data && <FirmaFormu firma={firma.data} kilitli={ben.isDemo} />}
         <Paper withBorder p="md">
           <SorguDurumu yukleniyor={sorgu.isLoading} hata={sorgu.error}>
             <Table.ScrollContainer minWidth={600}>

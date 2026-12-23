@@ -5,6 +5,7 @@ using Modules.ProgressPayment.Domain.Entities.Hakedisler;
 using Modules.ProgressPayment.Domain.Repositories;
 using BuildingBlocks.Domain.SeedWork;
 using MediatR;
+using Modules.ProgressPayment.Domain.Exceptions;
 
 namespace Modules.ProgressPayment.Application.Features.Hakedisler.Commands.OnayaGonderHakedis
 {
@@ -29,6 +30,9 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Commands.Onaya
                 ?? throw new NotFoundException(nameof(Hakedis), request.HakedisId);
 
             await _fiyatFarki.HesaplaAsync(hakedis, cancellationToken); // gönderildiği andaki endekslerle kilitlenir
+            // Kesin hakedişten sonra farkın ödeneceği başka hakediş yoktur.
+            if (hakedis.Kesin && await _fiyatFarki.KesinlesmeyenVarMiAsync(hakedis, cancellationToken))
+                throw new DomainException("Fiyat farkı kesinleşmeyen dönem var.", DomainErrorCodes.KesinHakedisFiyatFarkiEksik);
             hakedis.OnayaGonder(_kullanici.Onaylayan());
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);

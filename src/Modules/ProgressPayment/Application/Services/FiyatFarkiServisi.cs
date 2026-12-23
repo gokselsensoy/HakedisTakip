@@ -29,6 +29,13 @@ namespace Modules.ProgressPayment.Application.Services
                 .. BuDonem(sozlesme, hakedis, oncekiler, Endeks)]);
         }
 
+        /// <summary>Bu hakediş dahil, farkı hiç hesaplanmamış veya geçici endeksle kalmış dönem var mı?</summary>
+        public async Task<bool> KesinlesmeyenVarMiAsync(Hakedis hakedis, CancellationToken cancellationToken)
+        {
+            List<Hakedis> hepsi = [.. (await hakedisler.GetSozlesmeHakedisleriAsync(hakedis.SozlesmeId, cancellationToken)).Where(h => h.Id != hakedis.Id), hakedis];
+            return hepsi.Any(h => h.FiyatFarkiVar && h.BuDonemIsTutari != 0 && !h.FiyatFarkiKesinlesti(hepsi));
+        }
+
         private static FiyatFarkiSonucu Hesapla(Sozlesme s, Hakedis h, EndeksOku endeks, DateOnly? endeksAyi = null) =>
             FiyatFarkiHesaplayici.Hesapla(s.FiyatFarki!, s.IsProgrami, h.KumulatifIsTutari - h.BuDonemIsTutari, h.KumulatifIsTutari,
                 h.Icmal.AvansMahsubu, h.DonemBitis, endeks, endeksAyi);

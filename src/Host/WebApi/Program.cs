@@ -84,6 +84,7 @@ try
     builder.Services.AddDistributedMemoryCache();
     builder.Services.AddSignalR();
     builder.Services.AddScoped<INotificationService, SignalRNotificationService>();
+    builder.Services.AddSingleton<VadeBildirimi>();
 
     // --- ARKA PLAN İŞLERİ ---
     if (hangfireEnabled)

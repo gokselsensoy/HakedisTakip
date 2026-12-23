@@ -6,6 +6,7 @@ using Modules.ProgressPayment.Infrastructure.Persistence;
 using Modules.Takeoff.Persistence;
 using Modules.Tender.Persistence;
 using WebApi.Demo;
+using WebApi.Services;
 
 namespace WebApi.Startup
 {
@@ -21,10 +22,12 @@ namespace WebApi.Startup
             jobs.AddOrUpdate<OutboxJob<TakeoffDbContext>>("outbox-takeoff", job => job.RunAsync(CancellationToken.None), "*/15 * * * * *");
             jobs.AddOrUpdate<OutboxJob<TenderDbContext>>("outbox-tender", job => job.RunAsync(CancellationToken.None), "*/15 * * * * *");
 
+            var istanbul = new RecurringJobOptions { TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul") };
+            jobs.AddOrUpdate<VadeBildirimi>("vade-bildirimi", b => b.GonderAsync(CancellationToken.None), "0 8 * * *", istanbul);
+
             var demo = services.GetRequiredService<IOptions<DemoOptions>>().Value;
             if (demo is { Enabled: true, NightlyReset: true })
-                jobs.AddOrUpdate<DemoDataSeeder>(DemoResetJob, seeder => seeder.ResetAsync(CancellationToken.None), "0 3 * * *",
-                    new RecurringJobOptions { TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul") });
+                jobs.AddOrUpdate<DemoDataSeeder>(DemoResetJob, seeder => seeder.ResetAsync(CancellationToken.None), "0 3 * * *", istanbul);
             else
                 jobs.RemoveIfExists(DemoResetJob); // ayar sonradan kapatıldıysa eski kayıt veri silmeye devam etmesin
         }

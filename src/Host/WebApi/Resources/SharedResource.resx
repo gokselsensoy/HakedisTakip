@@ -172,4 +172,28 @@
   <data name="EKSILIS_YAPILAN_ISI_ASIYOR" xml:space="preserve">
     <value>Miktar, bugüne kadar hakedişe girmiş miktarın altına indirilemez.</value>
   </data>
+  <data name="SOZLESME_KAPANDI" xml:space="preserve">
+    <value>Kesin hakedişi yapılan sözleşmede yeni hakediş açılamaz ve miktarlar değiştirilemez.</value>
+  </data>
+  <data name="KESIN_HAKEDIS_KOSULU_EKSIK" xml:space="preserve">
+    <value>Kesin hakediş için önce kapanış tarihleri girilmelidir: özel sözleşmede geçici kabul, kamuda kesin hesap onayı ve kesin kabul.</value>
+  </data>
+  <data name="KESIN_HAKEDIS_FIYAT_FARKI_EKSIK" xml:space="preserve">
+    <value>Fiyat farkı kesinleşmemiş dönem var. Eksik endeksleri girip yeniden deneyin; kesin hakedişten sonra fark ödenemez.</value>
+  </data>
+  <data name="KABUL_TARIHLERI_GECERSIZ" xml:space="preserve">
+    <value>Tarih sırası geçersiz: geçici kabul sözleşme tarihinden, diğer adımlar geçici kabulden önce olamaz.</value>
+  </data>
+  <data name="KABUL_TARIHI_KULLANILDI" xml:space="preserve">
+    <value>Bu değişiklik yapılmış bir teminat iadesini veya kesin hakedişi dayanaksız bırakır. Önce o kaydı kaldırın.</value>
+  </data>
+  <data name="TEMINAT_IADESI_FAZLA" xml:space="preserve">
+    <value>İade tutarı, iade zamanı gelmiş teminatı aşıyor.</value>
+  </data>
+  <data name="ODEME_ON_KOSULU_EKSIK" xml:space="preserve">
+    <value>Sözleşmenin aradığı ödeme belgeleri eksik veya süresi dolmuş. Belgeler tamamlanmadan ödeme kaydedilemez.</value>
+  </data>
+  <data name="ODEME_KALANI_ASIYOR" xml:space="preserve">
+    <value>Ödeme, hakedişin kalan tutarını aşıyor.</value>
+  </data>
 </root>

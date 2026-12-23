@@ -1,3 +1,4 @@
+using Modules.ProgressPayment.Application.Features.Taseronlar.Commands;
 using Modules.ProgressPayment.Application.Features.Taseronlar.Commands.CreateTaseron;
 using Modules.ProgressPayment.Application.Features.Taseronlar.DTOs;
 using Modules.ProgressPayment.Application.Features.Taseronlar.Queries.GetTaseronById;
@@ -27,6 +28,15 @@ namespace Modules.ProgressPayment.Infrastructure.Controllers
         {
             var id = await _sender.Send(command, ct);
             return CreatedAtAction(nameof(GetById), new { id }, id);
+        }
+
+        [Authorize(Policy = Permissions.ManageContracts)]
+        [HttpPut("{id:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        public async Task<IActionResult> Update(Guid id, [FromBody] GuncelleTaseronCommand command, CancellationToken ct)
+        {
+            await _sender.Send(command with { Id = id }, ct);
+            return NoContent();
         }
 
         [HttpGet("{id:guid}")]

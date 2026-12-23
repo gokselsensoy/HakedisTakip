@@ -25,6 +25,11 @@ public class AppIdentityDbContext(DbContextOptions<AppIdentityDbContext> options
             t.ToTable("Tenants");
             t.Property(x => x.Id).ValueGeneratedNever();
             t.Property(x => x.Name).HasMaxLength(Tenant.NameMaxLength);
+            t.Property(x => x.TaxNumber).HasMaxLength(11);
+            t.Property(x => x.TaxOffice).HasMaxLength(Tenant.TaxOfficeMaxLength);
+            t.Property(x => x.Address).HasMaxLength(Tenant.AddressMaxLength);
+            t.Property(x => x.District).HasMaxLength(Tenant.PlaceMaxLength);
+            t.Property(x => x.City).HasMaxLength(Tenant.PlaceMaxLength);
         });
 
         builder.Entity<AppUser>(u =>

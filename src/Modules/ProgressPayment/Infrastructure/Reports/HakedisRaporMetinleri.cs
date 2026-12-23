@@ -12,7 +12,7 @@ namespace Modules.ProgressPayment.Infrastructure.Reports
     {
         public static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
 
-        public const string Baslik = "HAKEDİŞ RAPORU";
+        public static string Baslik(HakedisDto h) => h.Kesin ? "KESİN HAKEDİŞ RAPORU" : "HAKEDİŞ RAPORU";
         public const string TaslakUyarisi = "TASLAK — Bu hakediş henüz onaylanmamıştır, ödeme belgesi olarak kullanılamaz.";
 
         /// <summary>Raporun altındaki imza blokları (taşeron düzenler, şantiye kontrol eder, proje müdürü onaylar).</summary>

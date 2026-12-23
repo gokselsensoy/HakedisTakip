@@ -127,6 +127,8 @@ public class OnaylaIsDegisikligiCommandHandler(
         var sozlesme = await sozlesmeler.BulAsync(degisiklik.SozlesmeId, cancellationToken);
         var sonHakedis = await hakedisler.GetSonHakedisAsync(sozlesme.Id, cancellationToken);
 
+        if (sonHakedis is { Kesin: true, Durum: not HakedisDurumu.Taslak })
+            throw new DomainException("Kesin hakedişi yapılan sözleşmenin miktarları değiştirilemez.", DomainErrorCodes.SozlesmeKapandi);
         sozlesme.DegisiklikUygula(degisiklik, sonHakedis?.Kalemler.ToDictionary(k => k.SozlesmeKalemiId, k => k.KumulatifMiktar) ?? []);
         // Onaydaki hakediş eski sözleşme miktarlarıyla onaylanır; değişiklik bir sonrakinde görünür.
         if (sonHakedis?.Durum == HakedisDurumu.Taslak) sonHakedis.SozlesmeyiYansit(sozlesme);

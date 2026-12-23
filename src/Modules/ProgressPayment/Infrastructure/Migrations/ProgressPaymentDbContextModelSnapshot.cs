@@ -212,6 +212,9 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<bool>("Kesin")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("LastModifiedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -243,6 +246,9 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
 
                     b.Property<int>("TamamlananAsamaSayisi")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("TeminatKesilmez")
+                        .HasColumnType("boolean");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
@@ -588,6 +594,156 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
                     b.ToTable("IsDegisikligiSatirlari", "progress_payment");
                 });
 
+            modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Odemeler.OdemeKaydi", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("OdemeTakibiId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Sira")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("Tarih")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Tutar")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OdemeTakibiId", "Sira")
+                        .IsUnique();
+
+                    b.ToTable("Odemeler", "progress_payment");
+                });
+
+            modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Odemeler.OdemeTakibi", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FaturaNo")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateOnly?>("FaturaTarihi")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("HakedisId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LastModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("TahakkukTarihi")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HakedisId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("OdemeTakipleri", "progress_payment");
+                });
+
+            modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Odemeler.TeminatIadesi", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LastModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("No")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SozlesmeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Tarih")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Tur")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("Tutar")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("SozlesmeId", "No")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.ToTable("TeminatIadeleri", "progress_payment");
+                });
+
             modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Sozlesmeler.Sozlesme", b =>
                 {
                     b.Property<Guid>("Id")
@@ -610,11 +766,20 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateOnly?>("GeciciKabulTarihi")
+                        .HasColumnType("date");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
+
+                    b.Property<DateOnly?>("KesinHesapOnayTarihi")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("KesinKabulTarihi")
+                        .HasColumnType("date");
 
                     b.Property<string>("Konu")
                         .IsRequired()
@@ -635,6 +800,9 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
 
                     b.Property<Guid>("ProjeId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("SgkIlisiksizlikTarihi")
+                        .HasColumnType("date");
 
                     b.Property<string>("SozlesmeNo")
                         .IsRequired()
@@ -711,6 +879,10 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Adres")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -726,6 +898,14 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
                     b.Property<string>("Eposta")
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Il")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Ilce")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -750,6 +930,10 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
+
+                    b.Property<string>("VergiDairesi")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("VergiNo")
                         .IsRequired()
@@ -1002,6 +1186,59 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Odemeler.OdemeKaydi", b =>
+                {
+                    b.HasOne("Modules.ProgressPayment.Domain.Entities.Odemeler.OdemeTakibi", null)
+                        .WithMany("Odemeler")
+                        .HasForeignKey("OdemeTakibiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Odemeler.OdemeTakibi", b =>
+                {
+                    b.HasOne("Modules.ProgressPayment.Domain.Entities.Hakedisler.Hakedis", null)
+                        .WithMany()
+                        .HasForeignKey("HakedisId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("Modules.ProgressPayment.Domain.Entities.Odemeler.OdemeBelgeKaydi", "Belgeler", b1 =>
+                        {
+                            b1.Property<Guid>("OdemeTakibiId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Belge")
+                                .IsRequired();
+
+                            b1.Property<DateOnly>("Tarih");
+
+                            b1.HasKey("OdemeTakibiId", "__synthesizedOrdinal");
+
+                            b1.ToTable("OdemeTakipleri", "progress_payment");
+
+                            b1
+                                .ToJson("Belgeler")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OdemeTakibiId");
+                        });
+
+                    b.Navigation("Belgeler");
+                });
+
+            modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Odemeler.TeminatIadesi", b =>
+                {
+                    b.HasOne("Modules.ProgressPayment.Domain.Entities.Sozlesmeler.Sozlesme", null)
+                        .WithMany()
+                        .HasForeignKey("SozlesmeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Sozlesmeler.Sozlesme", b =>
                 {
                     b.HasOne("Modules.ProgressPayment.Domain.Entities.Taseronlar.Taseron", null)
@@ -1168,12 +1405,43 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
                                 .HasForeignKey("SozlesmeId");
                         });
 
+                    b.OwnsOne("Modules.ProgressPayment.Domain.ValueObjects.OdemeKosullari", "OdemeKosullari", b1 =>
+                        {
+                            b1.Property<Guid>("SozlesmeId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Belgeler")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("OdemeBelgeleri");
+
+                            b1.Property<decimal>("GeciciKabulIadeOrani")
+                                .HasPrecision(5, 4)
+                                .HasColumnType("numeric(5,4)")
+                                .HasColumnName("GeciciKabulIadeOrani");
+
+                            b1.Property<int>("VadeGun")
+                                .HasColumnType("integer")
+                                .HasColumnName("OdemeVadeGun");
+
+                            b1.HasKey("SozlesmeId");
+
+                            b1.ToTable("Sozlesmeler", "progress_payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SozlesmeId");
+                        });
+
                     b.Navigation("FiyatFarki");
 
                     b.Navigation("HesapProfili")
                         .IsRequired();
 
                     b.Navigation("IsProgrami");
+
+                    b.Navigation("OdemeKosullari")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Sozlesmeler.SozlesmeKalemi", b =>
@@ -1201,6 +1469,11 @@ namespace Modules.ProgressPayment.Infrastructure.Migrations
             modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.IsDegisiklikleri.IsDegisikligi", b =>
                 {
                     b.Navigation("Satirlar");
+                });
+
+            modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Odemeler.OdemeTakibi", b =>
+                {
+                    b.Navigation("Odemeler");
                 });
 
             modelBuilder.Entity("Modules.ProgressPayment.Domain.Entities.Sozlesmeler.Sozlesme", b =>

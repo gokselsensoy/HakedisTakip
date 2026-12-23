@@ -6,6 +6,7 @@ import type {
   DenetimKaydi,
   EkDosyaTuru,
   Endeks,
+  FirmaBilgisi,
   FiyatFarkiAyari,
   FiyatListesi,
   Hakedis,
@@ -14,9 +15,15 @@ import type {
   HakedisListe,
   IsDegisikligi,
   IsProgramiAyi,
+  KabulTarihleri,
   KalemOnizleme,
+  Kapanis,
   Kullanici,
   MetrajGirdisi,
+  OdemeBelgesi,
+  OdemeDosyasi,
+  OdemeKosullari,
+  OdemeRaporu,
   OnayAsamasi,
   Proje,
   Rol,
@@ -25,6 +32,7 @@ import type {
   SozlesmeListe,
   Taseron,
   Tarih,
+  TeminatTuru,
   Uyeler,
 } from './types'
 
@@ -48,6 +56,9 @@ export const anahtarlar = {
   endeksler: ['endeksler'] as const,
   uyeler: ['uyeler'] as const,
   denetim: ['denetim'] as const,
+  firma: ['firma'] as const,
+  odemeler: ['odemeler'] as const,
+  kapanis: ['kapanis'] as const,
   hakedis: (id: string) => ['hakedisler', id] as const,
 }
 
@@ -113,6 +124,13 @@ export interface YeniTaseron {
 export const useTaseronOlustur = () =>
   useKomut((g: YeniTaseron) => api<string>('/taseronlar', { method: 'POST', body: g }), [anahtarlar.taseronlar])
 
+export type TaseronGuncelleme = Omit<Taseron, 'id' | 'vergiNo'>
+export const useTaseronGuncelle = (id: string) =>
+  useKomut(
+    (g: TaseronGuncelleme) => api<void>(`/taseronlar/${id}`, { method: 'PUT', body: g }),
+    [anahtarlar.taseronlar, anahtarlar.sozlesmeler, anahtarlar.odemeler],
+  )
+
 export interface YeniSozlesme {
   projeId: string
   taseronId: string
@@ -148,13 +166,13 @@ export const useSozlesmeAktiflestir = (sozlesmeId: string) =>
 
 export const useHakedisOlustur = (sozlesmeId: string) =>
   useKomut(
-    (g: { donemBaslangic: Tarih; donemBitis: Tarih }) =>
+    (g: { donemBaslangic: Tarih; donemBitis: Tarih; kesin: boolean }) =>
       api<string>('/hakedisler', { method: 'POST', body: { sozlesmeId, ...g } }),
     [anahtarlar.hakedisler(sozlesmeId)],
   )
 
-// Hakediş komutları hem detayı hem sözleşmedeki listeyi etkiler.
-const hakedisAnahtarlari = [['hakedisler']] as const
+// Hakediş komutları detayı, sözleşmedeki listeyi, ödeme raporunu ve teminat bakiyesini etkiler.
+const hakedisAnahtarlari = [['hakedisler'], anahtarlar.odemeler, anahtarlar.kapanis] as const
 
 export const useMiktarlariKaydet = (hakedisId: string) =>
   useKomut(
@@ -193,6 +211,53 @@ export const useReddet = (hakedisId: string) =>
     (redNotu: string) => api<void>(`/hakedisler/${hakedisId}/reddet`, { method: 'POST', body: { redNotu } }),
     hakedisAnahtarlari,
   )
+
+// ---------------------------------------------------------------- Ödeme ve kapanış
+
+export const useOdemeRaporu = () => useQuery({ queryKey: anahtarlar.odemeler, queryFn: () => api<OdemeRaporu>('/odemeler') })
+
+export const useOdemeDosyasi = (hakedisId: string) =>
+  useQuery({ queryKey: [...anahtarlar.hakedis(hakedisId), 'odeme'], queryFn: () => api<OdemeDosyasi>(`/hakedisler/${hakedisId}/odeme`) })
+
+export const useOdemeBelgeleriKaydet = (hakedisId: string) =>
+  useKomut(
+    (g: { faturaNo: string | null; faturaTarihi: Tarih | null; tahakkukTarihi: Tarih | null; belgeler: { belge: OdemeBelgesi; tarih: Tarih }[] }) =>
+      api<void>(`/hakedisler/${hakedisId}/odeme/belgeler`, { method: 'PUT', body: g }),
+    hakedisAnahtarlari,
+  )
+
+export const useOdemeEkle = (hakedisId: string) =>
+  useKomut(
+    (g: { tarih: Tarih; tutar: number; aciklama: string | null }) => api<string>(`/hakedisler/${hakedisId}/odeme/kayitlar`, { method: 'POST', body: g }),
+    hakedisAnahtarlari,
+  )
+
+export const useOdemeSil = (hakedisId: string) =>
+  useKomut((id: string) => api<void>(`/hakedisler/${hakedisId}/odeme/kayitlar/${id}`, { method: 'DELETE' }), hakedisAnahtarlari)
+
+export const useKapanis = (sozlesmeId: string) =>
+  useQuery({ queryKey: [...anahtarlar.kapanis, sozlesmeId], queryFn: () => api<Kapanis>(`/sozlesmeler/${sozlesmeId}/kapanis`) })
+
+export const useOdemeKosullariKaydet = (sozlesmeId: string) =>
+  useKomut((g: OdemeKosullari) => api<void>(`/sozlesmeler/${sozlesmeId}/odeme-kosullari`, { method: 'PUT', body: g }), hakedisAnahtarlari)
+
+export const useKabulTarihleriKaydet = (sozlesmeId: string) =>
+  useKomut((g: KabulTarihleri) => api<void>(`/sozlesmeler/${sozlesmeId}/kabul-tarihleri`, { method: 'PUT', body: g }), hakedisAnahtarlari)
+
+export const useTeminatIadesiEkle = (sozlesmeId: string) =>
+  useKomut(
+    (g: { tur: TeminatTuru; tutar: number; tarih: Tarih; aciklama: string | null }) =>
+      api<string>(`/sozlesmeler/${sozlesmeId}/teminat-iadeleri`, { method: 'POST', body: g }),
+    hakedisAnahtarlari,
+  )
+
+export const useTeminatIadesiSil = (sozlesmeId: string) =>
+  useKomut((id: string) => api<void>(`/sozlesmeler/${sozlesmeId}/teminat-iadeleri/${id}`, { method: 'DELETE' }), hakedisAnahtarlari)
+
+export const useFirma = () => useQuery({ queryKey: anahtarlar.firma, queryFn: () => api<FirmaBilgisi>('/company') })
+
+export const useFirmaKaydet = () =>
+  useKomut((g: Omit<FirmaBilgisi, 'name'>) => api<void>('/company', { method: 'PUT', body: g }), [anahtarlar.firma])
 
 // ---------------------------------------------------------------- Oturum
 

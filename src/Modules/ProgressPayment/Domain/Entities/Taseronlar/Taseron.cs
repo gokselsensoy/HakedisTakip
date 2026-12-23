@@ -13,6 +13,12 @@ namespace Modules.ProgressPayment.Domain.Entities.Taseronlar
         public string? Telefon { get; private set; }
         public string? Eposta { get; private set; }
 
+        // Yalnız e-fatura taslağında kullanılır; boş olabilir.
+        public string? VergiDairesi { get; private set; }
+        public string? Adres { get; private set; }
+        public string? Ilce { get; private set; }
+        public string? Il { get; private set; }
+
         private Taseron() { }
 
         public static Taseron Olustur(string unvan, string vergiNo, string? yetkiliKisi, string? telefon, string? eposta)
@@ -33,6 +39,21 @@ namespace Modules.ProgressPayment.Domain.Entities.Taseronlar
                 Telefon = telefon?.Trim(),
                 Eposta = eposta?.Trim()
             };
+        }
+
+        public void Guncelle(string unvan, string? yetkiliKisi, string? telefon, string? eposta, string? vergiDairesi, string? adres, string? ilce, string? il)
+        {
+            if (string.IsNullOrWhiteSpace(unvan))
+                throw new DomainException("Taşeron unvanı boş olamaz.", DomainErrorCodes.GecersizDeger);
+            static string? Temizle(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+            Unvan = unvan.Trim();
+            YetkiliKisi = Temizle(yetkiliKisi);
+            Telefon = Temizle(telefon);
+            Eposta = Temizle(eposta);
+            VergiDairesi = Temizle(vergiDairesi);
+            Adres = Temizle(adres);
+            Ilce = Temizle(ilce);
+            Il = Temizle(il);
         }
     }
 }

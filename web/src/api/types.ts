@@ -63,6 +63,7 @@ export type Yetki =
   | 'EditDeductions'
   | 'ApprovePayments'
   | 'ApproveChanges'
+  | 'RecordPayments'
   | 'AttachFiles'
   | 'ViewAudit'
   | 'ManageUsers'
@@ -245,6 +246,92 @@ export interface Taseron {
   yetkiliKisi: string | null
   telefon: string | null
   eposta: string | null
+  vergiDairesi: string | null
+  adres: string | null
+  ilce: string | null
+  il: string | null
+}
+
+/** Etkin firmanın fatura bilgileri. */
+export interface FirmaBilgisi {
+  name: string
+  taxNumber: string | null
+  taxOffice: string | null
+  address: string | null
+  district: string | null
+  city: string | null
+}
+
+export type OdemeBelgesi = 'Fatura' | 'SgkBorcuYoktur' | 'VergiBorcuYoktur' | 'SgkBildirgesi' | 'UcretBordrosu'
+export type OdemeDurumu = 'Bekliyor' | 'KismiOdendi' | 'Odendi' | 'OdemeYok'
+export type TeminatTuru = 'Hakedis' | 'FiyatFarki'
+
+export interface OdemeOzeti {
+  odenecek: number
+  odenen: number
+  kalan: number
+  durum: OdemeDurumu
+  sonGun: Tarih | null
+  vadeAciklamasi: string
+  gecikmeGunu: number
+  eksikBelgeler: OdemeBelgesi[]
+}
+
+export interface OdemeDosyasi {
+  mod: HesapProfili['mod']
+  ozet: OdemeOzeti
+  faturaNo: string | null
+  faturaTarihi: Tarih | null
+  tahakkukTarihi: Tarih | null
+  belgeler: { belge: OdemeBelgesi; aranan: boolean; tarih: Tarih | null; suresiGecti: boolean; eksik: boolean }[]
+  odemeler: { id: string; tarih: Tarih; tutar: number; aciklama: string | null }[]
+}
+
+export interface OdemeRaporu {
+  projeler: {
+    projeId: string
+    kod: string
+    ad: string
+    odenecek: number
+    odenen: number
+    bekleyen: number
+    geciken: number
+    teminatBakiyesi: number
+    iadeEdilebilirTeminat: number
+  }[]
+  hakedisler: {
+    hakedisId: string
+    sozlesmeId: string
+    projeId: string
+    projeAdi: string
+    sozlesmeNo: string
+    taseronUnvani: string
+    donemNo: number
+    kesin: boolean
+    ozet: OdemeOzeti
+  }[]
+}
+
+export interface OdemeKosullari {
+  vadeGun: number
+  geciciKabulIadeOrani: number
+  belgeler: OdemeBelgesi[]
+}
+
+export interface KabulTarihleri {
+  geciciKabul: Tarih | null
+  kesinHesapOnay: Tarih | null
+  sgkIlisiksizlik: Tarih | null
+  kesinKabul: Tarih | null
+}
+
+export interface Kapanis {
+  odemeKosullari: OdemeKosullari
+  kabulTarihleri: KabulTarihleri
+  kesinHakedisAcilabilir: boolean
+  kapandi: boolean
+  teminatlar: { tur: TeminatTuru; kesilen: number; serbest: number; iadeEdilen: number; bakiye: number; iadeEdilebilir: number; bekleyen: string | null }[]
+  iadeler: { id: string; no: number; tur: TeminatTuru; tutar: number; tarih: Tarih; aciklama: string | null }[]
 }
 
 export interface SozlesmeKalemi {
@@ -299,6 +386,7 @@ export interface HakedisListe {
   netOdenecekTutar: number
   onaylanmaTarihi: string | null
   bekleyenAsama: OnayAsamasi | null
+  kesin: boolean
 }
 
 export interface HakedisKalemi {
@@ -381,6 +469,8 @@ export interface Hakedis {
   ekDosyalar: EkDosya[]
   /** Önceki dönemlerde modelden alınmış miktarlar. */
   oncekiModelMetraji: { pozNo: string; globalId: string; miktar: number }[]
+  /** Sözleşmenin son hakedişi. */
+  kesin: boolean
 }
 
 // ---------------------------------------------------------------- Modelden metraj (takeoff modülü)

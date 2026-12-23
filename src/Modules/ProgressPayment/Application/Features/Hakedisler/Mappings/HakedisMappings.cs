@@ -76,7 +76,8 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Mappings
             h.BekleyenAsama,
             h.OnayKayitlari.OrderBy(k => k.Sira).Select(k => new OnayKaydiDto(k.Sira, k.Islem, k.Asama, k.KullaniciAdi, k.Tarih, k.Not)).ToList(),
             h.MetrajSatirlari.OrderBy(m => m.Sira).Select(m => new MetrajSatiriDto(
-                m.HakedisKalemiId, m.Sira, m.Aciklama, m.Adet, m.En, m.Boy, m.Yukseklik, m.Minha, m.Miktar, m.Kaynak, m.KaynakRef)).ToList());
+                m.HakedisKalemiId, m.Sira, m.Aciklama, m.Adet, m.En, m.Boy, m.Yukseklik, m.Minha, m.Miktar, m.Kaynak, m.KaynakRef)).ToList(),
+            h.Kesin);
 
         public static EkDosyaDto ToDto(this EkDosya d) => new(d.Id, d.HakedisKalemiId, d.KesintiId, d.Tur, d.Ad, d.Boyut, d.Sha256, d.CreatedAt);
 
@@ -90,6 +91,7 @@ namespace Modules.ProgressPayment.Application.Features.Hakedisler.Mappings
             h.BuDonemIsTutari,
             h.NetOdenecekTutar,
             h.OnaylanmaTarihi,
-            h.BekleyenAsama);
+            h.BekleyenAsama,
+            h.Kesin);
     }
 }

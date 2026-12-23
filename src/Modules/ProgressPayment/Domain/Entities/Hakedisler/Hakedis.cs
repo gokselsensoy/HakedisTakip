@@ -10,7 +10,7 @@ using Modules.ProgressPayment.Domain.ValueObjects;
 namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
 {
     /// <summary>
-    /// Bir sözleşmenin belirli bir dönemine ait ara hakediş.
+    /// Bir sözleşmenin belirli bir dönemine ait hakediş. Sonuncusu kesin hakediştir; ondan sonra yenisi açılamaz.
     ///
     /// Yaşam döngüsü:  Taslak --OnayaGonder--> Onayda --Onayla--> Onaylandi (kilitli)
     ///                   ^                         |
@@ -32,6 +32,12 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
         public DateOnly DonemBaslangic { get; private set; }
         public DateOnly DonemBitis { get; private set; }
         public HakedisDurumu Durum { get; private set; }
+
+        /// <summary>Sözleşmenin son hakedişi: hesabı kapatır.</summary>
+        public bool Kesin { get; private set; }
+
+        /// <summary>Kesin kabulden sonra açılan kesin hakedişte yeni teminat kesilmez.</summary>
+        public bool TeminatKesilmez { get; private set; }
 
         /// <summary>Hakediş oluşturulduğu andaki sözleşme hesap kurallarının kopyası (sonradan sözleşme değişse de bu hakediş değişmez).</summary>
         public HesapProfili HesapProfili { get; private set; } = null!;
@@ -93,7 +99,9 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
             BuDonemGecikmeGunu: GecikmeGunu,
             ElleKesintiler: _kesintiler.Select(k => new ElleKesinti(k.Tur, k.Aciklama, k.Tutar)).ToList(),
             FiyatFarkiTutari: FiyatFarkiVar ? FiyatFarkiTutari : null,
-            OncekiFiyatFarki: OncekiFiyatFarki);
+            OncekiFiyatFarki: OncekiFiyatFarki,
+            Kesin: Kesin,
+            TeminatKesilmez: TeminatKesilmez);
 
         /// <summary>Hakediş icmali (tüm tutarlar ve rapor satırları).</summary>
         public HakedisIcmali Icmal
@@ -105,7 +113,7 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
                     ? icmal with
                     {
                         Uyarilar = [.. icmal.Uyarilar, "Bu dönemin fiyat farkı hesaplanmadı: gerekli endekslerin tamamı girilmemiş. " +
-                            "Endeksler girilince sonraki taslak hakedişte ayrıca hesaplanır."]
+                            (Kesin ? "Kesin hakediş endeksler girilmeden onaya gönderilemez." : "Endeksler girilince sonraki taslak hakedişte ayrıca hesaplanır.")]
                     }
                     : icmal;
             }
@@ -144,7 +152,8 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
         /// </summary>
         /// <param name="sozlesme">Kalemleriyle birlikte yüklenmiş, aktif sözleşme.</param>
         /// <param name="oncekiHakedis">Sözleşmenin en son hakedişi (kalemleriyle); ilk hakedişte null.</param>
-        public static Hakedis Olustur(Sozlesme sozlesme, Hakedis? oncekiHakedis, DateOnly donemBaslangic, DateOnly donemBitis)
+        /// <param name="kesin">Son hakediş mi? Kapanış adımları tamamlanmış olmalıdır.</param>
+        public static Hakedis Olustur(Sozlesme sozlesme, Hakedis? oncekiHakedis, DateOnly donemBaslangic, DateOnly donemBitis, bool kesin = false)
         {
             ArgumentNullException.ThrowIfNull(sozlesme);
 
@@ -164,11 +173,17 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
                         "Önceki hakediş onaylanmadan yeni hakediş oluşturulamaz.",
                         DomainErrorCodes.OncekiHakedisOnaylanmamis);
 
+                if (oncekiHakedis.Kesin)
+                    throw new DomainException("Kesin hakedişi onaylanan sözleşmeye yeni hakediş yapılamaz.", DomainErrorCodes.SozlesmeKapandi);
+
                 if (donemBaslangic <= oncekiHakedis.DonemBitis)
                     throw new DomainException(
                         "Yeni dönem, önceki hakediş döneminin bitişinden sonra başlamalıdır.",
                         DomainErrorCodes.HakedisDonemGecersiz);
             }
+
+            if (kesin && !sozlesme.KesinHakedisAcilabilir)
+                throw new DomainException("Kesin hakediş için kapanış adımları tamamlanmalıdır.", DomainErrorCodes.KesinHakedisKosuluEksik);
 
             var hakedis = new Hakedis
             {
@@ -178,6 +193,8 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
                 DonemBaslangic = donemBaslangic,
                 DonemBitis = donemBitis,
                 Durum = HakedisDurumu.Taslak,
+                Kesin = kesin,
+                TeminatKesilmez = kesin && sozlesme.KesinKabulTarihi is not null,
                 HesapProfili = sozlesme.HesapProfili.Kopyala(),
                 IlkSozlesmeBedeli = sozlesme.IlkSozlesmeBedeli,
                 GuncelSozlesmeBedeli = sozlesme.SozlesmeBedeli,
@@ -246,6 +263,8 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
         /// <summary>Taslak değilse hata verir; hakedişe bağlı ama ayrı tutulan kayıtlar (ek dosyalar) için.</summary>
         public void TaslakOlmali() => DuzenlenebilirOlmali();
 
+        public void OnayliOlmali() => DurumOlmali(HakedisDurumu.Onaylandi);
+
         private HakedisKalemi KalemBul(Guid id) => _kalemler.FirstOrDefault(k => k.Id == id)
             ?? throw new DomainException("Hakediş kalemi bulunamadı.", DomainErrorCodes.KayitBulunamadi);
 
@@ -295,7 +314,8 @@ namespace Modules.ProgressPayment.Domain.Entities.Hakedisler
         {
             DurumOlmali(HakedisDurumu.Taslak);
 
-            if (_kalemler.All(k => k.BuDonemMiktari == 0) && _kesintiler.Count == 0 && GecikmeGunu == 0 && FiyatFarkiTutari == 0)
+            // Kesin hakediş yeni iş olmadan da hesabı kapatır.
+            if (!Kesin && _kalemler.All(k => k.BuDonemMiktari == 0) && _kesintiler.Count == 0 && GecikmeGunu == 0 && FiyatFarkiTutari == 0)
                 throw new DomainException("Bu dönem hiç imalat veya kesinti girilmemiş.", DomainErrorCodes.HakedisBos);
 
             Durum = HakedisDurumu.Onayda;

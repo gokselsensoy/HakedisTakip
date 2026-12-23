@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import type { EkDosyaTuru, FiyatFarkiSatirTuru, GirdiGrubu, HakedisDurumu, HakedisKesintiTuru, OnayAsamasi, OnayIslemi, SozlesmeDurumu, Rol } from '../api/types'
+import type { EkDosyaTuru, FiyatFarkiSatirTuru, GirdiGrubu, HakedisDurumu, HakedisKesintiTuru, OdemeBelgesi, OdemeDurumu, OnayAsamasi, OnayIslemi, SozlesmeDurumu, Rol, TeminatTuru } from '../api/types'
 
 const para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' })
 const sayi = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 3 })
@@ -101,6 +101,26 @@ export const ekDosyaTuruEtiketi: Record<EkDosyaTuru, string> = {
   Diger: 'Diğer',
 }
 
+export const odemeBelgesiEtiketi: Record<OdemeBelgesi, string> = {
+  Fatura: 'Fatura',
+  SgkBorcuYoktur: 'SGK borcu yoktur yazısı',
+  VergiBorcuYoktur: 'Vergi borcu yoktur yazısı',
+  SgkBildirgesi: 'SGK hizmet bildirgesi',
+  UcretBordrosu: 'Ücret bordrosu ve dekontu',
+}
+
+export const odemeDurumuEtiketi: Record<OdemeDurumu, string> = {
+  Bekliyor: 'Ödeme bekliyor',
+  KismiOdendi: 'Kısmen ödendi',
+  Odendi: 'Ödendi',
+  OdemeYok: 'Ödeme yok',
+}
+
+export const teminatTuruEtiketi: Record<TeminatTuru, string> = {
+  Hakedis: 'Hakediş teminatı',
+  FiyatFarki: 'Fiyat farkı teminatı',
+}
+
 /** Denetim kaydındaki komut adlarının ekrandaki karşılığı. */
 export const islemEtiketi: Record<string, string> = {
   CreateTaseron: 'Taşeron eklendi',
@@ -130,4 +150,12 @@ export const islemEtiketi: Record<string, string> = {
   SilIsDegisikligi: 'İş değişikliği silindi',
   KaydetEndeksler: 'Endeks kaydedildi',
   SilEndeks: 'Endeks silindi',
+  GuncelleTaseron: 'Taşeron bilgisi değişti',
+  KaydetOdemeBelgeleri: 'Ödeme belgeleri kaydedildi',
+  EkleOdeme: 'Ödeme kaydedildi',
+  SilOdeme: 'Ödeme kaydı silindi',
+  BelirleOdemeKosullari: 'Ödeme koşulları değişti',
+  BelirleKabulTarihleri: 'Kabul tarihleri değişti',
+  EkleTeminatIadesi: 'Teminat iadesi kaydedildi',
+  SilTeminatIadesi: 'Teminat iadesi silindi',
 }

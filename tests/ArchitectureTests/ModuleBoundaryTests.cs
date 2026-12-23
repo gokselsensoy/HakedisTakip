@@ -72,8 +72,8 @@ public class ModuleBoundaryTests
             .Where(t => t is { IsAbstract: false } && t.IsAssignableTo(typeof(IAggregateRoot)))
             .ToList();
         // Proje, Taşeron, Sözleşme, Hakediş, İş değişikliği, Endeks, Ek dosya, Birim fiyat listesi, Ölçü profili, Model, Revizyon, Eşleme kuralı, Eşleşme kararı,
-        // İhale, İhale belgesi
-        Assert.Equal(15, aggregates.Count);
+        // İhale, İhale belgesi, Ödeme takibi, Teminat iadesi
+        Assert.Equal(17, aggregates.Count);
         Assert.All(aggregates, t => Assert.True(t.IsAssignableTo(typeof(ITenantEntity)), t.Name));
     }
 
