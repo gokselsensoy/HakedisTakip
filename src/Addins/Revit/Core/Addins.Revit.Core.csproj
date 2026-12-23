@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Revit 2025 ve 2026 .NET 8, Revit 2027 .NET 10 üzerinde çalışır. -->
+    <TargetFramework />
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Addins.Revit</RootNamespace>
+  </PropertyGroup>
+</Project>

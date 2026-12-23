@@ -137,8 +137,11 @@ public static partial class IfcReader
         var property = sets.OfType<IIfcPropertySet>().Where(s => s.Name?.ToString() == "Pset_ConcreteElementGeneral")
             .SelectMany(s => s.HasProperties).OfType<IIfcPropertySingleValue>()
             .FirstOrDefault(p => p.Name.ToString() is "StrengthClass" or "ConcreteGrade")?.NominalValue?.ToString();
-        return materials.Append(typeName).Prepend(property).Select(ParseConcreteClass).FirstOrDefault(c => c is not null);
+        return ConcreteClass([property, .. materials, typeName]);
     }
+
+    /// <summary>Beton sınıfı yazan ilk metinden okunur.</summary>
+    internal static string? ConcreteClass(IEnumerable<string?> texts) => texts.Select(ParseConcreteClass).FirstOrDefault(c => c is not null);
 
     internal static string? ParseConcreteClass(string? text)
     {

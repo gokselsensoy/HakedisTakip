@@ -52,7 +52,9 @@ try
     builder.Host.UseSerilog((context, services, logger) => logger
         .ReadFrom.Configuration(context.Configuration)
         .ReadFrom.Services(services)
-        .Enrich.FromLogContext(), preserveStaticLogger: true);
+        .Enrich.FromLogContext()
+        // Canlı karşılaştırma isteği binlerce eleman taşır; loga ilk birkaçı yazılır.
+        .Destructure.ToMaximumCollectionCount(20), preserveStaticLogger: true);
 
     // --- MODÜLLER ---
     builder.Services.AddBuildingBlocks();

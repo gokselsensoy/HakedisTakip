@@ -23,6 +23,13 @@ internal class TakeoffService(TakeoffDbContext context, ICatalogPrices prices, I
         return (revision, calculator.Calculate(elements), rules);
     }
 
+    /// <summary>Kaydedilmemiş elemanların metrajı.</summary>
+    public async Task<TakeoffResult> CalculateAsync(IReadOnlyCollection<ModelElement> elements, DateOnly priceDate, CancellationToken cancellationToken)
+    {
+        var (calculator, _) = await CalculatorAsync(elements, priceDate, cancellationToken);
+        return calculator.Calculate(elements);
+    }
+
     public async Task<RevisionDiff> DiffAsync(Guid baseId, Guid targetId, DateOnly priceDate, CancellationToken cancellationToken)
     {
         var (baseRevision, targetRevision) = (await GetRevisionAsync(baseId, cancellationToken), await GetRevisionAsync(targetId, cancellationToken));

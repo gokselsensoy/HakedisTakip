@@ -62,11 +62,22 @@ public class ModelComparerTests
     public void Okunamayan_miktar_karsilastirilmaz() =>
         Assert.Equal(ComparisonStatus.NotComparable, Single([Item("15.150.1006", null)], Model(("15.150.1006", "m³", 5))).Status);
 
+    [Fact]
+    public void Miktari_alinamayan_poz_modelde_yok_sayilmaz()
+    {
+        var none = Model() with { IncompletePozCodes = ["15.180.1003"] };
+        var row = Single([Item("15.180.1003", 680, "m²")], none);
+        Assert.Equal((ComparisonStatus.NotComparable, null), (row.Status, row.ModelQuantity));
+
+        var partial = Model(("15.150.1006", "m³", 100)) with { IncompletePozCodes = ["15.150.1006"] };
+        Assert.Contains("eksik", Single([Item("15.150.1006", 100)], partial).Note);
+    }
+
     private static ComparisonRow Single(CheckedItem[] items, params ModelQuantities[] models) => Assert.Single(ModelComparer.Compare(items, models, 5).Rows);
 
     private static CheckedItem Item(string code, decimal? quantity, string unit = "m³", decimal? offer = null) =>
         new(new BidItem(1, null, code, "İş", unit, "", quantity, false, null, null, null, 0, true), false, offer, null);
 
     private static ModelQuantities Model(params (string Code, string Unit, decimal Quantity)[] rows) =>
-        new(Guid.NewGuid(), Guid.NewGuid(), "Statik", "Rev A", 10, 2, 1, true, rows.Select(r => new PozQuantity(r.Code, "Tanım", r.Unit, r.Quantity, 10)).ToList());
+        new(Guid.NewGuid(), Guid.NewGuid(), "Statik", "Rev A", 10, 2, 1, true, rows.Select(r => new PozQuantity(r.Code, "Tanım", r.Unit, r.Quantity, 10)).ToList(), []);
 }

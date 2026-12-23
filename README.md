@@ -129,6 +129,16 @@ BCF, BIM programlarının ortak not dosyasıdır (buildingSMART). *Tasarımcıya
 
 > Dosyalar IfcOpenShell'in `bcf` kütüphanesiyle açılarak denetlendi; seçilen elemanların hepsi ilgili IFC dosyasında bulundu. Revit, ArchiCAD, Solibri gibi programlarda henüz açılmadı. Ekran görüntüsü (snapshot) eklenmez.
 
+### Revit eklentisi (yapım aşamasında)
+
+Amaç, ihale cetveli ile model arasındaki farkı IFC dışa aktarmadan Revit'in içinde göstermek. Şu an **eklentinin çekirdeği hazır, Revit'e bağlanan pencere henüz yok**; Revit'te denenmedi.
+
+1. Eklenti açık modeldeki elemanların tipini, katını, malzemesini, hacim, alan ve uzunluğunu sunucuya gönderir.
+2. Sunucu miktarı IFC metrajıyla aynı kurallarla hesaplar ve cetvelle karşılaştırır. Gönderilen elemanlar kaydedilmez.
+3. Sonuçta her satırın elemanları da döner; satıra tıklanınca Revit'te seçilebilir.
+
+Örnek binanın aynı verisi iki yoldan verildiğinde (IFC dosyası ve eklenti) beton, donatı ve pencere miktarları aynı çıkar. Kalıp alanı geometri hesabı istediği için eklentide çıkmaz; bu satır "modelde yok" değil "karşılaştırılamadı" görünür. Kararlar: [ADR-012](docs/adr/012-revit-eklentisi.md).
+
 ### Gerçek bir Revit dosyasıyla deneme
 
 Kendi ürettiğimiz model temizdir; gerçek dosyalar değildir. Bu yüzden uygulama, Revit 2021'den dışa aktarılmış bir taşıyıcı sistem modeliyle de denendi: [`Ifc4_Revit_STR.ifc`](https://github.com/youshengCode/IfcSampleFiles) (IFC4, 10,8 MB, 470 yapı elemanı ve 3.680 donatı çubuğu). Dosya bize ait değildir ve açık bir lisansı görünmediği için bu depoda yoktur.
@@ -288,6 +298,7 @@ src/Modules/
 src/BuildingBlocks       Ortak altyapı: firma filtresi, outbox, doğrulama ve transaction pipeline'ları.
 src/SharedKernel         Ortak değer tipleri: PozCode, MeasureUnit.
 workers/aec-worker       IFC geometrisi, kalıp alanı ve IDS denetimi (Python, IfcOpenShell, FastAPI).
+src/Addins/Revit         Revit eklentisinin çekirdeği (.NET 8 ve 10; Revit gerektirmez).
 tools/TenderEval         İhale okuyucusunun ölçümü ve örnek ihalenin üretimi.
 datasets/                Kendi ürettiğimiz örnek model (iki revizyon) ve örnek ihale.
 web/                     React + TypeScript arayüzü (Vite, Mantine, TanStack Query, React Router).
@@ -404,6 +415,7 @@ Sunucuya kurulum: [deploy/README.md](deploy/README.md).
 | `POST` | `/api/tenders/{id}/documents` | İhale belgesi veya fiyatlı teklif yükle |
 | `GET` | `/api/tenders/{id}/report`, `…/excel` | Bulgular, şartname bilgileri ve cetvel |
 | `GET` | `/api/tenders/{id}/model-comparison?revisionId=…` | Cetvel miktarları ile IFC metrajının farkı |
+| `POST` | `/api/tenders/{id}/live-comparison` | Cetveli Revit eklentisinden gelen elemanlarla karşılaştır; kaydetmez |
 | `POST` | `/api/tenders/{id}/contract` | Teklifi taslak sözleşmeye aktar |
 
 Tam liste Swagger'dadır.
@@ -419,11 +431,12 @@ dotnet test
 Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici bir PostgreSQL açar, bunun için Docker çalışıyor olmalıdır. Docker yoksa `TEST_POSTGRES` ortam değişkenine bir PostgreSQL bağlantı metni verin; testler orada kendi veritabanını oluşturup sonunda siler.
 
 - **Mimari testler (6):** modül sınırları, domain'in altyapıdan bağımsızlığı, her aggregate'in bir firmaya ait olması.
-- **Entegrasyon testleri (55):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, cetvelin modelle karşılaştırılması, demo işinin ihaleden ödemeye bütün zinciri, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
+- **Revit eklentisi testleri (24):** birim çevrimi, IFC kimliği, kategori eşlemesi, istemcinin hata mesajları.
+- **Entegrasyon testleri (58):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, cetvelin modelle karşılaştırılması, demo işinin ihaleden ödemeye bütün zinciri, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
 - **Fiyat dosyası testleri (16):** Türkçe sayı biçimleri, başlıkla sütun bulma, satır numaralı hatalar.
 
 - **Metraj testleri (40):** IFC okuma, Revit dosyasında görülen hatalı miktarlar, poz eşleme önceliği, miktar kaynağı, `ifcdiff` ile fark karşılaştırması, BCF dosyasının düzeni ve kamerası.
-- **İhale testleri (42):** örnek ihaledeki hataların tam listesi, teklife tek tek konan hatalar, şartname bilgileri ve alıntıları, cetvel–model farkının sınıflandırılması.
+- **İhale testleri (43):** örnek ihaledeki hataların tam listesi, teklife tek tek konan hatalar, şartname bilgileri ve alıntıları, cetvel–model farkının sınıflandırılması.
 - **IFC servisi testleri (13, Python):** `cd workers/aec-worker && pip install -r requirements-dev.txt && python -m pytest`
 
 75 hakediş domain testi:
@@ -433,7 +446,7 @@ Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici b
 
 ## Sıradaki işler
 
-- **Küçük bir Revit eklentisi:** çizelge ile model arasındaki fark, dosya dışa aktarılmadan Revit'in içinde gösterilir.
+- **Revit eklentisinin penceresi:** çekirdek hazır; elemanları Revit'ten okuyan ve farkı gösteren kısım yazılıp Revit'te denenecek.
 
 ## Kapsam dışı (şimdilik)
 

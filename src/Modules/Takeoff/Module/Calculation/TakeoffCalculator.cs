@@ -13,7 +13,8 @@ public enum IssueKind { MissingQuantity, UnitMismatch, MissingPrice, Deviation, 
 
 public record TakeoffLine(string PozCode, QuantityBasis Basis, string Unit, decimal Quantity, QuantitySource Source);
 
-public record TakeoffIssue(IssueKind Kind, string Message);
+/// <param name="PozCode">Yalnız satırı metraja alınamayan pozda dolu.</param>
+public record TakeoffIssue(IssueKind Kind, string Message, string? PozCode = null);
 
 public record ElementTakeoff(ModelElement Element, MappingLayer Layer, IReadOnlyList<TakeoffLine> Lines, IReadOnlyList<TakeoffIssue> Issues);
 
@@ -132,7 +133,7 @@ public class TakeoffCalculator(
                 $"Modeldeki net alan ({e.Quantities.Find("NetArea"):0.##} m²) brüt alandan ({e.Quantities.Find("GrossArea"):0.##} m²) büyük; net alan kullanılmadı.")));
         if (value is not { } quantity)
         {
-            issues.Add(new(IssueKind.MissingQuantity, $"{pozCode}: {Label(basis)} ne modelde ne geometride bulundu."));
+            issues.Add(new(IssueKind.MissingQuantity, $"{pozCode}: {Label(basis)} ne modelde ne geometride bulundu.", pozCode));
             return null;
         }
 
@@ -143,7 +144,7 @@ public class TakeoffCalculator(
             if (unit == "ton" && pozUnit == "kg") (quantity, unit) = (quantity * 1000, "kg");
             if (unit != pozUnit)
             {
-                issues.Add(new(IssueKind.UnitMismatch, $"{pozCode} pozunun birimi {pozUnit}, eşlenen ölçü {unit}. Satır metraja alınmadı."));
+                issues.Add(new(IssueKind.UnitMismatch, $"{pozCode} pozunun birimi {pozUnit}, eşlenen ölçü {unit}. Satır metraja alınmadı.", pozCode));
                 return null;
             }
         }

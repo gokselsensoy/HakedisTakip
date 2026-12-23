@@ -68,6 +68,14 @@ Kod: `src/Modules/Takeoff/Module/Reports/BcfFile.cs`, `BcfTopics.cs`. Biçim: [B
 - Bir konuda en çok 500 eleman seçilir; hazırlık kurallarında en çok 200. Kısaltma açıklamada yazar.
 - Kamera, elemanların geometrisinden hesaplanır; geometri yoksa yalnız seçim yazılır.
 
+## Revit eklentisinden gelen miktarlar
+
+Kod: `src/Addins/Revit/Core/ElementConverter.cs`. Kurallar IFC ile aynıdır; farklar:
+
+- Geometri hesabı yoktur: kalıp alanı çıkmaz, 0,10 m² altındaki duvar boşlukları geri eklenmez, hacim çapraz kontrol edilmez.
+- Çatıda Revit eğik yüzey alanını verir. Plan alanı olmadığı için gönderilmez.
+- Eleman sınıfı önce "Export to IFC As" parametresinden, yoksa kategoriden alınır. Kategoriden giden temel `IfcFooting` olur; Revit'in IFC çıktısı bazı temelleri `IfcSlab` yazdığı için iki yolun sonucu burada ayrılabilir.
+
 ## Kapsam dışı
 
 Modeldeki donatı, tesisat (MEP) pozları, IFC4.3 geometrisi. Bir Revit 2021 dosyasıyla denendi (README, "Gerçek bir Revit dosyasıyla deneme"); ArchiCAD dosyasıyla denenmedi.

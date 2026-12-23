@@ -6,6 +6,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Modules.Takeoff.Contracts;
 using Modules.Tender.Checks;
 
 namespace Modules.Tender.Features;
@@ -81,6 +82,16 @@ public class TenderController(ISender sender) : ControllerBase
     public Task<ModelComparison> CompareWithModel(
         Guid id, CancellationToken ct, [FromQuery] Guid[] revisionId, [FromQuery] decimal tolerance = DefaultTolerance) =>
         sender.Send(new CompareWithModelQuery(id, revisionId, tolerance), ct);
+
+    public record LiveComparisonRequest(string Model, List<LiveElement> Elements, decimal TolerancePercent = DefaultTolerance);
+
+    /// <summary>
+    /// Cetveli tasarım programında açık olan modelle karşılaştırır (Revit eklentisi). Gönderilen elemanlar kaydedilmez.
+    /// </summary>
+    [HttpPost("{id:guid}/live-comparison")]
+    [RequestSizeLimit(MaxFileSize)]
+    public Task<LiveComparison> CompareWithLiveModel(Guid id, LiveComparisonRequest r, CancellationToken ct) =>
+        sender.Send(new CompareWithLiveModelQuery(id, r.Model, r.Elements, r.TolerancePercent), ct);
 
     /// <summary>Revizyon verilirse rapora model karşılaştırması da eklenir.</summary>
     [HttpGet("{id:guid}/excel")]
