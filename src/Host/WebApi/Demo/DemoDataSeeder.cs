@@ -46,13 +46,16 @@ namespace WebApi.Demo
         DemoUsers demoUsers,
         IEnumerable<ITenantDataCleaner> cleaners,
         IFileStorage files,
+        DemoChain chain,
         ILogger<DemoDataSeeder> logger)
     {
         public static async Task InitializeAsync(IServiceProvider services, CancellationToken cancellationToken = default)
         {
-            if (!services.GetRequiredService<IOptions<DemoOptions>>().Value.Enabled) return;
+            var options = services.GetRequiredService<IOptions<DemoOptions>>().Value;
+            if (!options.Enabled) return;
             await using var scope = services.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().EnsureSeededAsync(cancellationToken);
+            var seeder = scope.ServiceProvider.GetRequiredService<DemoDataSeeder>();
+            await (options.ResetOnStartup ? seeder.ResetAsync(cancellationToken) : seeder.EnsureSeededAsync(cancellationToken));
         }
 
         /// <summary>Örnek veriyi yalnız demo firmasında hiç proje yoksa ekler; var olan veriye dokunmaz.</summary>
@@ -92,6 +95,9 @@ namespace WebApi.Demo
                 "Örnek Vergi Dairesi", "Örnek Sok. No: 5", "Ümraniye", "İstanbul"), ct);
             await sender.Send(new GuncelleTaseronCommand(ince, "Örnek Yapı Taahhüt A.Ş.", "Demo Yetkili", null, null,
                 "Örnek Vergi Dairesi", "Örnek Bulvarı No: 12", "Çankaya", "Ankara"), ct);
+
+            await sender.Send(new AddStarterRulesCommand(), ct);
+            await chain.SeedAsync(ince, ct);
 
             // Özel taşeron sözleşmesi: 1. hakediş onaylı, 2. hakediş taslak.
             var ozel = await Sozlesme(konut, kaba, "TS-2026-001", "Kaba inşaat işleri", new(2026, 1, 5),
@@ -141,7 +147,6 @@ namespace WebApi.Demo
         /// <summary>İki revizyonlu örnek bina. Revizyon farkını ve onayı ziyaretçi kendisi dener; dosyaları arka plan servisi okur.</summary>
         private async Task ModelEkle(Guid proje, CancellationToken ct)
         {
-            await sender.Send(new AddStarterRulesCommand(), ct);
             var model = await sender.Send(new CreateModelCommand(proje, "Statik ve mimari model"), ct);
             foreach (var rev in new[] { "A", "B" })
             {

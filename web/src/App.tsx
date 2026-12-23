@@ -22,6 +22,7 @@ import { RevizyonFarkiPage } from './pages/RevizyonFarkiPage'
 import { SozlesmeDetayPage } from './pages/SozlesmeDetayPage'
 import { SozlesmelerPage } from './pages/SozlesmelerPage'
 import { TaseronlarPage } from './pages/TaseronlarPage'
+import { TurPage } from './pages/TurPage'
 
 export default function App() {
   const oturum = useOturum()
@@ -55,7 +56,8 @@ export default function App() {
     <OturumContext value={oturum.data}>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Navigate to="/sozlesmeler" replace />} />
+          <Route index element={<Navigate to={oturum.data.isDemo ? '/tur' : '/sozlesmeler'} replace />} />
+          {oturum.data.isDemo && <Route path="tur" element={<TurPage />} />}
           <Route path="projeler" element={<ProjelerPage />} />
           <Route path="taseronlar" element={<TaseronlarPage />} />
           <Route path="birim-fiyatlar" element={<BirimFiyatlarPage />} />

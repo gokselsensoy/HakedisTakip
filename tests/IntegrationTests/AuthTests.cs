@@ -42,7 +42,8 @@ public class AuthTests(PlatformFixture platform)
     {
         var client = await platform.LoginDemoAsync(role);
         var payment = await platform.ScalarAsync<Guid>(
-            "SELECT \"Id\" FROM progress_payment.\"Hakedisler\" WHERE \"Durum\" = 'Onayda' AND \"TenantId\" = '00000000-0000-0000-0000-0000000de300' LIMIT 1");
+            "SELECT h.\"Id\" FROM progress_payment.\"Hakedisler\" h JOIN progress_payment.\"Sozlesmeler\" s ON s.\"Id\" = h.\"SozlesmeId\" " +
+            "WHERE s.\"SozlesmeNo\" = 'KY-2026-014' AND h.\"Durum\" = 'Onayda' AND s.\"TenantId\" = '00000000-0000-0000-0000-0000000de300' AND NOT s.\"IsDeleted\" LIMIT 1");
         var response = await client.Http.PostAsync($"/api/hakedisler/{payment}/onayla", null);
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Contains("ONAY_YETKISI_YOK", await response.Content.ReadAsStringAsync());

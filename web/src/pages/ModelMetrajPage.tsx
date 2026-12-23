@@ -1,11 +1,10 @@
 import { Alert, Button, Center, Checkbox, Group, Loader, Pagination, Paper, Progress, Select, SimpleGrid, Stack, Table, Tabs, Text, TextInput } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
 import { IconAlertTriangle, IconDownload, IconSearch } from '@tabler/icons-react'
-import dayjs from 'dayjs'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { dosyaIndir } from '../api/client'
-import { useMetraj } from '../api/takeoff'
+import { useFiyatTarihi, useMetraj } from '../api/takeoff'
 import type { ModelElemani, ModelMetraji } from '../api/types'
 import type { Boya } from '../components/IfcGoruntuleyici'
 import { SayfaBasligi, SorguDurumu } from '../components/Ortak'
@@ -19,7 +18,7 @@ const IfcGoruntuleyici = lazy(() => import('../components/IfcGoruntuleyici'))
 
 export function ModelMetrajPage() {
   const { id } = useParams() as { id: string }
-  const [tarih, setTarih] = useState<string | null>(dayjs().format('YYYY-MM-DD'))
+  const { tarih, setTarih, bekleniyor } = useFiyatTarihi(id)
   const [iniyor, setIniyor] = useState(false)
   const sorgu = useMetraj(id, tarih)
   const m = sorgu.data
@@ -48,7 +47,7 @@ export function ModelMetrajPage() {
           </>
         }
       />
-      <SorguDurumu yukleniyor={sorgu.isLoading} hata={sorgu.error}>{m && <Icerik metraj={m} tarih={tarih} />}</SorguDurumu>
+      <SorguDurumu yukleniyor={bekleniyor || sorgu.isLoading} hata={sorgu.error}>{m && <Icerik metraj={m} tarih={tarih} />}</SorguDurumu>
     </>
   )
 }

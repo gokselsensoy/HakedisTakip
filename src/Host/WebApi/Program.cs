@@ -100,6 +100,7 @@ try
 
     builder.Services.Configure<DemoOptions>(configuration.GetSection(DemoOptions.Section));
     builder.Services.AddScoped<DemoDataSeeder>();
+    builder.Services.AddScoped<DemoChain>();
     DemoGeometry.Decorate(builder.Services);
 
     // --- DİL ---

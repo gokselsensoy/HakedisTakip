@@ -1,11 +1,10 @@
 import { Alert, Button, Center, Group, Loader, Modal, Paper, Select, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
 import { IconCheck, IconCube, IconX } from '@tabler/icons-react'
-import dayjs from 'dayjs'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useSozlesmeler } from '../api/hooks'
-import { useEslesmeKarari, useFark, useMetrajOnayla, useModeller } from '../api/takeoff'
+import { useEslesmeKarari, useFark, useFiyatTarihi, useMetrajOnayla, useModeller } from '../api/takeoff'
 import type { FarkElemani, RevizyonFarki } from '../api/types'
 import type { Boya, GorunenModel } from '../components/IfcGoruntuleyici'
 import { SayfaBasligi, SorguDurumu } from '../components/Ortak'
@@ -22,7 +21,7 @@ const elemanAdi = (e: FarkElemani) => `${sinifAdi(e.ifcClass)} ${e.name ?? e.glo
 export function RevizyonFarkiPage() {
   const { id } = useParams() as { id: string }
   const [parametreler, setParametreler] = useSearchParams()
-  const [tarih, setTarih] = useState<string | null>(dayjs().format('YYYY-MM-DD'))
+  const { tarih, setTarih, bekleniyor } = useFiyatTarihi(id)
   const [onayAcik, setOnayAcik] = useState(false)
   const baz = parametreler.get('baz')
   const modeller = useModeller()
@@ -56,7 +55,7 @@ export function RevizyonFarkiPage() {
           </>
         }
       />
-      <SorguDurumu yukleniyor={sorgu.isLoading} hata={sorgu.error}>
+      <SorguDurumu yukleniyor={bekleniyor || sorgu.isLoading} hata={sorgu.error}>
         {f && (
           <Stack>
             {f.target.approval && (

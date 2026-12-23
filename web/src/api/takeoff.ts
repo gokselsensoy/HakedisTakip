@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import dayjs from 'dayjs'
+import { useState } from 'react'
 import { api } from './client'
 import type { EslemeKurali, IfcModeli, ModelMetraji, OlcuKurallari, OlcuTemeli, OnayliMetraj, RevizyonFarki, Tarih } from './types'
 
@@ -31,6 +33,18 @@ export const useRevizyonYukle = (modelId: string) =>
   })
 export const useRevizyonSil = () => useKomut((id: string) => api<void>(`/takeoff/revisions/${id}`, { method: 'DELETE' }))
 export const useYenidenOku = () => useKomut((id: string) => api<void>(`/takeoff/revisions/${id}/reprocess`, { method: 'POST' }))
+
+/**
+ * Metrajın fiyat tarihi: onaylı revizyonda onaylandığı günün fiyatları, diğerlerinde bugün; kullanıcı değiştirebilir.
+ * Revizyon bilgisi gelene kadar null döner ve hesap başlamaz.
+ */
+export function useFiyatTarihi(revizyonId: string) {
+  const modeller = useModeller()
+  const [secilen, setSecilen] = useState<Tarih | null>()
+  const onay = modeller.data?.flatMap((m) => m.revisions).find((r) => r.id === revizyonId)?.approval
+  const varsayilan = modeller.isLoading ? null : (onay?.priceDate ?? dayjs().format('YYYY-MM-DD'))
+  return { tarih: secilen === undefined ? varsayilan : secilen, setTarih: setSecilen, bekleniyor: modeller.isLoading }
+}
 
 export const useMetraj = (revizyonId: string, tarih: Tarih | null) =>
   useQuery({

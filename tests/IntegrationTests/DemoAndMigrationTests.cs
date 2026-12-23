@@ -9,6 +9,7 @@ using Modules.ProgressPayment.Infrastructure.Persistence;
 using Modules.Projects.Persistence;
 using Modules.Takeoff.Persistence;
 using Modules.Tender.Persistence;
+using System.Text.Json;
 using WebApi.Demo;
 
 namespace IntegrationTests;
@@ -27,11 +28,49 @@ public class DemoAndMigrationTests(PlatformFixture platform)
         await using (var scope = platform.App.Services.CreateAsyncScope())
             await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().ResetAsync(CancellationToken.None);
 
-        Assert.Equal(2, (await demo.GetAsync("/api/projects")).GetProperty("totalCount").GetInt32());
-        Assert.Equal(3, (await demo.GetAsync("/api/sozlesmeler")).GetProperty("totalCount").GetInt32());
+        Assert.Equal(3, (await demo.GetAsync("/api/projects")).GetProperty("totalCount").GetInt32());
+        Assert.Equal(4, (await demo.GetAsync("/api/sozlesmeler")).GetProperty("totalCount").GetInt32());
         Assert.Equal(30, (await demo.GetAsync("/api/catalog/prices?date=2026-03-01")).GetProperty("totalCount").GetInt32());
-        Assert.Equal(2, (await demo.GetAsync("/api/takeoff/models"))[0].GetProperty("revisions").GetArrayLength());
+        Assert.All((await demo.GetAsync("/api/takeoff/models")).EnumerateArray(), m => Assert.Equal(2, m.GetProperty("revisions").GetArrayLength()));
         Assert.Equal(1, (await other.GetAsync("/api/sozlesmeler")).GetProperty("totalCount").GetInt32());
+    }
+
+    /// <summary>Faz 7'nin bitti tanımı: ziyaretçi ihaleden ödemeye bütün zinciri tek projede bulur. Adımlar turun kullandığı uçlardan okunur.</summary>
+    [Fact]
+    public async Task Demo_zinciri_ihaleden_odemeye_tamamdir()
+    {
+        var demo = await platform.LoginDemoAsync(Roles.ProjectManager);
+        var proje = (await demo.GetAsync($"/api/projects?search={DemoChain.ProjectCode}")).GetProperty("items")[0].GetProperty("id").GetGuid();
+        JsonElement Tek(JsonElement liste) => liste.EnumerateArray().Single(x => x.GetProperty("projectId").GetGuid() == proje);
+
+        var ihale = Tek(await demo.GetAsync("/api/tenders"));
+        var sozlesmeId = ihale.GetProperty("contractId").GetGuid();
+        var teklif = (await demo.GetAsync($"/api/tenders/{ihale.GetProperty("id").GetGuid()}/report")).GetProperty("offer").GetProperty("calculatedTotal").GetDecimal();
+        var sozlesme = await demo.GetAsync($"/api/sozlesmeler/{sozlesmeId}");
+        Assert.Equal(teklif, sozlesme.GetProperty("ilkSozlesmeBedeli").GetDecimal());
+
+        var revizyonlar = Tek(await demo.GetAsync("/api/takeoff/models")).GetProperty("revisions").EnumerateArray().ToList();
+        Assert.All(revizyonlar, r => Assert.Equal(sozlesmeId, r.GetProperty("approval").GetProperty("contractId").GetGuid()));
+
+        var degisiklik = Assert.Single((await demo.GetAsync($"/api/sozlesmeler/{sozlesmeId}/is-degisiklikleri")).EnumerateArray());
+        Assert.StartsWith("takeoff:", degisiklik.GetProperty("kaynakRef").GetString());
+        Assert.Equal("Onaylandi", degisiklik.GetProperty("durum").GetString());
+        Assert.Equal(teklif + degisiklik.GetProperty("netTutar").GetDecimal(), sozlesme.GetProperty("sozlesmeBedeli").GetDecimal());
+
+        var hakedisler = (await demo.GetAsync($"/api/hakedisler?sozlesmeId={sozlesmeId}")).GetProperty("items").EnumerateArray().OrderBy(h => h.GetProperty("donemNo").GetInt32()).ToList();
+        Assert.Equal(["Onaylandi", "Onayda"], hakedisler.Select(h => h.GetProperty("durum").GetString()));
+        var (ilk, ikinci) = (await demo.GetAsync($"/api/hakedisler/{hakedisler[0].GetProperty("id")}"), await demo.GetAsync($"/api/hakedisler/{hakedisler[1].GetProperty("id")}"));
+        Assert.Equal("Odendi", (await demo.GetAsync($"/api/hakedisler/{ilk.GetProperty("id")}/odeme")).GetProperty("ozet").GetProperty("durum").GetString());
+
+        // Zeminde büyüyen S-Z-6 kolonu: ilk hakedişte 40×40 ödendi, ikincide yalnız farkı (1,026 − 0,456 m³) gelir.
+        decimal Beton(JsonElement h, string eleman)
+        {
+            var kalem = h.GetProperty("kalemler").EnumerateArray().Single(k => k.GetProperty("pozNo").GetString() == "15.150.1006").GetProperty("id").GetGuid();
+            return h.GetProperty("metrajSatirlari").EnumerateArray()
+                .Where(m => m.GetProperty("hakedisKalemiId").GetGuid() == kalem && m.GetProperty("aciklama").GetString()!.EndsWith(eleman)).Sum(m => m.GetProperty("miktar").GetDecimal());
+        }
+        Assert.Equal((0.456m, 0.570m), (Beton(ilk, "S-Z-6"), Beton(ikinci, "S-Z-6")));
+        Assert.True((await demo.GetAsync("/api/denetim/dogrula")).GetProperty("gecerli").GetBoolean());
     }
 
     /// <summary>Faz 1 sürümündeki bir veritabanı, kayıtları kaybolmadan modüllü yapıya geçer.</summary>

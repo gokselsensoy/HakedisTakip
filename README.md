@@ -19,6 +19,42 @@
 
 Bu proje, çoğu şirkette hâlâ Excel dosyalarıyla yürüyen bu süreci kurallarıyla birlikte bir uygulamaya taşır.
 
+## Bir işin baştan sona hikâyesi
+
+Demo firmasında ihalesinden ödemesine kadar tamamlanmış bir örnek iş vardır. Giriş ekranında bir rol seçince açılan **Demo turu** onu altı adımda gezdirir (yaklaşık 5 dakika):
+
+ihale dosyası kontrolü → sözleşme → IFC modelinden metraj → tasarım değişikliğinin maliyeti → 1. hakediş ve ödemesi → onay bekleyen 2. hakediş
+
+![Demo turu: ihaleden ödemeye altı adım](docs/images/ui-tur.jpg)
+
+Kendi bilgisayarınızda denemek için [Kurulum](#kurulum) yeterlidir; herkese açık bir demo sunucusu henüz yok. Kurum, miktar ve fiyatlar uydurmadır. Sesli anlatım metni: [docs/demo-senaryosu.md](docs/demo-senaryosu.md).
+
+### Vaka 1: Aynı işi iki kez ödememek (hakediş)
+
+![Onay bekleyen hakediş, modelden gelen metraj ve ödeme](docs/images/vaka-hakedis.gif)
+
+- **Problem.** Taşeronun aylık ödemesi çoğu şirkette Excel'de hesaplanır. Önceki aydan devir, kesinti oranları ve sonradan değişen miktarlar elle taşındıkça hata birikir.
+- **Karar.** Hesap, yan etkisi olmayan tek bir fonksiyondadır; ekran, Excel, PDF ve e-fatura taslağı aynı sonucu gösterir. "Önceki" değerler yalnız son onaylı hakedişten gelir, onaylı hakediş değiştirilemez ([ADR-007](docs/adr/007-para-yuvarlama.md), [ADR-011](docs/adr/011-odeme-ve-kapanis.md)).
+- **Ölçüm.** Beklenen değerleri elle hesaplanmış 17 senaryo ve rastgele girdili değişmez testleri. Örnek işte 40×40 kolon ilk ay 0,456 m³ ödenir; kolon 60×60 olunca ikinci aya yalnız 0,570 m³ fark gelir. Bu bir entegrasyon testidir.
+
+### Vaka 2: Tasarım değişikliğinin fiyatı (IFC metraj)
+
+![Modelden metraj, 3B görünüm ve revizyon farkı](docs/images/vaka-metraj.gif)
+
+- **Problem.** Yeni bir çizim geldiğinde "bu değişiklik kaç lira?" sorusunun cevabı metrajı baştan çıkarmayı gerektirir.
+- **Karar.** Elemanlar kimlikleriyle (GlobalId), kimlik değişmişse konumlarıyla eşleştirilir; şüpheli çifte kullanıcı karar verir. Geometri ayrı ve isteğe bağlı bir Python servisindedir, kapalıyken modeldeki miktarlar kullanılır ([ADR-003](docs/adr/003-ifc-geometri-python-sidecar.md), [ADR-006](docs/adr/006-ifc-eleman-eslemesi.md), [ADR-009](docs/adr/009-modelden-metraj-uygulama.md)).
+- **Ölçüm.** Örnek iki revizyonda değişen eleman kümesi IfcOpenShell `ifcdiff` ile aynı, değişen on elemanın tutarı elle hesapla aynı. 138 eleman 1,3 saniyede, 1.524 eleman 12,4 saniyede işlenir. Gerçek bir Revit veya ArchiCAD dosyasıyla henüz denenmedi. [Ayrıntı](#modelden-metraj-ifc)
+
+### Vaka 3: Teklifi vermeden önce bulunan hata (ihale)
+
+![İhale bulguları, şartname bilgileri ve sözleşme](docs/images/vaka-ihale.gif)
+
+- **Problem.** Çarpım hatası olan teklif ihalede düzeltilmez, elenir. Cetveldeki eksik satır veya şartname ile sözleşme arasındaki çelişki de çoğu zaman işi aldıktan sonra fark edilir.
+- **Karar.** Yapay zekâ yerine sabit kurallar: her bulgu belgenin sayfasına ve alıntısına dayanır, belge dışarı gönderilmez ([ADR-005](docs/adr/005-ihale-denetcisi-cikarim-hatti.md), [ADR-010](docs/adr/010-ihale-denetcisi-uygulama.md)).
+- **Ölçüm.** Kurumların yayımladığı 10 belgede 360 cetvel satırının tamamı, aranan 80 şartname bilgisinin 77'si doğru okundu. Kurallar bu belgelerin çoğuna bakılarak geliştirildi; sayı bağımsız bir doğruluk oranı değildir. [Ayrıntı](#ölçüm)
+
+Bütün kararlar: [ADR dizini](docs/adr/README.md).
+
 ## Özellikler
 
 - **Firmalar ve roller:** her firma yalnız kendi verisini görür. Yönetici, proje müdürü, teknik ofis, şantiye ve finans rolleri; hakedişi yalnız yönetici ve proje müdürü onaylar.
@@ -247,6 +283,8 @@ Gereksinimler: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 22
 
    Uygulama: http://localhost:5173. Giriş ekranında bir demo rolü seçin veya yeni firma hesabı oluşturun.
 
+   Eski bir sürümden kalan demo verisini yenilemek için API'yi bir kez `Demo__ResetOnStartup=true` ortam değişkeniyle başlatın. Yalnız demo firmasının verisi silinip yeniden oluşturulur.
+
 4. **IFC geometri servisi (isteğe bağlı).** Demo modelleri servis olmadan da çalışır. Kendi modelinizin kalıp alanı ve geometri kontrolü için Python 3.11+ ile:
 
    ```bash
@@ -316,7 +354,7 @@ dotnet test
 Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici bir PostgreSQL açar, bunun için Docker çalışıyor olmalıdır. Docker yoksa `TEST_POSTGRES` ortam değişkenine bir PostgreSQL bağlantı metni verin; testler orada kendi veritabanını oluşturup sonunda siler.
 
 - **Mimari testler (6):** modül sınırları, domain'in altyapıdan bağımsızlığı, her aggregate'in bir firmaya ait olması.
-- **Entegrasyon testleri (52):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
+- **Entegrasyon testleri (53):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, demo işinin ihaleden ödemeye bütün zinciri, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
 - **Fiyat dosyası testleri (16):** Türkçe sayı biçimleri, başlıkla sütun bulma, satır numaralı hatalar.
 
 - **Metraj testleri (29):** IFC okuma, poz eşleme önceliği, miktar kaynağı, `ifcdiff` ile fark karşılaştırması.

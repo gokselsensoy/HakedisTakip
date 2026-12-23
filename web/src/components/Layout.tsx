@@ -10,6 +10,7 @@ import {
   IconHistory,
   IconListDetails,
   IconLogout,
+  IconMap2,
   IconMenu2,
   IconUserCog,
   IconUsersGroup,
@@ -27,11 +28,12 @@ const DARALT_ANAHTARI = 'hk.sidebar.daraltilmis'
 
 const bolumler: {
   baslik: string
-  ogeler: { yol: string; etiket: string; ikon: typeof IconMenu2; ekYollar: string[]; yetki?: Yetki }[]
+  ogeler: { yol: string; etiket: string; ikon: typeof IconMenu2; ekYollar: string[]; yetki?: Yetki; yalnizDemo?: boolean }[]
 }[] = [
   {
     baslik: 'Hakediş',
     ogeler: [
+      { yol: '/tur', etiket: 'Demo turu', ikon: IconMap2, ekYollar: [], yalnizDemo: true },
       { yol: '/sozlesmeler', etiket: 'Sözleşmeler', ikon: IconFileInvoice, ekYollar: ['/hakedisler'] },
       { yol: '/odemeler', etiket: 'Ödemeler', ikon: IconCash, ekYollar: [] },
     ],
@@ -73,7 +75,7 @@ export function Layout() {
   const navigate = useNavigate()
   const geciken = useOdemeRaporu().data?.hakedisler.filter((h) => h.ozet.gecikmeGunu > 0).length ?? 0
   const gorunenBolumler = bolumler
-    .map((b) => ({ ...b, ogeler: b.ogeler.filter((o) => !o.yetki || kullanici.permissions.includes(o.yetki)) }))
+    .map((b) => ({ ...b, ogeler: b.ogeler.filter((o) => (!o.yetki || kullanici.permissions.includes(o.yetki)) && (!o.yalnizDemo || kullanici.isDemo)) }))
     .filter((b) => b.ogeler.length)
   const basHarfler = kullanici.fullName.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toLocaleUpperCase('tr')
 

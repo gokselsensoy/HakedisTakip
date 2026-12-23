@@ -620,3 +620,43 @@ body {
     overflow-x: auto;
   }
 }
+
+/* Demo turu: numaralı adımlar, soldaki çizgiyle bağlı */
+.hk-tur {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hk-tur > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 14px;
+}
+.hk-tur > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 34px;
+  bottom: -14px;
+  left: 16px;
+  width: 2px;
+  background: var(--hk-gold-200);
+}
+.hk-tur-no {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--hk-olive-800);
+  color: var(--hk-gold-200);
+  font-weight: 700;
+}
+
+/* Kısa ekranda kayan menünün çubuğu koyu zeminde ince ve soluk */
+.hk-sidebar * {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 25%) transparent;
+}

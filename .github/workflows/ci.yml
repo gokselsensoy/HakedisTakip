@@ -22,7 +22,8 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet build HakedisTakip.sln -c Release
-      # Entegrasyon testleri Testcontainers ile geçici bir PostgreSQL açar.
+      # Entegrasyon testleri Testcontainers ile geçici bir PostgreSQL açar. İmaj önce indirilir: Docker Hub bazen yanıt vermiyor.
+      - run: for i in 1 2 3 4 5; do docker pull -q postgres:16-alpine && exit 0; sleep $((i * 10)); done; exit 1
       - run: dotnet test HakedisTakip.sln -c Release --no-build
 
   web:
