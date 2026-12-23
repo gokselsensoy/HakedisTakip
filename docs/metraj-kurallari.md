@@ -27,6 +27,9 @@ Hiçbirine uymayan eleman metraja girmez ama kaybolmaz: "Eksik kalemler" listesi
 
 - Hiçbiri yoksa satır yazılmaz ve elemanda uyarı çıkar; miktar uydurulmaz.
 - Modele yazılı hacim geometriden belirlenen orandan (varsayılan %2) fazla saparsa uyarı verilir. Hangi değerin doğru olduğuna program karar vermez; modeldeki değer kullanılır.
+- Fark on kattan büyükse bu ölçü farkı değil birim hatasıdır (ör. mm³ sayısı m³ birimiyle yazılmış); geometri kullanılır ve uyarı verilir.
+- Modeldeki net alan brüt alandan büyükse kullanılmaz ve uyarı verilir.
+- Birden çok malzemesi olan elemanın hacmi bütün katmanları içerir; uyarı verilir. Yalnız beton ödenecekse tip eşlemesinde çarpan girilir (25 cm beton / 55 cm toplam = 0,4545).
 - Yüzeyi kapalı olmayan elemanın geometrik hacmi hesaplanmaz.
 - Pozun birimi seçilen ölçüyle uyuşmazsa satır alınmaz (ton ↔ kg çevrilir).
 
@@ -55,4 +58,4 @@ Miktar **eleman bazında** 3 haneye yuvarlanır, poz toplamı yuvarlanmış sat�
 
 ## Kapsam dışı
 
-Modeldeki donatı, tesisat (MEP) pozları, IFC4.3 geometrisi, BCF. Gerçek bir Revit veya ArchiCAD dışa aktarımıyla henüz denenmedi.
+Modeldeki donatı, tesisat (MEP) pozları, IFC4.3 geometrisi, BCF. Bir Revit 2021 dosyasıyla denendi (README, "Gerçek bir Revit dosyasıyla deneme"); ArchiCAD dosyasıyla denenmedi.

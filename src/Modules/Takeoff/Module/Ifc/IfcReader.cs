@@ -69,7 +69,7 @@ public static partial class IfcReader
             TypeName = Limit(typeName)!,
             Storey = Limit(storey?.Name?.ToString()),
             StoreyElevation = storey?.Elevation is { } elevation ? Round((double)elevation * units.Length) : null,
-            Materials = Limit(materials.Count > 0 ? string.Join(", ", materials) : null),
+            Materials = Limit(materials.Count > 0 ? string.Join(ModelElement.MaterialSeparator, materials) : null),
             ConcreteClass = ConcreteClass(properties, materials, typeName),
             ClassificationCode = Limit(ClassificationCode(e) ?? (type is null ? null : ClassificationCode(type))),
             Quantities = Quantities(properties, units)
@@ -143,12 +143,17 @@ public static partial class IfcReader
     internal static string? ParseConcreteClass(string? text)
     {
         var match = ConcretePattern().Match(text ?? string.Empty);
+        if (!match.Success) match = ConcreteStrengthPattern().Match(text ?? string.Empty);
         return match.Success && int.Parse(match.Groups[1].Value) is var cylinder && CubeStrength.TryGetValue(cylinder, out var cube)
             ? $"C{cylinder}/{cube}" : null;
     }
 
     [GeneratedRegex(@"(?<![A-Za-z0-9])C\s?(\d{2})(?!\d)", RegexOptions.IgnoreCase)]
     private static partial Regex ConcretePattern();
+
+    /// <summary>Revit kitaplığı sınıfı silindir dayanımıyla yazar: "Concrete - Cast-in-Place Concrete - 35 MPa".</summary>
+    [GeneratedRegex(@"(?:concrete|beton).*?(?<!\d)(\d{2})\s?MPa", RegexOptions.IgnoreCase)]
+    private static partial Regex ConcreteStrengthPattern();
 
     // ---------------------------------------------------------------- Miktarlar
 

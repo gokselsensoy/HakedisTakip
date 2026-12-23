@@ -9,7 +9,7 @@ public enum MappingLayer { None, Classification, Rule, Type, Excluded }
 /// <summary>Miktarın geldiği yer: modele yazılmış miktar kümesi, geometri hesabı veya oran.</summary>
 public enum QuantitySource { Model, Geometry, Ratio }
 
-public enum IssueKind { MissingQuantity, UnitMismatch, MissingPrice, Deviation, OpenGeometry }
+public enum IssueKind { MissingQuantity, UnitMismatch, MissingPrice, Deviation, OpenGeometry, LayeredVolume, InconsistentQuantity }
 
 public record TakeoffLine(string PozCode, QuantityBasis Basis, string Unit, decimal Quantity, QuantitySource Source);
 
@@ -127,6 +127,9 @@ public class TakeoffCalculator(
     private TakeoffLine? Measure(ModelElement e, string pozCode, QuantityBasis basis, decimal factor, List<TakeoffIssue> issues)
     {
         var (value, source) = Quantity(e, basis);
+        if (basis == QuantityBasis.PlanArea && HasImpossibleNetArea(e))
+            issues.Add(new(IssueKind.InconsistentQuantity, FormattableString.Invariant(
+                $"Modeldeki net alan ({e.Quantities.Find("NetArea"):0.##} m²) brüt alandan ({e.Quantities.Find("GrossArea"):0.##} m²) büyük; net alan kullanılmadı.")));
         if (value is not { } quantity)
         {
             issues.Add(new(IssueKind.MissingQuantity, $"{pozCode}: {Label(basis)} ne modelde ne geometride bulundu."));
@@ -146,6 +149,11 @@ public class TakeoffCalculator(
         }
         else issues.Add(new(IssueKind.MissingPrice, $"{pozCode} pozu bu tarihte geçerli birim fiyat listesinde yok."));
 
+        // Çarpan verilmişse katmanın payı zaten hesaba katılmıştır.
+        if (basis == QuantityBasis.Volume && factor == 1 && e.Materials?.Contains(ModelElement.MaterialSeparator) == true)
+            issues.Add(new(IssueKind.LayeredVolume,
+                $"{pozCode}: hacim bütün katmanları içerir ({e.Materials}). Yalnız bir katman ödenecekse tip eşlemesinde çarpan verin."));
+
         return new(pozCode, basis, unit, Math.Round(quantity * factor, 3, MidpointRounding.AwayFromZero), source);
     }
 
@@ -160,7 +168,7 @@ public class TakeoffCalculator(
                 // Eşiğin altındaki boşluklar düşülmez: net alana geri eklenir.
                 return (area + (e.Geometry?.OpeningAreas.Where(a => a <= measurement.WallOpeningThreshold).Sum() ?? 0), source);
             case QuantityBasis.PlanArea:
-                return First(e.Quantities.Find("NetArea"), e.Geometry?.TopArea, e.Quantities.Find("GrossArea"));
+                return First(HasImpossibleNetArea(e) ? null : e.Quantities.Find("NetArea"), e.Geometry?.TopArea, e.Quantities.Find("GrossArea"));
             case QuantityBasis.FormworkArea:
                 return (Formwork(e), QuantitySource.Geometry);
             case QuantityBasis.Length:
@@ -172,8 +180,19 @@ public class TakeoffCalculator(
         }
 
         static (decimal?, QuantitySource) First(decimal? model, decimal? geometry, decimal? fallback) =>
-            model is null && geometry is not null ? (geometry, QuantitySource.Geometry) : (model ?? fallback, QuantitySource.Model);
+            geometry is not null && (model is null || IsUnitError(model.Value, geometry.Value))
+                ? (geometry, QuantitySource.Geometry) : (model ?? fallback, QuantitySource.Model);
     }
+
+    /// <summary>
+    /// On kattan büyük fark ölçü farkı değil birim hatasıdır: bazı Revit çıktılarında hacim mm³ sayısıyla ama m³ birimiyle yazılıdır.
+    /// </summary>
+    private static bool IsUnitError(decimal model, decimal geometry) =>
+        geometry > 0 && (model > geometry * 10 || model < geometry / 10);
+
+    /// <summary>Net alan brütten büyük olamaz. Bazı Revit çıktılarında NetArea bütün yüzeylerin toplamıdır.</summary>
+    private static bool HasImpossibleNetArea(ModelElement e) =>
+        e.Quantities.Find("NetArea") is { } net && e.Quantities.Find("GrossArea") is { } gross && net > gross * 1.001m;
 
     private decimal? Formwork(ModelElement e)
     {
@@ -199,7 +218,10 @@ public class TakeoffCalculator(
         if (e.Quantities.Find("NetVolume") is { } model && geometry.Volume is > 0 and { } computed)
         {
             var percent = Math.Abs(model - computed) / computed * 100;
-            if (percent > measurement.DeviationTolerancePercent)
+            if (IsUnitError(model, computed))
+                issues.Add(new(IssueKind.InconsistentQuantity, FormattableString.Invariant(
+                    $"Modele yazılı hacim ({model:0.###} m³) birim hatası içeriyor; geometriden hesaplanan {computed:0.###} m³ kullanıldı.")));
+            else if (percent > measurement.DeviationTolerancePercent)
                 issues.Add(new(IssueKind.Deviation,
                     FormattableString.Invariant($"Modele yazılı hacim {model:0.###} m³, geometriden hesaplanan {computed:0.###} m³ (fark %{percent:0.#}).")));
         }

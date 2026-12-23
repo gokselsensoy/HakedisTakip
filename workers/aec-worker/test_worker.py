@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 
 import ifcopenshell
+import ifcopenshell.api.material
+import ifcopenshell.guid
 import pytest
 from fastapi.testclient import TestClient
 
@@ -67,6 +69,17 @@ def test_ice_giren_kiris_kolondan_dusulur():
     # Kiriş kolon ekseninden başlıyor (0,20 m içeride): görünen boy 3,8 m; uçta serbest kesit yüzü de kalıplanır.
     assert areas[beam.GlobalId] == pytest.approx(3.8 * (0.25 + 2 * 0.4) + 0.25 * 0.4, abs=0.01)
     assert areas[column.GlobalId] == pytest.approx(4 * 0.4 * 3 - 0.25 * 0.4 + 0.16, abs=0.01)
+
+
+def test_donati_cubugu_islenmez_ve_yalitim_betonarme_sayilmaz():
+    model = _two_boxes(beam_start=0.2)
+    column, beam = model.by_type("IfcColumn")[0], model.by_type("IfcBeam")[0]
+    model.create_entity("IfcReinforcingBar", GlobalId=ifcopenshell.guid.new(), ObjectPlacement=beam.ObjectPlacement, Representation=beam.Representation)
+    ifcopenshell.api.material.assign_material(
+        model, products=[beam], material=ifcopenshell.api.material.add_material(model, name="Aluminum"))
+    areas = {e["globalId"]: e["formworkArea"] for e in worker.geometry.analyze(model)}
+    assert areas.keys() == {column.GlobalId, beam.GlobalId}
+    assert areas[beam.GlobalId] is None
 
 
 def test_eksik_bilgili_model_dusuk_skor_alir():

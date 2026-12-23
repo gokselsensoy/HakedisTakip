@@ -43,7 +43,7 @@ Kendi bilgisayarınızda denemek için [Kurulum](#kurulum) yeterlidir; herkese a
 
 - **Problem.** Yeni bir çizim geldiğinde "bu değişiklik kaç lira?" sorusunun cevabı metrajı baştan çıkarmayı gerektirir.
 - **Karar.** Elemanlar kimlikleriyle (GlobalId), kimlik değişmişse konumlarıyla eşleştirilir; şüpheli çifte kullanıcı karar verir. Geometri ayrı ve isteğe bağlı bir Python servisindedir, kapalıyken modeldeki miktarlar kullanılır ([ADR-003](docs/adr/003-ifc-geometri-python-sidecar.md), [ADR-006](docs/adr/006-ifc-eleman-eslemesi.md), [ADR-009](docs/adr/009-modelden-metraj-uygulama.md)).
-- **Ölçüm.** Örnek iki revizyonda değişen eleman kümesi IfcOpenShell `ifcdiff` ile aynı, değişen on elemanın tutarı elle hesapla aynı. 138 eleman 1,3 saniyede, 1.524 eleman 12,4 saniyede işlenir. Gerçek bir Revit veya ArchiCAD dosyasıyla henüz denenmedi. [Ayrıntı](#modelden-metraj-ifc)
+- **Ölçüm.** Örnek iki revizyonda değişen eleman kümesi IfcOpenShell `ifcdiff` ile aynı, değişen on elemanın tutarı elle hesapla aynı. 138 eleman 1,3 saniyede, 1.524 eleman 12,4 saniyede işlenir. Gerçek bir Revit dosyası, kendi modelimizde görünmeyen beş sorunu ortaya çıkardı: [Revit denemesi](#gerçek-bir-revit-dosyasıyla-deneme). [Ayrıntı](#modelden-metraj-ifc)
 
 ### Vaka 3: Teklifi vermeden önce bulunan hata (ihale)
 
@@ -117,7 +117,43 @@ Fark sonucu, örnek iki revizyonda IfcOpenShell `ifcdiff` ile eleman kümesi dü
 
 Süre eleman sayısıyla doğru orantılı artar. Örnek bina basit prizmalardan oluşur; karmaşık geometrili gerçek modelde eleman başına süre daha uzun olur.
 
-> Henüz gerçek bir Revit veya ArchiCAD dışa aktarımıyla denenmedi. Ölçü kuralları (boşluk düşme, kalıp teması, donatı oranı) resmî metinle doğrulanmadı ve ekranda böyle işaretlidir.
+### Gerçek bir Revit dosyasıyla deneme
+
+Kendi ürettiğimiz model temizdir; gerçek dosyalar değildir. Bu yüzden uygulama, Revit 2021'den dışa aktarılmış bir taşıyıcı sistem modeliyle de denendi: [`Ifc4_Revit_STR.ifc`](https://github.com/youshengCode/IfcSampleFiles) (IFC4, 10,8 MB, 470 yapı elemanı ve 3.680 donatı çubuğu). Dosya bize ait değildir ve açık bir lisansı görünmediği için bu depoda yoktur.
+
+**Nasıl kullanıldı**
+
+1. *Modeller → Yeni model* ile bir model açılıp dosya "Rev A" olarak yüklendi. Okuma ve geometri hesabı 12,6 saniye sürdü.
+2. İlk açılışta yalnız beton sınıfı yazılı 4 temel poza bağlandı. Gerisi kaybolmadı, tip tip "Eksik kalemler" listesine düştü.
+
+   ![Eksik kalemler: poza bağlı olmayan eleman tipleri](docs/images/revit-eksik-kalemler.jpg)
+
+3. *Poz bağla* ile yedi beton tipi pozlara eşlendi (C30/37 bizim varsayımımızdır, dosyada yazmıyor). Eşleme tipe kaydedildiği için sonraki revizyonda yeniden yapılmaz.
+4. Sonuç: 92,0 m³ beton, 81,8 m² kalıp. Çelik ve ahşap tipler bilerek bağlanmadı.
+
+   ![Poz bazında metraj](docs/images/revit-metraj.jpg)
+
+5. 3B görünümde metraja girmeyen kısımlar kırmızıdır; burada çelik ve ahşap çatı ile yürüyüş platformu.
+
+   ![3B görünüm: gri betonarme metrajda, kırmızı çelik ve ahşap değil](docs/images/revit-3b.jpg)
+
+**Projeye katkısı.** Dosya beş sorunu ortaya çıkardı; hepsi düzeltildi:
+
+| Dosyada görülen | Düzeltilmeseydi | Şimdi |
+|---|---|---|
+| Duvar hacmi mm³ sayısıyla ama m³ birimiyle yazılı: 12.670.579.600 m³ | Poza bağlanan duvar milyar kat fazla çıkardı | On kattan büyük fark birim hatası sayılır, geometriden 12,671 m³ alınır |
+| Döşemede net alan (90,57 m²) brüt alandan (38,46 m²) büyük | Plan alanı 2,4 kat fazla | Net alan kullanılmaz, uyarı verilir |
+| Zemin döşemesinin hacmi yalıtım ve blokajı da içeriyor | Beton 2,2 kat fazla | Uyarı verilir; çarpanla yalnız beton alınır |
+| Beton sınıfı "35 MPa" diye yazılı | Eleman eksik kalemde kalırdı | C35/45 olarak okunur |
+| 3.680 donatı çubuğu geometri servisinde boşuna işleniyor | 31 saniye | 14 saniye |
+
+![Duvarlarda birim hatası uyarısı](docs/images/revit-uyarilar.jpg)
+
+Elle kontrol: 450×450 kolon, 0,45 × 0,45 × 3,00 = 0,608 m³ beton ve 4 × 0,45 × 3,00 = 5,40 m² kalıp; döşeme 38,46 m² × 0,25 m = 9,61 m³. Programın sonucu aynı.
+
+**Hâlâ eksik:** modeldeki donatı çubukları (yaklaşık 4,2 ton) okunmaz, donatı kg/m³ oranından gelir. Dosyada kat bilgisi olmadığı için kat kat metraj çıkmaz. Tek dosyayla yapılan deneme genel doğruluk ölçüsü değildir.
+
+> ArchiCAD dışa aktarımıyla henüz denenmedi. Ölçü kuralları (boşluk düşme, kalıp teması, donatı oranı) resmî metinle doğrulanmadı ve ekranda böyle işaretlidir.
 
 ## İhale kontrolü
 
@@ -357,14 +393,20 @@ Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici b
 - **Entegrasyon testleri (53):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, demo işinin ihaleden ödemeye bütün zinciri, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
 - **Fiyat dosyası testleri (16):** Türkçe sayı biçimleri, başlıkla sütun bulma, satır numaralı hatalar.
 
-- **Metraj testleri (29):** IFC okuma, poz eşleme önceliği, miktar kaynağı, `ifcdiff` ile fark karşılaştırması.
+- **Metraj testleri (34):** IFC okuma, Revit dosyasında görülen hatalı miktarlar, poz eşleme önceliği, miktar kaynağı, `ifcdiff` ile fark karşılaştırması.
 - **İhale testleri (31):** örnek ihaledeki hataların tam listesi, teklife tek tek konan hatalar, şartname bilgileri ve alıntıları.
-- **IFC servisi testleri (12, Python):** `cd workers/aec-worker && pip install -r requirements-dev.txt && python -m pytest`
+- **IFC servisi testleri (13, Python):** `cd workers/aec-worker && pip install -r requirements-dev.txt && python -m pytest`
 
 75 hakediş domain testi:
 - **Davranış testleri:** miktar/tutar hesabı, önceki hakedişten devralma, durum geçişleri, iş kuralı ihlalleri.
 - **17 altın senaryo** (`HakedisHesaplayiciAltinTestleri`, beklenen değerler elle hesaplanıp yorumda gösterildi): eşik altı ve üstü özel taşeron, eşik sınırı, belirlenmiş alıcı, iş artışıyla eşiğin aşılması, yıllara yaygın %5 ve raylı sistem %1 stopaj, kuruşlu kamu hakedişi, %20 avans → %30 mahsup ve bakiyenin sıfırlanması, küsuratlı mahsup oranı, gecikme cezası ve tavanı, damga, SGK/vergi borcu, taşeron zinciri, eksi düzeltme hakedişi.
 - **Değişmez testleri:** rastgele girdilerle "ödenecek = tahakkuk − Σ kesinti" ve "Σ dönem mahsubu = avans".
+
+## Sıradaki işler
+
+1. **İhale miktarı ile model metrajının karşılaştırılması:** idarenin cetvelindeki miktar IFC'den çıkan miktarla poz poz karşılaştırılır; fark, teklif verilmeden önce görülür.
+2. **BCF dışa aktarımı:** eksik kalem ve revizyon farkı, tasarımcının Revit veya ArchiCAD'de elemanı seçili açabileceği not olarak verilir.
+3. **Küçük bir Revit eklentisi:** çizelge ile model arasındaki fark, dosya dışa aktarılmadan Revit'in içinde gösterilir.
 
 ## Kapsam dışı (şimdilik)
 

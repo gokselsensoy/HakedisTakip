@@ -20,6 +20,8 @@ public class ModelElement : Entity
     public string TypeName { get; init; } = string.Empty;
     public string? Storey { get; init; }
     public decimal? StoreyElevation { get; init; }
+    /// <summary>Malzeme adında virgül geçebildiği için adlar bununla ayrılır.</summary>
+    public const string MaterialSeparator = "; ";
     public string? Materials { get; init; }
     /// <summary>"C30/37" gibi.</summary>
     public string? ConcreteClass { get; init; }

@@ -98,6 +98,33 @@ public class TakeoffCalculatorTests
         Assert.Equal(IssueKind.UnitMismatch, result.Issues.Single().Kind);
     }
 
+    /// <summary>Gerçek bir Revit 2021 dosyasındaki zemin döşemesi: 25 cm beton, altında yalıtım ve blokaj; NetArea bütün yüzeylerin toplamı.</summary>
+    [Fact]
+    public void Katmanli_dosemenin_hacminde_ve_hatali_net_alanda_uyarir()
+    {
+        var slab = Element("D", "IfcSlab", material: "Concrete - Rough; Rigid insulation; Rubble", concrete: null, quantities: [("NetVolume", 21.15m), ("GrossArea", 38.46m), ("NetArea", 90.57m)]);
+
+        var volume = One(slab, Rule("15.150.1006", QuantityBasis.Volume, "IfcSlab"));
+        Assert.Equal((21.15m, IssueKind.LayeredVolume), (volume.Lines.Single().Quantity, volume.Issues.Single().Kind));
+
+        var concreteOnly = One(slab, Rule("15.150.1006", QuantityBasis.Volume, "IfcSlab", type: "T", factor: 0.4545m));
+        Assert.Empty(concreteOnly.Issues);
+        Assert.Equal(9.613m, concreteOnly.Lines.Single().Quantity);
+
+        var area = One(slab, Rule("15.220.1012", QuantityBasis.PlanArea, "IfcSlab"));
+        Assert.Equal((38.46m, IssueKind.InconsistentQuantity), (area.Lines.Single().Quantity, area.Issues.Single().Kind));
+    }
+
+    /// <summary>Aynı Revit dosyasındaki duvar: 12,67 m³ hacim, mm³ sayısıyla ama m³ birimiyle yazılı.</summary>
+    [Fact]
+    public void Birim_hatasi_olan_hacim_yerine_geometri_kullanilir()
+    {
+        var wall = Element("D", "IfcWall", geometry: Box(0, 0, 0, 10, 0.2, 3), quantities: [("NetVolume", 6_000_000_000m)]);
+        var result = One(wall, Rule("15.150.1006", QuantityBasis.Volume, "IfcWall"));
+        Assert.Equal((6m, QuantitySource.Geometry), (result.Lines.Single().Quantity, result.Lines.Single().Source));
+        Assert.Equal(IssueKind.InconsistentQuantity, result.Issues.Single().Kind);
+    }
+
     [Fact]
     public void Miktar_yoksa_geometri_o_da_yoksa_uyari()
     {

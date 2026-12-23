@@ -532,7 +532,7 @@ export interface ModelElemani {
   concreteClass: string | null
   layer: 'None' | 'Classification' | 'Rule' | 'Type' | 'Excluded'
   lines: MetrajKalemi[]
-  issues: { kind: 'MissingQuantity' | 'UnitMismatch' | 'MissingPrice' | 'Deviation' | 'OpenGeometry'; message: string }[]
+  issues: { kind: 'MissingQuantity' | 'UnitMismatch' | 'MissingPrice' | 'Deviation' | 'OpenGeometry' | 'LayeredVolume' | 'InconsistentQuantity'; message: string }[]
 }
 
 export interface PozToplami {

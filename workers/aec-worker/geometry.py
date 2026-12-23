@@ -20,6 +20,8 @@ from shapely.ops import polygonize, unary_union
 
 CONCRETE_CLASSES = ("IfcFooting", "IfcColumn", "IfcBeam", "IfcSlab", "IfcWall", "IfcStair", "IfcStairFlight", "IfcRamp", "IfcRampFlight", "IfcPile", "IfcMember")
 NON_CONCRETE_HINTS = ("tuğla", "tugla", "brick", "gazbeton", "bims", "ytong", "alçı", "gypsum", "steel", "çelik", "celik", "wood", "ahşap", "ahsap", "timber")
+# Beton adı geçmiyorsa betonarme sayılmayan malzemeler (ör. betonun altındaki yalıtım katmanı elemanı betonarme olmaktan çıkarmaz).
+OTHER_MATERIAL_HINTS = ("metal", "alumin", "alümin", "lumber", "plywood", "kontrplak", "insulation", "yalıtım")
 CONTACT_EPS = 0.002  # m; bu kadar aralık da temas sayılır
 UP = 0.7071  # normalin düşey bileşeni bundan büyükse yüz yataydır (45°)
 
@@ -69,7 +71,9 @@ def _settings() -> ifcopenshell.geom.settings:
 
 
 def _solids(model: ifcopenshell.file) -> list[Solid]:
-    products = [e for e in model.by_type("IfcElement") if not e.is_a("IfcFeatureElement") and e.Representation]
+    # Donatı çubuğu gibi parçalar metraja girmez (IfcReader da okumaz); gerçek modelde sayıları binleri bulur.
+    products = [e for e in model.by_type("IfcElement")
+                if not e.is_a("IfcFeatureElement") and not e.is_a("IfcElementComponent") and e.Representation]
     if not products:
         return []
     iterator = ifcopenshell.geom.iterator(_settings(), model, max(1, min(4, multiprocessing.cpu_count() - 1)), include=products)
@@ -123,6 +127,8 @@ def _is_concrete(product) -> bool:
         return False
     # Malzemesi bilinmeyen duvar ve genel çubuk betonarme varsayılmaz: dolgu duvar veya çelik olabilir.
     known = any(h in names for h in ("beton", "concrete", "c16", "c20", "c25", "c30", "c35", "c40", "c45", "c50"))
+    if not known and any(h in names for h in OTHER_MATERIAL_HINTS):
+        return False
     return known or not (product.is_a("IfcWall") or product.is_a("IfcMember"))
 
 

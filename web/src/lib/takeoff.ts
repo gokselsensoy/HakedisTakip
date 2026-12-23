@@ -31,6 +31,7 @@ const sinifAdlari: Record<string, string> = {
   IfcPlate: 'Levha',
   IfcFurniture: 'Mobilya',
   IfcFurnishingElement: 'Mobilya',
+  IfcElementAssembly: 'Montaj grubu',
   IfcBuildingElementProxy: 'Sınıfsız eleman',
 }
 export const sinifAdi = (ifcClass: string) => sinifAdlari[ifcClass] ?? ifcClass.replace(/^Ifc/, '')
