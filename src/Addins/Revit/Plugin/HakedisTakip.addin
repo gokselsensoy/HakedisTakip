@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>HakedisTakip</Name>
+    <Assembly>HakedisTakip\HakedisTakip.Revit.dll</Assembly>
+    <FullClassName>Addins.Revit.App</FullClassName>
+    <AddInId>6F0B7C52-3B0E-4C1D-9A57-2D7E84C1F3A6</AddInId>
+    <VendorId>HakedisTakip</VendorId>
+    <VendorDescription>github.com/gokselsensoy/HakedisTakip</VendorDescription>
+  </AddIn>
+</RevitAddIns>

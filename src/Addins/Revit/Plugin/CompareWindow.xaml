@@ -1,0 +1,110 @@
+<Window x:Class="Addins.Revit.CompareWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="HakedisTakip: cetvel ve model karşılaştırması" Width="1040" Height="600" MinWidth="640" MinHeight="380"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="#F3F5EE" Foreground="#1A1A18" FontFamily="Segoe UI" FontSize="13"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="16,6" />
+            <Setter Property="Background" Value="#2C3A1E" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Body" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Background" Value="#56693A" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="Background" Value="#56693A" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Body" Property="Opacity" Value="0.45" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TextBox"><Setter Property="Padding" Value="6,5" /></Style>
+        <Style TargetType="PasswordBox"><Setter Property="Padding" Value="6,5" /></Style>
+        <Style x:Key="Number" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="6,0" />
+        </Style>
+        <Style x:Key="Cell" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="6,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <!-- Varsayılan mavi seçim, durum renklerini okunmaz yapıyor. -->
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0" />
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#E3E8D9" />
+                    <Setter Property="Foreground" Value="#1A1A18" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel x:Name="LoginPanel" Width="340" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Text="HakedisTakip'e giriş" FontSize="20" FontWeight="Bold" Margin="0,0,0,14" />
+            <Label Content="_Sunucu adresi" Target="{Binding ElementName=AddressBox}" Padding="0,4" />
+            <TextBox x:Name="AddressBox" ToolTip="Örnek: https://hakedis.firma.com" />
+            <Label Content="_E-posta" Target="{Binding ElementName=EmailBox}" Padding="0,8,0,4" />
+            <TextBox x:Name="EmailBox" />
+            <Label Content="_Parola" Target="{Binding ElementName=PasswordBox}" Padding="0,8,0,4" />
+            <PasswordBox x:Name="PasswordBox" />
+            <TextBlock Text="Parola kaydedilmez; pencere kapanınca yeniden giriş gerekir." TextWrapping="Wrap" Foreground="#56693A" FontSize="12" Margin="0,6,0,14" />
+            <Button x:Name="LoginButton" Content="Giriş yap" IsDefault="True" Click="Login_Click" />
+        </StackPanel>
+
+        <DockPanel x:Name="ComparePanel" Visibility="Collapsed">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Button x:Name="CompareButton" DockPanel.Dock="Right" Content="Açık modeli karşılaştır" Click="Compare_Click" />
+                <TextBox x:Name="ToleranceBox" DockPanel.Dock="Right" Width="48" Text="5" Margin="0,0,12,0" TextAlignment="Right" />
+                <Label DockPanel.Dock="Right" Content="_Tolerans (%)" Target="{Binding ElementName=ToleranceBox}" VerticalAlignment="Center" />
+                <Label Content="_İhale" Target="{Binding ElementName=TenderBox}" VerticalAlignment="Center" Padding="0,5,8,5" />
+                <ComboBox x:Name="TenderBox" Padding="6,5" Margin="0,0,8,0" />
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <Button x:Name="UnmappedButton" DockPanel.Dock="Right" Click="Unmapped_Click" Visibility="Collapsed" />
+                <TextBlock x:Name="NoteText" TextWrapping="Wrap" Foreground="#56693A" VerticalAlignment="Center" Margin="0,0,12,0" />
+            </DockPanel>
+            <DataGrid x:Name="Rows" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E3E8D9" BorderBrush="#C7D1B3" Background="White" RowHeight="28"
+                      FrozenColumnCount="2" SelectionChanged="Rows_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Durum" SortMemberPath="Order" Width="140">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Status}" Foreground="{Binding StatusColor}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Poz" Binding="{Binding Row.Label}" ElementStyle="{StaticResource Cell}" Width="100" />
+                    <DataGridTextColumn Header="Tanım" Binding="{Binding Row.Name}" ElementStyle="{StaticResource Cell}" Width="*" MinWidth="160" />
+                    <DataGridTextColumn Header="Birim" Binding="{Binding Row.Unit}" ElementStyle="{StaticResource Cell}" Width="50" />
+                    <DataGridTextColumn Header="Cetvel" Binding="{Binding Row.TenderQuantity, StringFormat=N3}" ElementStyle="{StaticResource Number}" Width="90" />
+                    <DataGridTextColumn Header="Model" Binding="{Binding Row.ModelQuantity, StringFormat=N3}" ElementStyle="{StaticResource Number}" Width="90" />
+                    <DataGridTextColumn Header="Fark" Binding="{Binding Row.Difference, StringFormat=N3}" ElementStyle="{StaticResource Number}" Width="90" />
+                    <DataGridTextColumn Header="Fark %" Binding="{Binding Row.DifferencePercent, StringFormat=N1}" ElementStyle="{StaticResource Number}" Width="60" />
+                    <DataGridTextColumn Header="Tutar farkı (TL)" Binding="{Binding Row.AmountDifference, StringFormat=N2}" ElementStyle="{StaticResource Number}" Width="110" />
+                    <DataGridTextColumn Header="Not" Binding="{Binding Row.Note}" ElementStyle="{StaticResource Cell}" Width="180" />
+                </DataGrid.Columns>
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow"><Setter Property="ToolTip" Value="{Binding Tip}" /></Style>
+                </DataGrid.RowStyle>
+            </DataGrid>
+        </DockPanel>
+
+        <TextBlock x:Name="StatusText" Grid.Row="1" TextWrapping="Wrap" Margin="0,12,0,0" MinHeight="18" AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+</Window>

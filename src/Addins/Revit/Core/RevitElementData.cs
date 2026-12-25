@@ -11,6 +11,12 @@ public record RevitElementData
     public required long ElementId { get; init; }
     /// <summary>BuiltInCategory adı, ör. "OST_Walls".</summary>
     public required string Category { get; init; }
+    /// <summary>Taşıyıcı sistemdeki çapraz elemanı (StructuralType.Brace).</summary>
+    public bool IsBrace { get; init; }
+    /// <summary>Giydirme cephe (WallKind.Curtain).</summary>
+    public bool IsCurtainWall { get; init; }
+    /// <summary>Duvar altı sürekli temel (WallFoundation).</summary>
+    public bool IsWallFoundation { get; init; }
     public string FamilyName { get; init; } = string.Empty;
     public string TypeName { get; init; } = string.Empty;
     public string? Level { get; init; }

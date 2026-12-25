@@ -74,7 +74,7 @@ Kod: `src/Addins/Revit/Core/ElementConverter.cs`. Kurallar IFC ile aynıdır; fa
 
 - Geometri hesabı yoktur: kalıp alanı çıkmaz, 0,10 m² altındaki duvar boşlukları geri eklenmez, hacim çapraz kontrol edilmez.
 - Çatıda Revit eğik yüzey alanını verir. Plan alanı olmadığı için gönderilmez.
-- Eleman sınıfı önce "Export to IFC As" parametresinden, yoksa kategoriden alınır. Kategoriden giden temel `IfcFooting` olur; Revit'in IFC çıktısı bazı temelleri `IfcSlab` yazdığı için iki yolun sonucu burada ayrılabilir.
+- Eleman sınıfı önce "Export to IFC As" parametresinden, yoksa kategoriden alınır. Revit 2027'nin IFC çıktısına uyularak tekil temel, kazık ve radye `IfcSlab`, duvar altı temeli `IfcFooting` gider. Hepsi temel sayılsın isteniyorsa Revit'te "Export to IFC As" alanına `IfcFooting` yazılır; bu, iki yolu birlikte değiştirir.
 
 ## Kapsam dışı
 

@@ -127,17 +127,33 @@ BCF, BIM programlarının ortak not dosyasıdır (buildingSMART). *Tasarımcıya
 - Aynı tipin aynı sorunu tek konudur: Revit denemesindeki 470 elemanlık model 29 konu üretti.
 - Dosya firma dışına gideceği için **birim fiyat ve tutar içermez.**
 
-> Dosyalar IfcOpenShell'in `bcf` kütüphanesiyle açılarak denetlendi; seçilen elemanların hepsi ilgili IFC dosyasında bulundu. Revit, ArchiCAD, Solibri gibi programlarda henüz açılmadı. Ekran görüntüsü (snapshot) eklenmez.
+> Dosyalar IfcOpenShell'in `bcf` kütüphanesiyle açılarak denetlendi; seçilen elemanların hepsi ilgili IFC dosyasında bulundu. Revit, ArchiCAD, Solibri gibi programlarda henüz açılmadı (Revit 2027 kurulumunda BCF dosyası açan bir araç bulunamadı, ayrı eklenti gerekir). Ekran görüntüsü (snapshot) eklenmez.
 
-### Revit eklentisi (yapım aşamasında)
+### Revit eklentisi
 
-Amaç, ihale cetveli ile model arasındaki farkı IFC dışa aktarmadan Revit'in içinde göstermek. Şu an **eklentinin çekirdeği hazır, Revit'e bağlanan pencere henüz yok**; Revit'te denenmedi.
+İhale cetveli ile model arasındaki farkı, IFC dışa aktarmadan Revit 2027'nin içinde gösterir.
 
-1. Eklenti açık modeldeki elemanların tipini, katını, malzemesini, hacim, alan ve uzunluğunu sunucuya gönderir.
+![Revit içinde cetvel ve model karşılaştırması: beton satırına tıklanınca 218 eleman seçili](docs/images/revit-eklenti.jpg)
+
+1. Eklenti açık modeldeki elemanların tipini, katını, malzemesini, hacim, alan ve uzunluğunu sunucuya gönderir. Modelde değişiklik yapmaz.
 2. Sunucu miktarı IFC metrajıyla aynı kurallarla hesaplar ve cetvelle karşılaştırır. Gönderilen elemanlar kaydedilmez.
-3. Sonuçta her satırın elemanları da döner; satıra tıklanınca Revit'te seçilebilir.
+3. Satıra tıklanınca o satırın elemanları Revit'te seçilir. Poza bağlanmamış elemanlar da tek düğmeyle seçilir.
 
-Örnek binanın aynı verisi iki yoldan verildiğinde (IFC dosyası ve eklenti) beton, donatı ve pencere miktarları aynı çıkar. Kalıp alanı geometri hesabı istediği için eklentide çıkmaz; bu satır "modelde yok" değil "karşılaştırılamadı" görünür. Kararlar: [ADR-012](docs/adr/012-revit-eklentisi.md).
+**Deneme.** Autodesk'in Snowdon Towers örnek projesinde (yapı ve mimari model), Revit'in IFC'ye yazdığı 3.174 elemanın hepsi eklentinin gönderdiği kimlikle eşleşti; hacim toplamları IFC geometrisiyle en çok %0,9 ayrıldı. Görseldeki cetvel deneme verisidir. Ölçüm ve kararlar: [ADR-012](docs/adr/012-revit-eklentisi.md).
+
+**Sınırlar.**
+- Kalıp alanı geometri hesabı istediği için eklentide çıkmaz; bu satır "modelde yok" değil "karşılaştırılamadı" görünür.
+- Revit hacmi her sorguda yeniden hesapladığı için 1.188 eleman yaklaşık 9 saniyede okunur. Okuma küçük adımlarla ilerler, bu sürede Revit kullanılabilir. Model okunurken değişirse karşılaştırma durur.
+- Eklenti imzasızdır; Revit yüklerken onay ister. Yalnız Revit 2027'de denendi.
+- Parola saklanmaz. Revit ise kendi günlük dosyasına pencerelerdeki metinleri yazar: sunucu adresi, e-posta ve tıklanan satırlar orada görünür, parola görünmez.
+
+**Kurulum** (Revit 2027 ve .NET 10 SDK gerekir, Revit kapalıyken):
+
+```powershell
+dotnet build src/Addins/Revit/Plugin -t:Install
+```
+
+Revit başka klasördeyse sonuna `"-p:RevitPath=D:\Autodesk\Revit 2027"` eklenir. Düğme "Add-Ins" sekmesinde "Cetvelle karşılaştır" adıyla çıkar.
 
 ### Gerçek bir Revit dosyasıyla deneme
 
@@ -298,7 +314,7 @@ src/Modules/
 src/BuildingBlocks       Ortak altyapı: firma filtresi, outbox, doğrulama ve transaction pipeline'ları.
 src/SharedKernel         Ortak değer tipleri: PozCode, MeasureUnit.
 workers/aec-worker       IFC geometrisi, kalıp alanı ve IDS denetimi (Python, IfcOpenShell, FastAPI).
-src/Addins/Revit         Revit eklentisinin çekirdeği (.NET 8 ve 10; Revit gerektirmez).
+src/Addins/Revit         Revit eklentisi: Core (.NET 8 ve 10; Revit gerektirmez) ve Plugin (Revit 2027; çözümde değil).
 tools/TenderEval         İhale okuyucusunun ölçümü ve örnek ihalenin üretimi.
 datasets/                Kendi ürettiğimiz örnek model (iki revizyon) ve örnek ihale.
 web/                     React + TypeScript arayüzü (Vite, Mantine, TanStack Query, React Router).
@@ -431,7 +447,7 @@ dotnet test
 Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici bir PostgreSQL açar, bunun için Docker çalışıyor olmalıdır. Docker yoksa `TEST_POSTGRES` ortam değişkenine bir PostgreSQL bağlantı metni verin; testler orada kendi veritabanını oluşturup sonunda siler.
 
 - **Mimari testler (6):** modül sınırları, domain'in altyapıdan bağımsızlığı, her aggregate'in bir firmaya ait olması.
-- **Revit eklentisi testleri (24):** birim çevrimi, IFC kimliği, kategori eşlemesi, istemcinin hata mesajları.
+- **Revit eklentisi testleri (38):** birim çevrimi, IFC kimliği, kategori eşlemesi, istemcinin hata mesajları.
 - **Entegrasyon testleri (58):** firma yalıtımı, rol yetkileri, oturum, davet, outbox, onay zinciri, denetim kaydı, fiyat farkı, IFC yüklemeden iş değişikliği taslağına akış, tekliften sözleşmeye akış, cetvelin modelle karşılaştırılması, demo işinin ihaleden ödemeye bütün zinciri, ilk hakedişten kesin hakediş ve teminat iadesine tek senaryo, e-fatura taslağının UBL 2.1 şemasıyla doğrulanması, demo sıfırlama, eski veritabanından yükseltme.
 - **Fiyat dosyası testleri (16):** Türkçe sayı biçimleri, başlıkla sütun bulma, satır numaralı hatalar.
 
@@ -446,7 +462,7 @@ Entegrasyon testleri [Testcontainers](https://testcontainers.com/) ile geçici b
 
 ## Sıradaki işler
 
-- **Revit eklentisinin penceresi:** çekirdek hazır; elemanları Revit'ten okuyan ve farkı gösteren kısım yazılıp Revit'te denenecek.
+- **BCF dosyasını bir BIM programında açmak:** Revit için ayrı bir BCF eklentisi gerekir.
 
 ## Kapsam dışı (şimdilik)
 

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Çözüme (HakedisTakip.sln) bilerek eklenmedi: derlemek için Revit 2027 kurulu olmalıdır, CI'da yoktur.
+       Revit başka klasördeyse: dotnet build -p:RevitPath="D:\Autodesk\Revit 2027" -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>HakedisTakip.Revit</AssemblyName>
+    <RootNamespace>Addins.Revit</RootNamespace>
+    <RevitPath Condition="'$(RevitPath)' == ''">$(ProgramW6432)\Autodesk\Revit 2027</RevitPath>
+    <!-- Revit'in kütüphaneleri kendi içinde farklı sürümlere bakar; çalışırken Revit çözer. -->
+    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+    <AddinsFolder>$(APPDATA)\Autodesk\Revit\Addins\2027</AddinsFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Addins.Revit.Core.csproj" />
+    <!-- Revit kendi kütüphanelerini yükler; yanımızda dağıtılmaz. -->
+    <Reference Include="RevitAPI" HintPath="$(RevitPath)\RevitAPI.dll" Private="false" />
+    <Reference Include="RevitAPIUI" HintPath="$(RevitPath)\RevitAPIUI.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="CheckRevit" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(RevitPath)\RevitAPI.dll')">
+    <Error Text="Revit 2027 bulunamadı: $(RevitPath). Klasörü -p:RevitPath=... ile verin." />
+  </Target>
+  <!-- dotnet build -t:Install : eklentiyi yalnız bu kullanıcı için kurar, yönetici izni gerekmez. -->
+  <Target Name="Install" DependsOnTargets="Build">
+    <ItemGroup>
+      <AddinFile Include="$(OutDir)HakedisTakip.Revit.dll;$(OutDir)Addins.Revit.Core.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AddinFile)" DestinationFolder="$(AddinsFolder)\HakedisTakip" />
+    <Copy SourceFiles="HakedisTakip.addin" DestinationFolder="$(AddinsFolder)" />
+    <Message Importance="high" Text="Kuruldu: $(AddinsFolder)\HakedisTakip.addin" />
+  </Target>
+</Project>
